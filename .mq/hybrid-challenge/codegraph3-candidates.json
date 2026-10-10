@@ -1,0 +1,436 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "3de5fe3a1c40c3f2b3c586433561c9d534d202690d6936b2f50d50cfc3bf32fa",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:20bc31ea1ff2773d6ecde0747ae8ab2e97ecf4449471f64aee4f429a85f8ad59",
+    "notebook_semantic_index_sha256": "sha256:02a215bca17e59a8146695dfe0ec9288ce267686f990db21577540c758aaeddc"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:823056fc5c1aa3a3e77b2a25bb4d3c093ff594698257b2c77e4037d69e2f7e69"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1KpcdK4SAqJrY94ik6uaRVRLpkLZnM36F",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "mq-stack-system-description.md metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1bUjqbb8OgqCPDM6vhbi6RQj4-R9Ll1Mi",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs-decision-records-DEC-004-evidence-producer-contract.md.html",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1eiySjVyPXnF7vGVId9G98lkkUaOy5ufl",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "memory-context-cards-release-state-card.md.html",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1O0R8srRzjVXiBGk5zAgbNaXnMguJLLWV",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "memory-context-cards-release-state-card.md metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:185eXd6j72fOuFJye8y09hMlEVj7vVmUl",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "mq-stack-system-description.md.html",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Mccmwd1O4ThzlUkcbsf0sKUD0m1SRWj6",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "memory-context-cards-mq-stack-overview.md metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1TMit4ce-P_GUzLtZ_CjcVKiy7lOBsYGP",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "memory-context-cards-mq-stack-overview.md.html",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1S0E65iYiD8VADScnqkEFXJOVy8w8NHjC",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs-decision-records-DEC-004-evidence-producer-contract.md metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1IHwnpRgVbVml287CJbxqo2w78yCZXEFi",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "MQ Stack Intelligence metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "metadata-or-other"
+          }
+        },
+        {
+          "ref": "notebook:1rssRsmj7QDVz2zBh7gC5hyfnIDuBEIuX",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "differences between UML 2.5.1 and UML 2.5 - Stack Overflow.html",
+            "notebook_title": "UML_ Standarder, specifikationer och tillämpningar",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:17xm6bddcxPF6_SxENdKo_FyhG6x35zjT",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__CODEGRAPH_CONTRACT_MAP.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1KIHklhHj14mImwOWuwCWnhwlYMiv4rTT",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "GitHub - Alishahryar1_free-claude-code_ Use Claude Code, Codex, Pi, and OpenCode and more for free (1.3B+ free tokens) from your terminal, app, IDE, or phone like OpenClaw (voice supported + ToS friendly) · GitHub.html",
+            "notebook_title": "Gratis AI-kodning med Free Claude Code",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:19qss0tihBqDy8SkH0hf9rs_wYRnBRxJL",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "News _ Unicon.html",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Q6xyNvkjxK8JYiEPqoQUw-n5GhBI7Fk2",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__memory-model.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1u7hPiy4CMT-cbPQYxOY71cuxoQmGWEXt",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Codesigning - Comet Documentation.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1pE9wuLGJWbScOcuHrFHHrBf5GvwUDA2h",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO IGEL - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Isx9_x7zgB3tuwbbKrUk6e5tD4dKlQad",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "New Platform SSO with registration during Automated Device Enrollment on macOS _ Microsoft Community Hub.html",
+            "notebook_title": "Plattform-SSO för macOS vid automatiserad enhetsregistrering i Intune",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1coMN_4PwUV5HBk6J-xRclOx84oE05LSD",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Qluxzz_avanza_ A Python library for the unofficial Avanza API - GitHub.html",
+            "notebook_title": "Automatiserad aktiehandel och finansiell dataanalys",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Hx1s0OwT9JcUVgc8-YJagkcce-AcW3gY",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "EU AI Act 2026_ Business Compliance Guide - Technova Partners.html",
+            "notebook_title": "Studieguide för Enterprise Architecture_ Från IT-arkitekt till EA",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Y0zQ0sNEYag7F1tAe0DGl28VdZo02bSE",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Just a moment....html",
+            "notebook_title": "Säkerhetsverifiering för Boxlife Magazine",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 17,
+      "review_candidate_count": 17,
+      "exclusive_optional_count": 17,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/tools/stack_release.py#record",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/stack_release.py#abort",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/stack_release.py#_run_git",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/stack_release.py#execute_stack_release",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/stack_release.py#_verify_release_shape",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#check_contracts",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#fail",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#main",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#ROOT",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#SCHEMAS",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-feedback-release.py#check_command_boundary",
+          "rank": 11,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/contract_validation.py#validate_contract",
+          "rank": 12,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/contract_validation.py#schema_path",
+          "rank": 13,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-vendored-contracts.py#differences",
+          "rank": 14,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-vendored-contracts.py#load",
+          "rank": 15,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-vendored-contracts.py#ROOT",
+          "rank": 16,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:scripts/check-vendored-contracts.py#MANIFEST",
+          "rank": 17,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 37,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

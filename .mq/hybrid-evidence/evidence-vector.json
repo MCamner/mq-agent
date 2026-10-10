@@ -1,0 +1,135 @@
+{
+  "schema": "mq.hybrid-retrieval-evidence-set.v1",
+  "created_at": "2026-10-08T14:20:06.149041Z",
+  "suite_sha256": "sha256:71d617e60fc1947dcf3c51f0188175cc4494150df287f49196b951eda885cb52",
+  "status": "PASS",
+  "zero_effect": true,
+  "promotion_eligible": false,
+  "cases": [
+    {
+      "case_id": "repo-review-1",
+      "task_class": "repo-review",
+      "query_sha256": "a32ff070f39c47a701be37cc9067ee077b2b728f7a25384e2c13162d86df1acf",
+      "fixture_sha256": "sha256:8dc3fb2abddb68cea0bc7c99140bca89cfafdbe12ac9a88ce587754f48974872",
+      "run_fingerprint": "sha256:0d92d22e8a0c0addd71bbf15b59da5d2cec14b87596c4c430bbb8f86c0d7a83c",
+      "status": "PASS",
+      "available_channels": [
+        "mq-mcp-semantic",
+        "notebook-keyword",
+        "notebook-vector"
+      ],
+      "unavailable_channels": [
+        "codegraph"
+      ],
+      "skipped_channels": [],
+      "merged_result_count": 10,
+      "metrics": {
+        "precision": 0.1,
+        "recall": 1.0,
+        "contradiction_rate": 0.0,
+        "stale_rate": 0.0,
+        "payload_token_estimate": 3657,
+        "active_payload_token_estimate": 724,
+        "token_delta_vs_active": 2933,
+        "total_channel_latency_ms": 613.518
+      }
+    },
+    {
+      "case_id": "ci-1",
+      "task_class": "ci",
+      "query_sha256": "b441548a64418d9cac7cdafc5f37260571569d2d17b6574ca74243751f32d05d",
+      "fixture_sha256": "sha256:b357e416d645420ffe83808706ffe33c690fa3cf0ff15c9118ec9682054a9359",
+      "run_fingerprint": "sha256:587398888d20ce0ab3e343f9aef02d8ef413688b73c140169dd8ebedf6d6477f",
+      "status": "PASS",
+      "available_channels": [
+        "mq-mcp-semantic",
+        "notebook-keyword",
+        "notebook-vector"
+      ],
+      "unavailable_channels": [
+        "codegraph"
+      ],
+      "skipped_channels": [],
+      "merged_result_count": 10,
+      "metrics": {
+        "precision": 0.1,
+        "recall": 1.0,
+        "contradiction_rate": 0.0,
+        "stale_rate": 0.0,
+        "payload_token_estimate": 3703,
+        "active_payload_token_estimate": 719,
+        "token_delta_vs_active": 2984,
+        "total_channel_latency_ms": 566.141
+      }
+    },
+    {
+      "case_id": "docs-1",
+      "task_class": "docs",
+      "query_sha256": "76aa5e024c3a0b2df94a8760fe5df1ea21d898e71df7d2cb6352e7423ecae628",
+      "fixture_sha256": "sha256:6c98c1880043faed86ca2523123805d1b828a5ea598f8939350aee4b91467fc8",
+      "run_fingerprint": "sha256:a35cbd22dd45576816436c0c3903e0424d94ef23ec6e1bb97f56ecbcb05c2e67",
+      "status": "PASS",
+      "available_channels": [
+        "mq-mcp-semantic",
+        "notebook-keyword",
+        "notebook-vector"
+      ],
+      "unavailable_channels": [
+        "codegraph"
+      ],
+      "skipped_channels": [],
+      "merged_result_count": 10,
+      "metrics": {
+        "precision": 0.1,
+        "recall": 1.0,
+        "contradiction_rate": 0.0,
+        "stale_rate": 0.0,
+        "payload_token_estimate": 3739,
+        "active_payload_token_estimate": 729,
+        "token_delta_vs_active": 3010,
+        "total_channel_latency_ms": 543.597
+      }
+    }
+  ],
+  "aggregate": {
+    "case_count": 3,
+    "task_class_count": 3,
+    "pass_count": 3,
+    "insufficient_evidence_count": 0,
+    "quality_measured_count": 3,
+    "mean_precision": 0.1,
+    "mean_recall": 1.0,
+    "mean_contradiction_rate": 0.0,
+    "mean_stale_rate": 0.0,
+    "mean_token_delta_vs_active": 2975.666667,
+    "mean_total_channel_latency_ms": 574.418667,
+    "channel_coverage": {
+      "codegraph": {
+        "available": 0,
+        "unavailable": 3,
+        "skipped": 0
+      },
+      "mq-mcp-semantic": {
+        "available": 3,
+        "unavailable": 0,
+        "skipped": 0
+      },
+      "notebook-keyword": {
+        "available": 3,
+        "unavailable": 0,
+        "skipped": 0
+      },
+      "notebook-vector": {
+        "available": 3,
+        "unavailable": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "limitations": [
+    "The suite records measurement evidence only; it cannot activate retrieval policy.",
+    "Suite queries and local paths are input-only and are not persisted in evidence.",
+    "Representativeness is an operator review question; mq-agent reports task-class coverage but does not invent a promotion threshold."
+  ],
+  "evidence_id": "sha256:0976f0e87ca4fea83101321dd1172722640e4493a4e6ad3ec758f286435aed29"
+}

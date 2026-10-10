@@ -1,0 +1,356 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "1281a6318b09919af2c6db7964166cdc6e0d6dc6a138f1fc8b459bfa938a1903",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:d3ad2781dc2314f5751f8c4ec1b96435b5dc9f97f9a1a39887d25eac4f65be9e",
+    "notebook_semantic_index_sha256": "sha256:b35ea50bd2917e14fb82cfdc5a2569d38df84dd747cbcb8b10ae40a7141b3299"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:14a91c1caeaeaf1b2846a01231ab9258a73455169e99ab2d88bdb8614acc68df"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1hD-sRznvIeAKupWJMovYOx5oMSscGc78",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "ArchiMate_ Simplifying Enterprise Architecture Modeling and Communication metadata.json",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1odHAbq7gpEKKJzZmRqtUymRiXxZNFAw1",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Comprehensive Tutorial_ Using ArchiMate with TOGAF ADM and the Role of AI in Enterprise Architecture Modeling.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:144PMd1wK7A4kmC80VmbfD8rU1sULoK0U",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The ArchiMate® Enterprise Architecture Modeling Language _ www.opengroup.org metadata.json",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1KDCUv1YJ6skwLwS5YaZctMwZBm9TAeEp",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Comprehensive Tutorial_ Using ArchiMate with TOGAF ADM and the Role of AI in Enterprise Architecture Modeling metadata.json",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:15eMLGUo_z76_lpZwn64LRUTfECjNzxQ4",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The ArchiMate® Enterprise Architecture Modeling Language _ www.opengroup.org.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1rcW9m3umOGFiaMQ4ICyD22w-G64k74xL",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "ArchiMate_ Simplifying Enterprise Architecture Modeling and Communication.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1bdBUtqfHyOzmzRpyITgtl1ewVP0l-lMV",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "ArchiMate vs UML_ A Comprehensive Guide to Enterprise and Software Architecture Modeling metadata.json",
+            "notebook_title": "ArchiMate_ Element, Relationer och Mapping till UML",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1WZ544YcJoDUTCnWaOuefU1AAbBzeHKnf",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "ArchiMate vs UML_ A Comprehensive Guide to Enterprise and Software Architecture Modeling.html",
+            "notebook_title": "ArchiMate_ Element, Relationer och Mapping till UML",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1moZ5L7k_VlBh8xOJXKi7bUXYRulibCBj",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Visual Paradigm_ The Ultimate All-in-One Visual Modeling Platform for Enterprise Architecture and Software Design - ArchiMetric metadata.json",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1cqugeJ86g_a1FxAQmxqBQnT4thVIWC-6",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Visual Paradigm_ The Ultimate All-in-One Visual Modeling Platform for Enterprise Architecture and Software Design - ArchiMetric.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1SvBt4ZrOcZovy8NLMAZBKiWCy5cEuI9j",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "What_s Changed in ArchiMate 3.2 - Good e-Learning.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Ja6gU0yr5-UA19XjyGraCHUi51THeUgP",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Unified Modeling Language (UML) v3 for Software_Data Modeling (Request for Information) - Object Management Group, Inc._OMG Bid & RFP _ Starbridge.html",
+            "notebook_title": "UML_ Standarder, specifikationer och tillämpningar",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:11IoQLoilbTr5Cv89IROkT3m9XOX7EHfY",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Nixos vs Ansible - NixOS Discourse.html",
+            "notebook_title": "Nix Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1LBwRgCIP0YiQdcDpHKXIMotRONZXqLqC",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Förstudierapport_-_Fjärrstyrning klienter.docx.html",
+            "notebook_title": "Förstudierapport_ Regionsövergripande fjärrstyrning av klienter",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Be0aSZPHqus3TxhhjQb8RH0LGyJWj7Ie",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Auto time based Kill Switch - Trading Q&A by Zerodha.html",
+            "notebook_title": "Automatiserad aktiehandel och finansiell dataanalys",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1wmFph4yFc8jYL9yURueBov3ctnnyHUCh",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "10 Brutal Stoic Rules That Manifest Everything You Want (Everything Will Come to You).html",
+            "notebook_title": "Stoicismens regler för att attrahera framgång och inre frid",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:11A8wgK5vuoer_o3KdQQw5F0suqX3c6B_",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Inklistrad text.html",
+            "notebook_title": "Sverige och Indien_ En Komparativ Analys av Livsvillkor",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1y8-V6pEIViwwDUAOukObwGacBVQmEASQ",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_The_AI_Instinct_-_Rana_Gujral.pdf.html",
+            "notebook_title": "AI-instinkten_ Framtidens beslutsfattande och mänsklig hybridkognition",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1IV5exNMpyrU_Y3h3b855gyfU1yrPUk7c",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Mat Fraser Credits a Lot of His Success to This Specific Training, And He Reveals His Grossest Workout Ever.html",
+            "notebook_title": "Mat Frasers framgångsrecept_ EMOM-träning för mästare",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1N61nTo_q_K2jIwCRvQaPmwD6Ba18QwBg",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Going for submissions from closed guard vs going for a sweep from closed guard_ - Reddit.html",
+            "notebook_title": "Bemästra Closed Guard_ Svep, Avslut och Strategi",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 7,
+      "review_candidate_count": 7,
+      "exclusive_optional_count": 7,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#get",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#models_config_path",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#current_model",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#_ollama_command",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#calls",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#_model_installed",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_runtime.py#+34 more",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 27,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

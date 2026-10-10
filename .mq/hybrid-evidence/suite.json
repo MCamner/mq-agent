@@ -1,0 +1,27 @@
+{
+  "schema": "mq.hybrid-retrieval-suite.v1",
+  "catalog": "../notebook-corpus/catalog.json",
+  "codegraph": true,
+  "top_k": 10,
+  "cases": [
+    {
+      "id": "repo-review-1",
+      "task_class": "repo-review",
+      "query": "branch protection required checks and repository governance",
+      "fixture": "repo-review-fixture.json"
+    },
+    {
+      "id": "ci-1",
+      "task_class": "ci",
+      "query": "CI release gate failures and workflow validation",
+      "fixture": "ci-fixture.json"
+    },
+    {
+      "id": "docs-1",
+      "task_class": "docs",
+      "query": "Hybrid Retrieval v2 architecture contracts and operator documentation",
+      "fixture": "docs-fixture.json"
+    }
+  ],
+  "semantic_index": "../notebook-corpus/semantic-index.json"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "mq.hybrid-retrieval-fixture.v1",
+  "expected_refs": [
+    "notebook:1oCPGMTgruyLsjSFInr92Vuq2ZGk2VmzO"
+  ],
+  "contradicted_refs": [],
+  "stale_refs": []
+}

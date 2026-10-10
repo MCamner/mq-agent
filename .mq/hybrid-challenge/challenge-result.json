@@ -1,0 +1,131 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge.v1",
+  "created_at": "2026-10-09T11:29:59.565660Z",
+  "ablation_id": "sha256:885c27f6a6e7a7871bcde70a368a0a8812538f58a2a69276b2b8d59f82e046a7",
+  "suite_sha256": "sha256:7e278172aedf0ad07f1f9154ede0ab23b2acda42acdd288612ad6517f5d5feb5",
+  "status": "PASS",
+  "discriminating": true,
+  "zero_effect": true,
+  "promotion_eligible": false,
+  "runtime_consumption_available": false,
+  "required_channels": [
+    "codegraph",
+    "notebook-keyword",
+    "notebook-vector"
+  ],
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "variant_id": "keyword",
+      "case_count": 1,
+      "measured_count": 1,
+      "non_ceiling_case_count": 1,
+      "supporting_case_count": 1,
+      "result": "DISCRIMINATING",
+      "cases": [
+        {
+          "case_id": "keyword-mcp-layer",
+          "task_class": "repo-review",
+          "target_channel": "notebook-keyword",
+          "baseline_run_fingerprint": "sha256:05022590b88d045b98c85fa35c8f2ca0129aaeb4235ea485957f1c7394ea2f61",
+          "variant_run_fingerprint": "sha256:2b864e9b204fcbe84e82c2993763bb407f2dd8af82b7544f01ef986d690c6c83",
+          "baseline_non_ceiling": true,
+          "comparison_status": "SUPPORTS_ADMISSION",
+          "challenge_result": "SUPPORTS_TARGET",
+          "baseline_metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0
+          },
+          "delta_vs_active_only": {
+            "precision": 0.1,
+            "recall": 1.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0,
+            "token_delta_vs_active": 1492.0,
+            "total_channel_latency_ms": 468.86
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "variant_id": "vector",
+      "case_count": 1,
+      "measured_count": 1,
+      "non_ceiling_case_count": 1,
+      "supporting_case_count": 1,
+      "result": "DISCRIMINATING",
+      "cases": [
+        {
+          "case_id": "vector-archimate-32",
+          "task_class": "docs",
+          "target_channel": "notebook-vector",
+          "baseline_run_fingerprint": "sha256:aa4e00fd5d97be7ab0d0e79584cda72d7b4973b9342ef423afd624428a5a23c4",
+          "variant_run_fingerprint": "sha256:97f2c09b64c91ae7e70948d325cb36d3815b668364d0e29e31c70481e5838e72",
+          "baseline_non_ceiling": true,
+          "comparison_status": "SUPPORTS_ADMISSION",
+          "challenge_result": "SUPPORTS_TARGET",
+          "baseline_metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0
+          },
+          "delta_vs_active_only": {
+            "precision": 0.1,
+            "recall": 1.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0,
+            "token_delta_vs_active": 1330.0,
+            "total_channel_latency_ms": 32.255
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "variant_id": "codegraph",
+      "case_count": 1,
+      "measured_count": 1,
+      "non_ceiling_case_count": 1,
+      "supporting_case_count": 1,
+      "result": "DISCRIMINATING",
+      "cases": [
+        {
+          "case_id": "codegraph-mcp-bridge",
+          "task_class": "ci",
+          "target_channel": "codegraph",
+          "baseline_run_fingerprint": "sha256:0db6babb849ffea4c7a559735614211fb480e01de34aa357ada17a9e83fad656",
+          "variant_run_fingerprint": "sha256:ab8b2a02b00f5bd3584da441e18295ab0df9a40658fff1f02725a5ce2a17be60",
+          "baseline_non_ceiling": true,
+          "comparison_status": "SUPPORTS_ADMISSION",
+          "challenge_result": "SUPPORTS_TARGET",
+          "baseline_metrics": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0
+          },
+          "delta_vs_active_only": {
+            "precision": 0.1,
+            "recall": 1.0,
+            "contradiction_rate": 0.0,
+            "stale_rate": 0.0,
+            "token_delta_vs_active": 5161.0,
+            "total_channel_latency_ms": 227.039
+          }
+        }
+      ]
+    }
+  ],
+  "next_action": "review-channel-gains",
+  "limitations": [
+    "PASS means the challenge measurement is complete; it does not mean the suite is discriminating or authorize activation.",
+    "Challenge targets are operator-authored suite metadata bound to the exact suite SHA-256; mq-agent does not invent relevance labels.",
+    "A channel is discriminating only when at least one targeted non-ceiling case shows measured quality gain with no precision, recall, contradiction or stale regression.",
+    "The challenge is zero-effect only; active semantic memory remains authoritative and runtime consumption is unavailable."
+  ],
+  "challenge_id": "sha256:4e45388fa02db4362cb555740b59bd29233a704495d0cc8c58a58a7941adc88c"
+}

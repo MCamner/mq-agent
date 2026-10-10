@@ -1,0 +1,8 @@
+{
+  "schema": "mq.hybrid-retrieval-fixture.v1",
+  "expected_refs": [
+    "semantic-memory:sha256:7810375e26909e46a1e39c583510c498c91914cae93540c1dbcb0406c8db65cd"
+  ],
+  "contradicted_refs": [],
+  "stale_refs": []
+}

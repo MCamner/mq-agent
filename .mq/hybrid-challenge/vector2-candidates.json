@@ -1,0 +1,468 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "d306e7f7275daab3194802782d740d802a2c40dc266bd71e7198d93a8dfed060",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:20bc31ea1ff2773d6ecde0747ae8ab2e97ecf4449471f64aee4f429a85f8ad59",
+    "notebook_semantic_index_sha256": "sha256:02a215bca17e59a8146695dfe0ec9288ce267686f990db21577540c758aaeddc"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:7cdb9d27519853b8ade05f58934f103f47012ae03bc0baa9f0d5bbf86005d35d"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 8,
+      "candidates": [
+        {
+          "ref": "notebook:1ABROSZ3qIyXpcZH-h-horJaxEpgS1Smb",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "CITRIX AND UNICON - BRING A LIGHTWEIGHT OS AND ENDPOINT MANAGEMENT FOR CITRIX ENVIRONMENTS - OPEN ARCHITECTURE SYSTEMS metadata.json",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1YybOcddcSrHeoO_vM9J5vCglVxNVv6ZM",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "CITRIX AND UNICON - BRING A LIGHTWEIGHT OS AND ENDPOINT MANAGEMENT FOR CITRIX ENVIRONMENTS - OPEN ARCHITECTURE SYSTEMS.html",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1cLESlSyBx8caxoMvqGiVkg8bF64fxLZ6",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Azure Virtual Desktop vs. Citrix vs. Virtual Machines_ Which Is Better_ - Red River metadata.json",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1ScByYeD_4APvtfarjX-sgzgt-Cjzm9YL",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Implementing Conditional Access for Azure Virtual Desktop - Parveen Singh metadata.json",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1udOMovGous6RDJZ-o87f_1Zt9_-6kIwF",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Azure Virtual Desktop Pricing metadata.json",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1L6F7ev7HhVWaBQ4DTxHHkXANZG_9keAw",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-vector"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "Microsoft Entra joined session hosts in Azure Virtual Desktop - Azure ....html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:175ffmBU9qwTaWbHdl0mi887eStUONTjF",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-vector"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "Licensing Azure Virtual Desktop - What You Need to Know - Ensono.html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1LmxED-dVSwm9jeL5OocEtZ9_tl0KnoHi",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Virtual Desktop_ Compare Platforms - Nerdio metadata.json",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Uz9n5wlJnutN7mXfC3Sq65FD1GWs1qdy",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Azure Virtual Desktop in 2026_ Costs, Licensing, Security, and Infrastructure Considerations.html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1a2oVDsYEzs5o-WvZbF2AYb_Fx7vfEttN",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Azure Virtual Desktop Pricing_ What You Really Need to Know_ - Apporto.html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 8,
+      "candidates": [
+        {
+          "ref": "notebook:175ffmBU9qwTaWbHdl0mi887eStUONTjF",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-keyword"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "Licensing Azure Virtual Desktop - What You Need to Know - Ensono.html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:19qss0tihBqDy8SkH0hf9rs_wYRnBRxJL",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "News _ Unicon.html",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1BIvRxoFRWnSjLVNvQ0xicplpNKtLc3ut",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO UCC Guide OS12 - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1L6F7ev7HhVWaBQ4DTxHHkXANZG_9keAw",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-keyword"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "Microsoft Entra joined session hosts in Azure Virtual Desktop - Azure ....html",
+            "notebook_title": "Guide för Azure Virtual Desktop_ Pris och VDI-installation",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1_X02jh3L5tenr1KIddZTkcgxmrTfBKM0",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL OS 12 is the Secure Endpoint Solution for Modern Business.html",
+            "notebook_title": "Inloggningsportal för Google-konton",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1pE9wuLGJWbScOcuHrFHHrBf5GvwUDA2h",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO IGEL - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:17epQXZo10TBcqNZ-hC-VUlCp3ViGL8fu",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Analys och jämförelse av marknadens ledande verktyg för fjärrsupport.html",
+            "notebook_title": "Ramverk för Objektiva Teknikrecensioner och Supportverktyg",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1SvBt4ZrOcZovy8NLMAZBKiWCy5cEuI9j",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "What_s Changed in ArchiMate 3.2 - Good e-Learning.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Vw1-8A6WQXZ358UcdPYQoRRpYsa0dEtv",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "From Terraform to Crossplane_ Unifying Apps and Infrastructure ....html",
+            "notebook_title": "Modern Infrastruktur och GitOps-metodik",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1XCi4qhkFMBZMyAdfj4GnZxLzdoV1oEyd",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HDX Multimedia Settings for an IGEL OS Citrix Session.html",
+            "notebook_title": "Guide för Citrix-onboarding och konfiguration på IGEL OS",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 20,
+      "review_candidate_count": 20,
+      "exclusive_optional_count": 20,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#get",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#compare_protection",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#compare_check_surface",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#get",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#calls",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#_outcome_path",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#_split_contracts",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#execution_report",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/model_routing.py#_read_records",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#image_compare",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#_run",
+          "rank": 11,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#_not_available_msg",
+          "rank": 12,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#_mq_image_available",
+          "rank": 13,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#image_version",
+          "rank": 14,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/image_tools.py#image_doctor",
+          "rank": 15,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/route_divergence.py#compare",
+          "rank": 16,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/route_divergence.py#_pair",
+          "rank": 17,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/route_divergence.py#_delta",
+          "rank": 18,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/route_divergence.py#route_divergence",
+          "rank": 19,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/route_divergence.py#_route_summary",
+          "rank": 20,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 40,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

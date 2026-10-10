@@ -1,0 +1,348 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "7ecd9dc1d2408c7e0eaf5a5d73bbe81ade4ce88d27e6f9c81b3f50fd636ddd16",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:20bc31ea1ff2773d6ecde0747ae8ab2e97ecf4449471f64aee4f429a85f8ad59",
+    "notebook_semantic_index_sha256": "sha256:02a215bca17e59a8146695dfe0ec9288ce267686f990db21577540c758aaeddc"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:5f32557e09dcc3aa01debfd7499e09cedd530dee901b23a79a9b48e89e14cd2e"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1xgSQ_TCcThWA2FSbVk470iNDiXP0uoMW",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Eddie Van Halens Shred-teknik_ Kraften i Hybrid-Legato metadata.json",
+            "notebook_title": "Eddie Van Halens Shred-teknik_ Kraften i Hybrid-Legato",
+            "source_role": "metadata-or-other"
+          }
+        },
+        {
+          "ref": "notebook:1cNCGygWKgC6g01cHVPhue8pVtu1tkbqD",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "BPC-157 Side Effects_ What the Actual Evidence Says - The Small Things.html",
+            "notebook_title": "BPC 157 och tillväxthormonreceptorer vid senläkning",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Squ5IFjT6ewxva-EXXeZwWI62B4KVpc5",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "BPC-157 Side Effects_ What the Actual Evidence Says - The Small Things metadata.json",
+            "notebook_title": "BPC 157 och tillväxthormonreceptorer vid senläkning",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1nL6zByTmz0MXoXaf9PVcpxNjCmeU167-",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "BPC-157 Long Term Effects_ What the Actual Evidence Shows in 2026 - The Small Things.html",
+            "notebook_title": "BPC 157 och tillväxthormonreceptorer vid senläkning",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:14v23GyfU-KL88MzTar22aOy6OJwyLZHJ",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "BPC-157 Long Term Effects_ What the Actual Evidence Shows in 2026 - The Small Things metadata.json",
+            "notebook_title": "BPC 157 och tillväxthormonreceptorer vid senläkning",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:188CvEJ3pT-HxMJQelS8GQ1bWLjyG2H0Y",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Creatine and Cognition in Aging_ A Systematic Review of Evidence in Older Adults.html",
+            "notebook_title": "Kreatin_ Vetenskapliga insikter om hälsa, prestation och säkerhet",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1KxKrNt74iEK6Dj1TI_FfhqubsRcu_m0E",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Creatine and Cognition in Aging_ A Systematic Review of Evidence in Older Adults metadata.json",
+            "notebook_title": "Kreatin_ Vetenskapliga insikter om hälsa, prestation och säkerhet",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1bUjqbb8OgqCPDM6vhbi6RQj4-R9Ll1Mi",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs-decision-records-DEC-004-evidence-producer-contract.md.html",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1S0E65iYiD8VADScnqkEFXJOVy8w8NHjC",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs-decision-records-DEC-004-evidence-producer-contract.md metadata.json",
+            "notebook_title": "MQ Stack Intelligence",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1xmwed1jqyIXVZvTKt2KtXiUZG267bnYo",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Can Jungian Archetypes be Evidence-Based_ - - Taproot Therapy Collective metadata.json",
+            "notebook_title": "Carl Gustav Jung_ Liv, Lära och Arv",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1SwIQVKrF9G4wWQyEmoh5tj3bSAH8ZriE",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "How to read Nvidia_s Q2 FY2027 earnings report tonight - for beginners By Investing.com.html",
+            "notebook_title": "NVIDIA mot AMD_ Kampen om AI-marknadens framtid",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1nvR9T5-kqrnO0wiJsG0MQa0XPvahW0sq",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Grundläggande franska frågeord och hur man använder dem - Talkpal AI.html",
+            "notebook_title": "Fransk språkinlärning_ Grunderna i uttal, ord och grammatik",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1X_vn9yDKeILnW4aafjrpGvuuXQVDtOLP",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Managing Systemd Logs on Linux with Journalctl - Dash0.html",
+            "notebook_title": "IGEL Handbok_ Installation, Konfiguration och Felsökning för UMS och OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Q6xyNvkjxK8JYiEPqoQUw-n5GhBI7Fk2",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__memory-model.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1u7hPiy4CMT-cbPQYxOY71cuxoQmGWEXt",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Codesigning - Comet Documentation.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1eYmnjVeKvuzTAMXyE5OnZEutB2oASRDv",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_Digital_Formations_-_Robert_Latham.pdf.html",
+            "notebook_title": "TOGAF-standarden version 10_ Introduktion och kärnbegrepp",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:17xm6bddcxPF6_SxENdKo_FyhG6x35zjT",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__CODEGRAPH_CONTRACT_MAP.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Iril_ow95mV4Zfvd-OpA-1hK0zz8tGaz",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Membership - International Society for the Empirical Study of Literature.html",
+            "notebook_title": "IGEL OS 12_ Säker Endpoint-lösning för Moderna Företag",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:187EoT3Ih9QnV8jsz5FgX6IrDze8ddPoa",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Pentadecapeptide BPC 157 Enhances the Growth Hormone Receptor Expression in Tendon Fibroblasts - PMC(1).html",
+            "notebook_title": "BPC 157 och tillväxthormonreceptorer vid senläkning",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1EZUI4w66MLDJYNh89wnRirZ4LFoOqpCo",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Inklistrad text.html",
+            "notebook_title": "Minimalistisk Grappling_ Strategi mot Högre Bältesnivåer",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 6,
+      "review_candidate_count": 6,
+      "exclusive_optional_count": 6,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#_fingerprint",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#validate_contract",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#_path",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#read_text",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#_resolve",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/hybrid_evidence.py#_metric_mean",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 26,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

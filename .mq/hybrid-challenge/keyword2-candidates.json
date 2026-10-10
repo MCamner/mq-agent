@@ -1,0 +1,464 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "e6bf5f4a593f4f555ccd3952d14dc94fc39854d183f776e23ad35c5541ce3339",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:20bc31ea1ff2773d6ecde0747ae8ab2e97ecf4449471f64aee4f429a85f8ad59",
+    "notebook_semantic_index_sha256": "sha256:02a215bca17e59a8146695dfe0ec9288ce267686f990db21577540c758aaeddc"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:74e4d253bd249e298cddcc2c89f42e809b6a3dd4a4c69ee1af3841a2899f210a"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 9,
+      "candidates": [
+        {
+          "ref": "notebook:1GvAyqJvQVxLBec6sR3AgQaAgw_nfdBs0",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "03d-IGEL_UMS_Web_App.pdf metadata.json",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1m80a4Zm8UR9GR43ZZHbLl9qnT2yeUQaK",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-vector"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "03d-IGEL_UMS_Web_App.pdf.html",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1A41Iw2zOoHNp07i2AvCZh_kIqvpKupgi",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_6.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:17qDQvox80WnuLS8tV1f66iXjoGSFXIOb",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_9.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:19gSw1hkKLjrz4f7hyYQj8Nc4CdPrMc2r",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_5.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1uRjh4olOcDOp9F7a0KhhevVzeCWgIozT",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_12.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1Dmtnv_HVHhS9EaU4PkM0g5j6SXhk5cS0",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_2.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:14_vjuZWIeehNCmVaHj8xtDQUO77oc35c",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide.pdf",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1poNeRFQlk7Jc7wEUUdPcV3ZiJvw8P1pE",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_4.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1f8Q6TfY6cYF157qyMV3pYdxHVETDxP4v",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL_UMS_Web_App_Guide_-_Slide_7.png",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "derived"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 9,
+      "candidates": [
+        {
+          "ref": "notebook:1m80a4Zm8UR9GR43ZZHbLl9qnT2yeUQaK",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [
+            "notebook-keyword"
+          ],
+          "exclusive_optional": false,
+          "metadata": {
+            "title": "03d-IGEL_UMS_Web_App.pdf.html",
+            "notebook_title": "Handbok för IGEL UMS Web App",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1_X02jh3L5tenr1KIddZTkcgxmrTfBKM0",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL OS 12 is the Secure Endpoint Solution for Modern Business.html",
+            "notebook_title": "Inloggningsportal för Google-konton",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1pE9wuLGJWbScOcuHrFHHrBf5GvwUDA2h",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO IGEL - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:13mMOXRC-Q91uB7v9RIb8GUlPUUP6es5v",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO Setup Lab Sandbox Environment - IGEL Community Docs.html",
+            "notebook_title": "IGEL Handbok_ Installation, Konfiguration och Felsökning för UMS och OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1kC8Zo9Ju8_9GaJW2breFTfr5SWHmZR9-",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "10-IGEL_Management_Interface_IMI.pdf.html",
+            "notebook_title": "Guide för IGEL Management Interface (IMI)",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1XCi4qhkFMBZMyAdfj4GnZxLzdoV1oEyd",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HDX Multimedia Settings for an IGEL OS Citrix Session.html",
+            "notebook_title": "Guide för Citrix-onboarding och konfiguration på IGEL OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1jajjhS1tOifMmDpCKgTpPUZCYtaaNdA-",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Fast Onboarding to Citrix Desktops with IGEL OS – Better together!.html",
+            "notebook_title": "Guide för Citrix-onboarding och konfiguration på IGEL OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1BIvRxoFRWnSjLVNvQ0xicplpNKtLc3ut",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO UCC Guide OS12 - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1reBJSIydVF8CRynb8Cee6wytbhHbmd2u",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL OS Base System - GitHub.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1SvBt4ZrOcZovy8NLMAZBKiWCy5cEuI9j",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "What_s Changed in ArchiMate 3.2 - Good e-Learning.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 20,
+      "review_candidate_count": 20,
+      "exclusive_optional_count": 20,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/main.py#imports",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#calls",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#MultiMCPBridge",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#print_mcp_tool_table",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#print_steps",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#print_swarm_result",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#_update_status",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#_refresh_dashboard",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#get",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#command_for_item_id",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#CommandListView",
+          "rank": 11,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tui/app.py#MQAgentApp",
+          "rank": 12,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#_matched_terms",
+          "rank": 13,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#search_catalog",
+          "rank": 14,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#validate_catalog",
+          "rank": 15,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#query_terms",
+          "rank": 16,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#_text_hit_map",
+          "rank": 17,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/notebook_corpus_search.py#get",
+          "rank": 18,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/skills/cli.py#app",
+          "rank": 19,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/feedback/cli.py#app",
+          "rank": 20,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 40,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

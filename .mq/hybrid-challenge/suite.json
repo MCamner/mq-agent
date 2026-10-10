@@ -1,0 +1,31 @@
+{
+  "schema": "mq.hybrid-retrieval-suite.v1",
+  "catalog": "../notebook-corpus/catalog.json",
+  "semantic_index": "../notebook-corpus/semantic-index.json",
+  "semantic_model": "nomic-embed-text",
+  "codegraph_root": "../..",
+  "top_k": 10,
+  "cases": [
+    {
+      "id": "keyword-mcp-layer",
+      "task_class": "repo-review",
+      "query": "agent MCP layer orchestration tools",
+      "fixture": "keyword-fixture.json",
+      "challenge_target": "notebook-keyword"
+    },
+    {
+      "id": "vector-archimate-32",
+      "task_class": "docs",
+      "query": "ArchiMate 3.2 enterprise architecture modeling changes",
+      "fixture": "vector-fixture.json",
+      "challenge_target": "notebook-vector"
+    },
+    {
+      "id": "codegraph-mcp-bridge",
+      "task_class": "ci",
+      "query": "MCP agent orchestration tool interoperability",
+      "fixture": "codegraph-fixture.json",
+      "challenge_target": "codegraph"
+    }
+  ]
+}

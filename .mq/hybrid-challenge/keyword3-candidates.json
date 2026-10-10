@@ -1,0 +1,532 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "2ed3ab2ef72a6783942132f1b27d6dda4a0d6fb4d25bb397a66d63dec9036917",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:20bc31ea1ff2773d6ecde0747ae8ab2e97ecf4449471f64aee4f429a85f8ad59",
+    "notebook_semantic_index_sha256": "sha256:02a215bca17e59a8146695dfe0ec9288ce267686f990db21577540c758aaeddc"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:15aa74d00f55d27b0a4f567ac9c21c95bd0d08548b779e7b5107456fc9727009"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1r3iZLle2a_eZZq1hjz-dAOz9T18fkEP3",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The Evolving Thin Client and Endpoint Landscape - Virtualization Review.html",
+            "notebook_title": "IGEL OS 12_ Säker Endpoint-lösning för Moderna Företag",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:19BBzH16ZVW8kBkTkIZXJfwK6ecOnUKdA",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The Evolving Thin Client and Endpoint Landscape - Virtualization Review metadata.json",
+            "notebook_title": "IGEL OS 12_ Säker Endpoint-lösning för Moderna Företag",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1VXV5PbwkcQy42huS_0gvd57K8WLL2g62",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The Thin-Client Landscape, Part 1 - Virtualization Review.html",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1CTSmehmU2aHTvaAqICdxy16g0IbI8AZP",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "The Thin-Client Landscape, Part 1 - Virtualization Review metadata.json",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1uwJp97nVbYOY7ENyWdWFTjAOaHCNWEKQ",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Architectural Analysis of Smartcard Lifecycle Management in IGEL OS 12_ Implementing Application Termination via SafeNet Authentication Client metadata.json",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:18le81c4PI3QBLeHcRcCkvwaNKdLZlOJU",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Integration Guide - Using SafeNet Authentication Client CBA for Red Hat Enterprise Linux Workstation - Thales.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1yya7E8wZGLfnM5BEDC9X094ZzN5U8jfQ",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Configuration of IGEL OS 12 Device Settings.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1iQKFnJwavfbx0cfNc8uhtBucbrKOG1w0",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Configuration of IGEL OS 12 Device Settings metadata.json",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1RNJaErZ50FWwBu7Gyi56vTagbPe8Tg9c",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "A How-To Guide for the SafeNet Authentication Client Download & Installation Processes - Code Signing Store.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1zmJSdvY8UbfXW_Adb3-hjgs1CZ4iRt_N",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Architectural Analysis of Smartcard Lifecycle Management in IGEL OS 12_ Implementing Application Termination via SafeNet Authentication Client.html",
+            "notebook_title": "Integrationsguide för SafeNet CBA i Red Hat Enterprise Linux",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1pE9wuLGJWbScOcuHrFHHrBf5GvwUDA2h",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO IGEL - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1XMjor3jqeljTA53PbhlbB-Yb7VIRDcbb",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "UML deployment diagrams overview of graphical notation..html",
+            "notebook_title": "ArchiMate_ Element, Relationer och Mapping till UML",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1BIvRxoFRWnSjLVNvQ0xicplpNKtLc3ut",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO UCC Guide OS12 - IGEL Community Docs.html",
+            "notebook_title": "IGEL-manual_ Guide för OS 12 och UMS-administration",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1X_vn9yDKeILnW4aafjrpGvuuXQVDtOLP",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Managing Systemd Logs on Linux with Journalctl - Dash0.html",
+            "notebook_title": "IGEL Handbok_ Installation, Konfiguration och Felsökning för UMS och OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:17xm6bddcxPF6_SxENdKo_FyhG6x35zjT",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__CODEGRAPH_CONTRACT_MAP.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:13mMOXRC-Q91uB7v9RIb8GUlPUUP6es5v",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "HOWTO Setup Lab Sandbox Environment - IGEL Community Docs.html",
+            "notebook_title": "IGEL Handbok_ Installation, Konfiguration och Felsökning för UMS och OS",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1SvBt4ZrOcZovy8NLMAZBKiWCy5cEuI9j",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "What_s Changed in ArchiMate 3.2 - Good e-Learning.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1_X02jh3L5tenr1KIddZTkcgxmrTfBKM0",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "IGEL OS 12 is the Secure Endpoint Solution for Modern Business.html",
+            "notebook_title": "Inloggningsportal för Google-konton",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Q6xyNvkjxK8JYiEPqoQUw-n5GhBI7Fk2",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__memory-model.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:19qss0tihBqDy8SkH0hf9rs_wYRnBRxJL",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "News _ Unicon.html",
+            "notebook_title": "Unicon uDocs_ eLux and Scout Enterprise Management Guide",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 29,
+      "review_candidate_count": 29,
+      "exclusive_optional_count": 29,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#GhJsonClient",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#json",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#stack_protection_check",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#calls",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#instantiates",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/branch_protection_contract.py#protection_entry",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#calls",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#SemanticMemoryStatus",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#SemanticRefreshResult",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#resolve_vector_store_id",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#repo_signal_available",
+          "rank": 11,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/memory/semantic.py#_openai_client",
+          "rank": 12,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#calls",
+          "rank": 13,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#instantiates",
+          "rank": 14,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#_client",
+          "rank": 15,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#get",
+          "rank": 16,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/main.py#print_steps",
+          "rank": 17,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#calls",
+          "rank": 18,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#IGNORED_CHECKS",
+          "rank": 19,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#GhJsonClient",
+          "rank": 20,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#json",
+          "rank": 21,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#main",
+          "rank": 22,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/github_branch_protection.py#instantiates",
+          "rank": 23,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#_card_text",
+          "rank": 24,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#calls",
+          "rank": 25,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#_bullet_lines",
+          "rank": 26,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#SOURCE_EXTS",
+          "rank": 27,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#_sanitize_query",
+          "rank": 28,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/context_pack.py#_repo_relative",
+          "rank": 29,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 49,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

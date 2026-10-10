@@ -1,0 +1,237 @@
+{
+  "schema": "mq.hybrid-retrieval.v2",
+  "status": "PASS",
+  "query_sha256": "b441548a64418d9cac7cdafc5f37260571569d2d17b6574ca74243751f32d05d",
+  "active_authoritative": true,
+  "shadow_effect_on_active_result": false,
+  "promotion_eligible": false,
+  "top_k": 10,
+  "channels": [
+    {
+      "name": "mq-mcp-semantic",
+      "kind": "vector",
+      "status": "AVAILABLE",
+      "latency_ms": 20.301,
+      "returned": 1,
+      "payload_token_estimate": 719,
+      "reason": null,
+      "refs": [
+        {
+          "namespace": "semantic-memory",
+          "reference": "sha256:3243eeaab189521e16abbfdbe4f9e1b38ca6e4e5b3b5db55f81f6d97bd2607c8"
+        }
+      ]
+    },
+    {
+      "name": "notebook-keyword",
+      "kind": "keyword",
+      "status": "AVAILABLE",
+      "latency_ms": 477.964,
+      "returned": 10,
+      "payload_token_estimate": 1648,
+      "reason": null,
+      "refs": [
+        {
+          "namespace": "notebook",
+          "reference": "1yW3XoCE1eKARpzii7sO89Riw72USqQrn"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1tSRiZoKVibwKe8zwTW_DEOywkZXD6O71"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1o19N4cqqzxzaM4ll03qbJ13qgSO6PfWU"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1dBiZedbYJ4oktLs4GLG-hIqHyhL-pUe4"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1d5wkvKcYSOCDlsdBKa2_Z1h9Dh2-yVEJ"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1I_ckL-KvVNrjqTuPDFZdnrzS4X6CShnC"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1VHHODIvkQ_BVDxqHSNAU-Mp6XBpK-O0Z"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "1GbXAXi-7j_yOTTOJzI75LveDxkTDvaLx"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "15b2DDrKF4vheaXX4dUE4kSmfiztvNYIg"
+        },
+        {
+          "namespace": "notebook",
+          "reference": "10VK8VSfKwnybyYIyGK8WTHWWn6fcWdWi"
+        }
+      ]
+    },
+    {
+      "name": "notebook-vector",
+      "kind": "notebook",
+      "status": "UNAVAILABLE",
+      "latency_ms": 0.013,
+      "returned": 0,
+      "payload_token_estimate": null,
+      "reason": "[Errno 2] No such file or directory: '.mq/notebook-corpus/semantic-index.json'",
+      "refs": []
+    },
+    {
+      "name": "codegraph",
+      "kind": "codegraph",
+      "status": "UNAVAILABLE",
+      "latency_ms": 30.268,
+      "returned": 0,
+      "payload_token_estimate": null,
+      "reason": "CodeGraph MCP tool codegraph_explore is unavailable",
+      "refs": []
+    }
+  ],
+  "merge": {
+    "algorithm": "reciprocal-rank-fusion",
+    "rrf_k": 60,
+    "result_count": 10,
+    "refs": [
+      {
+        "namespace": "notebook",
+        "reference": "1yW3XoCE1eKARpzii7sO89Riw72USqQrn",
+        "score": 0.016393443,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 1
+        }
+      },
+      {
+        "namespace": "semantic-memory",
+        "reference": "sha256:3243eeaab189521e16abbfdbe4f9e1b38ca6e4e5b3b5db55f81f6d97bd2607c8",
+        "score": 0.016393443,
+        "channels": [
+          "mq-mcp-semantic"
+        ],
+        "ranks": {
+          "mq-mcp-semantic": 1
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1tSRiZoKVibwKe8zwTW_DEOywkZXD6O71",
+        "score": 0.016129032,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 2
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1o19N4cqqzxzaM4ll03qbJ13qgSO6PfWU",
+        "score": 0.015873016,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 3
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1dBiZedbYJ4oktLs4GLG-hIqHyhL-pUe4",
+        "score": 0.015625,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 4
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1d5wkvKcYSOCDlsdBKa2_Z1h9Dh2-yVEJ",
+        "score": 0.015384615,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 5
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1I_ckL-KvVNrjqTuPDFZdnrzS4X6CShnC",
+        "score": 0.015151515,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 6
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1VHHODIvkQ_BVDxqHSNAU-Mp6XBpK-O0Z",
+        "score": 0.014925373,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 7
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "1GbXAXi-7j_yOTTOJzI75LveDxkTDvaLx",
+        "score": 0.014705882,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 8
+        }
+      },
+      {
+        "namespace": "notebook",
+        "reference": "15b2DDrKF4vheaXX4dUE4kSmfiztvNYIg",
+        "score": 0.014492754,
+        "channels": [
+          "notebook-keyword"
+        ],
+        "ranks": {
+          "notebook-keyword": 9
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "precision": null,
+    "recall": null,
+    "contradiction_rate": null,
+    "stale_rate": null,
+    "payload_token_estimate": 2367,
+    "active_payload_token_estimate": 719,
+    "token_delta_vs_active": 1648,
+    "token_measurement": "approx-json-chars-div-4"
+  },
+  "quality_evidence": {
+    "status": "UNAVAILABLE",
+    "fixture_sha256": null,
+    "expected_count": null,
+    "contradicted_count": null,
+    "stale_count": null
+  },
+  "limitations": [
+    "Hybrid Retrieval v2 is zero-effect shadow evidence; active semantic memory remains authoritative.",
+    "Precision, recall, stale rate and contradiction rate are unavailable without an explicit relevance fixture.",
+    "Token counts are deterministic JSON character estimates, not provider tokenizer counts.",
+    "A PASS run is measurement success, never approval or activation evidence by itself."
+  ]
+}

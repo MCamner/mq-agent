@@ -1,0 +1,364 @@
+{
+  "schema": "mq.hybrid-retrieval-challenge-candidates.v1",
+  "status": "PASS",
+  "query_sha256": "4053acbf86bcceeb64749978746bf894bfa015bc0e9ebbff15c374608b273fac",
+  "zero_effect": true,
+  "persisted": false,
+  "fixture_generation_available": false,
+  "operator_review_required": true,
+  "input_fingerprints": {
+    "notebook_catalog_sha256": "sha256:d3ad2781dc2314f5751f8c4ec1b96435b5dc9f97f9a1a39887d25eac4f65be9e",
+    "notebook_semantic_index_sha256": "sha256:b35ea50bd2917e14fb82cfdc5a2569d38df84dd747cbcb8b10ae40a7141b3299"
+  },
+  "active": {
+    "status": "AVAILABLE",
+    "returned": 1,
+    "refs": [
+      "semantic-memory:sha256:6abb350c4dd7cc545cb42ff06f689a3c48c378435799840aa22d90394fe9bf74"
+    ]
+  },
+  "channels": [
+    {
+      "channel": "notebook-keyword",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1oCPGMTgruyLsjSFInr92Vuq2ZGk2VmzO",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__agent-mcp-layer.txt metadata.json",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1NQDQq0iszt0FLFZxeTTM0XIfDJQ0xMXz",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "docs__agent-mcp-layer.txt.html",
+            "notebook_title": "MQ Docs Undistilled — 12g",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1ozDLXsUs_3X2xqsmAq33LJYyi3kUASJL",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_Ship_an_MCP_Server_in_Python_-_Christoffer_Noring.pdf.html",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1xZTkFJCbRO5Ya_YBJKNIOeAcQas-rXJi",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_Ship_an_MCP_Server_in_Python_-_Christoffer_Noring.pdf metadata.json",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1aKYdxEXe8coZqbd3yx0i78BO50Pmcdr0",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_Ship_an_MCP_Server_in_Python_-_Christoffer_Noring.pdf metadata.json",
+            "notebook_title": "Bygg en MCP-server i Python – En komplett guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1y0FzuvuWTAcPDlLx7_AiLbf0zMmHeG61",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_Ship_an_MCP_Server_in_Python_-_Christoffer_Noring.pdf.html",
+            "notebook_title": "Bygg en MCP-server i Python – En komplett guide",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1d9RuFL7lyd4AHKmmM_9iRgww3tVqxpP3",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Python_MCP_Blueprint_-_Slide_5.png",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1wAVxhjRFQ-nmHw31cu7178zMs3z4xuvy",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Python_MCP_Blueprint_-_Slide_10.png",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1Ef-Wu_1JULG3WJkeIXJi4iewi_UTx169",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Python_MCP_Blueprint_-_Slide_14.png",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "derived"
+          }
+        },
+        {
+          "ref": "notebook:1ArcKeR6VGOOrfJz7J6SLRC7mKP6KVUn8",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Python_MCP_Blueprint_-_Slide_6.png",
+            "notebook_title": "Ship an MCP Server in Python – Fast",
+            "source_role": "derived"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "notebook-vector",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 10,
+      "review_candidate_count": 10,
+      "exclusive_optional_count": 10,
+      "candidates": [
+        {
+          "ref": "notebook:1SvBt4ZrOcZovy8NLMAZBKiWCy5cEuI9j",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "What_s Changed in ArchiMate 3.2 - Good e-Learning.html",
+            "notebook_title": "Enterprise Architecture_ Strategi, Modellering och AI-trender 2025",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Ja6gU0yr5-UA19XjyGraCHUi51THeUgP",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Unified Modeling Language (UML) v3 for Software_Data Modeling (Request for Information) - Object Management Group, Inc._OMG Bid & RFP _ Starbridge.html",
+            "notebook_title": "UML_ Standarder, specifikationer och tillämpningar",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1Be0aSZPHqus3TxhhjQb8RH0LGyJWj7Ie",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Auto time based Kill Switch - Trading Q&A by Zerodha.html",
+            "notebook_title": "Automatiserad aktiehandel och finansiell dataanalys",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1LBwRgCIP0YiQdcDpHKXIMotRONZXqLqC",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Förstudierapport_-_Fjärrstyrning klienter.docx.html",
+            "notebook_title": "Förstudierapport_ Regionsövergripande fjärrstyrning av klienter",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:11IoQLoilbTr5Cv89IROkT3m9XOX7EHfY",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Nixos vs Ansible - NixOS Discourse.html",
+            "notebook_title": "Nix Linux",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1N61nTo_q_K2jIwCRvQaPmwD6Ba18QwBg",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Going for submissions from closed guard vs going for a sweep from closed guard_ - Reddit.html",
+            "notebook_title": "Bemästra Closed Guard_ Svep, Avslut och Strategi",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1h4BlIqur7c6_vQYUAYTs1HmmP1aTK7u0",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Alla anteckningar 2026-02-12.html",
+            "notebook_title": "Effektiva BJJ-Strategier mot Högre Bältesgrader",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1S8MvK08lojHyNjdcDCwhxkU-xRfQboOy",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "4 Exercises That Will 5x Your Guitar Progress.html",
+            "notebook_title": "Mästarstrategier för snabbare gitarrspel och överlägsen plektrumteknik",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1y8-V6pEIViwwDUAOukObwGacBVQmEASQ",
+          "rank": 9,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "_OceanofPDF.com_The_AI_Instinct_-_Rana_Gujral.pdf.html",
+            "notebook_title": "AI-instinkten_ Framtidens beslutsfattande och mänsklig hybridkognition",
+            "source_role": "source"
+          }
+        },
+        {
+          "ref": "notebook:1CTXvmRk6XAs7S5qHFNkuhfB9jY3LSlIx",
+          "rank": 10,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": {
+            "title": "Pink_s Drive Theory of Motivation_ Summary Notes - IB Business Management.html",
+            "notebook_title": "Verktyg för insikt och effektiv kommunikation",
+            "source_role": "source"
+          }
+        }
+      ]
+    },
+    {
+      "channel": "codegraph",
+      "status": "AVAILABLE",
+      "reason": null,
+      "returned": 8,
+      "review_candidate_count": 8,
+      "exclusive_optional_count": 8,
+      "candidates": [
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#_call_required_tool",
+          "rank": 1,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#calls",
+          "rank": 2,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#call_tool",
+          "rank": 3,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#list_tools",
+          "rank": 4,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#json",
+          "rank": 5,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#from_dict",
+          "rank": 6,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_bridge.py#+46 more",
+          "rank": 7,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        },
+        {
+          "ref": "codegraph:mq_agent/tools/mcp_registry.py#MCPSafetyClass",
+          "rank": 8,
+          "not_in_active_ref_set": true,
+          "also_returned_by": [],
+          "exclusive_optional": true,
+          "metadata": null
+        }
+      ]
+    }
+  ],
+  "review_candidate_count": 28,
+  "next_action": "select-relevant-refs-for-fixtures",
+  "limitations": [
+    "Candidate discovery is read-only and never writes evidence or fixtures.",
+    "A ref missing from the active ref set is not proof that the underlying fact is absent from semantic memory.",
+    "Candidate relevance is not inferred; an operator must select expected, contradicted and stale refs for fixtures.",
+    "Titles and source-role metadata are local display aids only and are not persisted by this command."
+  ]
+}

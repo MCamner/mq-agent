@@ -1,0 +1,8 @@
+{
+  "schema": "mq.hybrid-retrieval-fixture.v1",
+  "expected_refs": [
+    "codegraph:mq_agent/tools/mcp_bridge.py#_call_required_tool"
+  ],
+  "contradicted_refs": [],
+  "stale_refs": []
+}
