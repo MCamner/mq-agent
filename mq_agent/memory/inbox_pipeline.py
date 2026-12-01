@@ -234,6 +234,93 @@ def load_canonical_exports(
     return documents
 
 
+_REFRESH_RECORD = Path("memory/local/export-refresh.json")
+
+
+def _age_seconds(stamp: object, current: datetime) -> int | None:
+    if not isinstance(stamp, str):
+        return None
+    try:
+        return int((current - _utc(stamp)).total_seconds())
+    except ExportContractError:
+        return None
+
+
+def _display_surfaces(root: Path, current: datetime) -> tuple[list[dict], int | None]:
+    """Best-effort ages and policy max age for display. Never the verdict."""
+    try:
+        index = _read_json(root / _EXPORT_INDEX)
+    except ExportContractError:
+        return [], None
+    stamp = index.get("generated_at")
+    surfaces = [{"key": "index", "generated_at": stamp if isinstance(stamp, str) else None,
+                 "age_seconds": _age_seconds(stamp, current)}]
+    max_age: int | None = None
+    entries = index.get("surfaces")
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("key"), str):
+            continue
+        stamp = entry.get("generated_at")
+        surfaces.append({"key": entry["key"], "generated_at": stamp if isinstance(stamp, str) else None,
+                         "age_seconds": _age_seconds(stamp, current)})
+        if entry["key"] == "promotion-policy" and isinstance(entry.get("path"), str):
+            resolved = (root / entry["path"]).resolve()
+            if root in resolved.parents:
+                try:
+                    value = _read_json(resolved).get("max_manifest_age_seconds")
+                except ExportContractError:
+                    value = None
+                if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+                    max_age = value
+    return surfaces, max_age
+
+
+def _last_refresh(root: Path) -> dict:
+    """mqobsidian's export-refresh-status.v1 record; absent or invalid is never ok."""
+    from mq_agent.tools.contract_validation import validate_contract
+
+    path = root / _REFRESH_RECORD
+    if not path.is_file():
+        return {"state": "absent", "record": None, "error": None}
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict):
+            raise ValueError("record must be a JSON object")
+        validate_contract("export_refresh_status.schema.json", record)
+    except Exception as exc:  # noqa: BLE001 - any unreadable record is reported, not raised
+        message = getattr(exc, "message", None) or str(exc)
+        return {"state": "invalid", "record": None, "error": message.splitlines()[0][:300]}
+    return {"state": "recorded", "record": record, "error": None}
+
+
+def export_status(
+    *, vault: str | Path | None = None, now: Callable[[], datetime] | None = None,
+) -> dict:
+    """Read-only readiness of the canonical bundle, as this consumer sees it.
+
+    `consumer_ready` is exactly whether `load_canonical_exports` accepts the
+    bundle; everything else explains that verdict. Never raises, never writes.
+    """
+    root = resolve_vault(vault).resolve()
+    clock = now or (lambda: datetime.now(timezone.utc))
+    current = clock().astimezone(timezone.utc)
+    try:
+        load_canonical_exports(vault=root, now=lambda: current)
+        ready, reason = True, None
+    except ExportContractError as exc:
+        ready, reason = False, str(exc) or "canonical export rejected"
+    surfaces, max_age = _display_surfaces(root, current)
+    return {
+        "schema": "mq.obsidian-export-status.v1",
+        "checked_at": current.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "consumer_ready": ready,
+        "reason": reason,
+        "max_manifest_age_seconds": max_age,
+        "surfaces": surfaces,
+        "last_refresh": _last_refresh(root),
+    }
+
+
 def list_inbox_candidates(*, vault: str | Path | None = None,
                           now: Callable[[], datetime] | None = None) -> dict:
     exports = load_canonical_exports(vault=vault, now=now)

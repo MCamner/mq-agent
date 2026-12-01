@@ -9,6 +9,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `mq-agent obsidian exports status [--json]`: read-only readiness of
+  mqobsidian's canonical export bundle. `consumer_ready` is exactly whether
+  `load_canonical_exports` accepts the bundle; the report adds per-surface age,
+  the policy's `max_manifest_age_seconds` and mqobsidian's last
+  `export-refresh-status.v1` record. An absent or contract-breaking record is
+  reported as `absent` or `invalid`, never as success. Exits 0 when the bundle
+  is not ready, so health views can read it; the consumers themselves still
+  fail closed. Output contract: `mq.obsidian-export-status.v1`.
+- Vendored `export-refresh-status.v1` from mqobsidian.
+
 ## [v1.41.0] — 2026-11-16
 
 ### Changed

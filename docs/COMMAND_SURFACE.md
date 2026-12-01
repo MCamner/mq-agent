@@ -205,6 +205,7 @@ Every one previews by default and writes only with `--confirm`.
 | `mq-agent obsidian inbox read <id>` | no | no | One candidate; exits 1 when not in the inbox |
 | `mq-agent obsidian inbox rank` | no | no | Policy-weighted ranking and bucket routing |
 | `mq-agent obsidian inbox <cmd> --json` | no | no | `inbox-candidate-list.v1` / `inbox-candidate-read.v1` / `inbox_promotion_orchestration.v1` |
+| `mq-agent obsidian exports status [--json]` | no | no | Whether `load_canonical_exports` accepts the bundle, per-surface age, max age and mqobsidian's last refresh record (`mq.obsidian-export-status.v1`); exits 0 when not ready |
 | `mq-agent obsidian promote <id> --reason R --evidence REF` | via mqobsidian | yes | candidate → promoted; requires traceable published evidence |
 | `mq-agent obsidian reject <id> --reason R` | via mqobsidian | yes | candidate → archived; no durable learn record |
 | `mq-agent obsidian defer <id> --reason R` | via mqobsidian | yes | candidate → observed; no durable learn record |

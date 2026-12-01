@@ -2426,6 +2426,7 @@ Read and action the mqobsidian promotion inbox.
 |---|---|
 | [`mq-agent obsidian defer`](#mq-agent-obsidian-defer) | Defer a candidate (candidate -> observed). No durable learn record. |
 | [`mq-agent obsidian deprecate`](#mq-agent-obsidian-deprecate) | Deprecate a promoted memory (promoted -> deprecated). Retains the record. |
+| [`mq-agent obsidian exports`](#mq-agent-obsidian-exports) | Inspect mqobsidian's canonical export bundle. |
 | [`mq-agent obsidian inbox`](#mq-agent-obsidian-inbox) | Read the canonical mqobsidian promotion inbox (read-only). |
 | [`mq-agent obsidian promote`](#mq-agent-obsidian-promote) | Promote a candidate (candidate -> promoted). Requires traceable source evidence. |
 | [`mq-agent obsidian reject`](#mq-agent-obsidian-reject) | Reject a candidate (candidate -> archived). No durable learn record. |
@@ -2466,6 +2467,27 @@ Deprecate a promoted memory (promoted -> deprecated). Retains the record.
 |---|---:|---|---|
 | `--reason` | Yes | — | Why this memory is deprecated |
 | `--confirm` | No | `false` | Apply the transition (default: dry-run) |
+| `--json` | No | `false` | Machine-readable output |
+| `--vault` | No | — | mqobsidian vault path (or $MQ_OBSIDIAN_DIR) |
+
+## `mq-agent obsidian exports`
+
+Inspect mqobsidian's canonical export bundle.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent obsidian exports status`](#mq-agent-obsidian-exports-status) | Report whether the canonical export bundle would be accepted (read-only, exits 0). |
+
+## `mq-agent obsidian exports status`
+
+Report whether the canonical export bundle would be accepted (read-only, exits 0).
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
 | `--json` | No | `false` | Machine-readable output |
 | `--vault` | No | — | mqobsidian vault path (or $MQ_OBSIDIAN_DIR) |
 

@@ -31,6 +31,11 @@
       "contract": "context-pack.v1",
       "canonical": "schemas/context-pack.v1.json",
       "vendored": "schemas/context_pack.schema.json"
+    },
+    {
+      "contract": "export-refresh-status.v1",
+      "canonical": "schemas/export-refresh-status.v1.json",
+      "vendored": "schemas/export_refresh_status.schema.json"
     }
   ]
 }

@@ -46,6 +46,7 @@ def test_the_manifest_lists_all_contracts_this_repo_vendors() -> None:
 
     assert contracts == {
         "context-pack.v1",
+        "export-refresh-status.v1",
         "memory-observation.v1",
         "mq.execution-outcome.v1",
         "mq.model-route-outcome.v1",
