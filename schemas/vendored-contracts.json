@@ -36,6 +36,11 @@
       "contract": "export-refresh-status.v1",
       "canonical": "schemas/export-refresh-status.v1.json",
       "vendored": "schemas/export_refresh_status.schema.json"
+    },
+    {
+      "contract": "routing-transfer-status.v1",
+      "canonical": "schemas/routing-transfer-status.v1.json",
+      "vendored": "schemas/routing_transfer_status.schema.json"
     }
   ]
 }

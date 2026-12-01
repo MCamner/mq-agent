@@ -11,6 +11,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `mq-agent route outcomes transfer [--confirm] [--json]` and
+  `mq-agent route outcomes status [--json]`. The runtime outcome store is
+  passed as the source to mqobsidian's write gate
+  (`record-routing-outcome.py --from-jsonl`); mq-agent never writes the vault
+  history itself. `transfer` only checks unless `--confirm`. `status` runs the
+  check and reports `in-sync`, `drift` (records waiting, rejected or
+  conflicting) or `unavailable` (the check could not run, never reported as in
+  sync), plus mqobsidian's last `routing-transfer-status.v1` record. Records
+  only in history are counted but are not drift. Output contract:
+  `mq.route-outcome-transfer-status.v1`; `routing-transfer-status.v1` is
+  vendored from mqobsidian.
 - `mq-agent obsidian exports status [--json]`: read-only readiness of
   mqobsidian's canonical export bundle. `consumer_ready` is exactly whether
   `load_canonical_exports` accepts the bundle; the report adds per-surface age,

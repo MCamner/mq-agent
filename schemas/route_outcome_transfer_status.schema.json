@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mq.route-outcome-transfer-status.v1",
+  "description": "Read-only comparison of mq-agent's runtime routing-outcome store with mqobsidian's durable history, computed by mqobsidian's write gate in check mode. state is in-sync only when the check ran and nothing waits, would be rejected or conflicts; a check that could not run is unavailable. Carries counts, never paths or record contents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "checked_at", "state", "counts", "error", "last_transfer"],
+  "properties": {
+    "schema": {"const": "mq.route-outcome-transfer-status.v1"},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "state": {"enum": ["in-sync", "drift", "unavailable"]},
+    "counts": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["examined", "added", "already_present", "rejected", "conflicts", "source_only", "destination_only"],
+          "properties": {
+            "examined": {"type": "integer", "minimum": 0},
+            "added": {"type": "integer", "minimum": 0},
+            "already_present": {"type": "integer", "minimum": 0},
+            "rejected": {"type": "integer", "minimum": 0},
+            "conflicts": {"type": "integer", "minimum": 0},
+            "source_only": {"type": "integer", "minimum": 0},
+            "destination_only": {"type": "integer", "minimum": 0}
+          }
+        }
+      ]
+    },
+    "error": {"type": ["string", "null"]},
+    "last_transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "record", "error"],
+      "properties": {
+        "state": {"enum": ["absent", "recorded", "invalid"]},
+        "record": {"type": ["object", "null"], "description": "A valid routing-transfer-status.v1 record when state is recorded."},
+        "error": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"state": {"const": "unavailable"}}},
+      "then": {"properties": {"counts": {"type": "null"}, "error": {"type": "string", "minLength": 1}}},
+      "else": {"properties": {"counts": {"type": "object"}}}
+    }
+  ]
+}

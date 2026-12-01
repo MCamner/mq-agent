@@ -147,6 +147,9 @@ app.add_typer(models_app, name="models")
 route_app = typer.Typer(help="Inspect advisory local-first model routing.")
 app.add_typer(route_app, name="route")
 
+route_outcomes_app = typer.Typer(help="Move routing outcomes into mqobsidian's durable history.")
+route_app.add_typer(route_outcomes_app, name="outcomes")
+
 execution_app = typer.Typer(help="Inspect observed execution outcomes.")
 app.add_typer(execution_app, name="execution")
 
@@ -7120,6 +7123,66 @@ def route_history_cmd(
         f"Showing {execution['returned']} of {execution['matched']} matched executions"
     )
     console.print(f"Source: {execution['source']}")
+
+
+_OUTCOMES_VAULT_OPT = typer.Option("--vault", help="mqobsidian vault path (or $MQ_OBSIDIAN_DIR)")
+
+
+@route_outcomes_app.command("status")
+def route_outcomes_status_cmd(
+    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    vault: Annotated[str | None, _OUTCOMES_VAULT_OPT] = None,
+):
+    """Compare the runtime outcome store with durable history (read-only, exits 0)."""
+    from mq_agent.tools.route_outcome_transfer import transfer_status
+
+    payload = transfer_status(vault=vault)
+    if as_json:
+        typer.echo(json.dumps(payload, indent=2))
+        raise typer.Exit(0)
+    console.print("[bold]MQ routing outcome transfer[/bold]")
+    console.print(f"state: {payload['state']}")
+    if payload["error"]:
+        console.print(f"error: {payload['error']}", soft_wrap=True)
+    for key, value in (payload["counts"] or {}).items():
+        console.print(f"  {key:<17} {value}")
+    last = payload["last_transfer"]
+    line = f"last transfer: {last['state']}"
+    if last["record"]:
+        line += f" ({'ok' if last['record']['ok'] else 'FAILED'} at {last['record']['attempted_at']})"
+    elif last["error"]:
+        line += f" ({last['error']})"
+    console.print(line, soft_wrap=True)
+    raise typer.Exit(0)
+
+
+@route_outcomes_app.command("transfer")
+def route_outcomes_transfer_cmd(
+    confirm: Annotated[bool, typer.Option("--confirm", help="Append missing records; without it, only check")] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    vault: Annotated[str | None, _OUTCOMES_VAULT_OPT] = None,
+):
+    """Transfer runtime outcomes through mqobsidian's write gate. Checks unless --confirm."""
+    from mq_agent.tools.route_outcome_transfer import transfer_outcomes
+
+    result = transfer_outcomes(vault=vault, apply=confirm)
+    if as_json:
+        typer.echo(json.dumps(result, indent=2))
+    else:
+        tag = "[green]ok[/green]" if result["ok"] else f"[red]FAILED rc={result['rc']}[/red]"
+        console.print(f"[bold]MQ routing outcome transfer ({result['mode']})[/bold] {tag}")
+        report = result["report"] or {}
+        for key, value in (report.get("counts") or {}).items():
+            console.print(f"  {key:<17} {value}")
+        for item in report.get("rejected") or []:
+            console.print(f"  rejected line {item['line']}: {item['reason']}", soft_wrap=True)
+        for item in report.get("conflicts") or []:
+            console.print(f"  conflict line {item['line']}: run_id {item['run_id']}", soft_wrap=True)
+        if result["error"]:
+            console.print(f"  {result['error']}", soft_wrap=True)
+        if not confirm:
+            console.print("check only — nothing written; pass --confirm to transfer")
+    raise typer.Exit(0 if result["ok"] else 1)
 
 
 @route_app.command("evidence-review")

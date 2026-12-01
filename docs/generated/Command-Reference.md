@@ -2988,6 +2988,7 @@ Inspect advisory local-first model routing.
 | [`mq-agent route evidence-review`](#mq-agent-route-evidence-review) | Review one task class without promoting it or changing routing policy. |
 | [`mq-agent route history`](#mq-agent-route-history) | List individual routing outcomes newest first, read-only. |
 | [`mq-agent route inspect`](#mq-agent-route-inspect) | Recommend a route without model calls or writes. |
+| [`mq-agent route outcomes`](#mq-agent-route-outcomes) | Move routing outcomes into mqobsidian's durable history. |
 | [`mq-agent route readiness`](#mq-agent-route-readiness) | Show distance to evidence thresholds without changing routing. |
 | [`mq-agent route report`](#mq-agent-route-report) | Aggregate validated routing outcomes from a read-only source. |
 | [`mq-agent route shadow`](#mq-agent-route-shadow) | Run and verify an advisory Ollama candidate without accepting it. |
@@ -3052,6 +3053,40 @@ Recommend a route without model calls or writes.
 |---|---:|---|---|
 | `--agent` | No | `codex` | Authoritative coding agent: codex or claude |
 | `--json` | No | `false` | — |
+
+## `mq-agent route outcomes`
+
+Move routing outcomes into mqobsidian's durable history.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent route outcomes status`](#mq-agent-route-outcomes-status) | Compare the runtime outcome store with durable history (read-only, exits 0). |
+| [`mq-agent route outcomes transfer`](#mq-agent-route-outcomes-transfer) | Transfer runtime outcomes through mqobsidian's write gate. Checks unless --confirm. |
+
+## `mq-agent route outcomes status`
+
+Compare the runtime outcome store with durable history (read-only, exits 0).
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output |
+| `--vault` | No | — | mqobsidian vault path (or $MQ_OBSIDIAN_DIR) |
+
+## `mq-agent route outcomes transfer`
+
+Transfer runtime outcomes through mqobsidian's write gate. Checks unless --confirm.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--confirm` | No | `false` | Append missing records; without it, only check |
+| `--json` | No | `false` | Machine-readable output |
+| `--vault` | No | — | mqobsidian vault path (or $MQ_OBSIDIAN_DIR) |
 
 ## `mq-agent route readiness`
 

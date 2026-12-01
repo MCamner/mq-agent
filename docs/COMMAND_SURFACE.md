@@ -256,6 +256,18 @@ output is never executed, and these commands do not persist outcomes.
 | `mq-agent execution report [--task-class CLASS] [--since WINDOW]` | no | no | Execution-only success, latency, retry, fallback and tool-call metrics |
 | `mq-agent execution compare --task-class CLASS --left ROUTE --right ROUTE` | no | no | Side-by-side observed route metrics; never selects a winner |
 
+### Routing outcome transfer
+
+These move outcomes from mq-agent's runtime store into mqobsidian's durable
+history through mqobsidian's write gate (`record-routing-outcome.py
+--from-jsonl`). mq-agent never writes the vault history itself.
+
+| Command | Writes | Needs `--confirm` | Notes |
+|---|---:|---:|---|
+| `mq-agent route outcomes status [--json]` | no | no | The gate's check (`mq.route-outcome-transfer-status.v1`): `in-sync`, `drift` or `unavailable`, plus the last transfer record; exits 0 |
+| `mq-agent route outcomes transfer [--json]` | no | no | Check only: what a transfer would add, reject or flag as conflict |
+| `mq-agent route outcomes transfer --confirm` | via mqobsidian | yes | Append missing outcomes; exits 1 on rejection or conflict |
+
 Execution outcomes default to `~/.mq-agent/execution-outcomes.jsonl`. The store
 rotates by size at 10 MiB and keeps three prior files. Set
 `MQ_AGENT_OUTCOME_MAX_BYTES` to another positive byte limit, or `0` to disable
