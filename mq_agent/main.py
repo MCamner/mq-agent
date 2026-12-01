@@ -127,6 +127,9 @@ app.add_typer(obsidian_app, name="obsidian")
 obsidian_inbox_app = typer.Typer(help="Read the canonical mqobsidian promotion inbox (read-only).")
 obsidian_app.add_typer(obsidian_inbox_app, name="inbox")
 
+obsidian_exports_app = typer.Typer(help="Inspect mqobsidian's canonical export bundle.")
+obsidian_app.add_typer(obsidian_exports_app, name="exports")
+
 agent_views_app = typer.Typer(help="Build compressed agent-view read cards in the mqobsidian vault.")
 app.add_typer(agent_views_app, name="agent-views")
 
@@ -3218,6 +3221,36 @@ def obsidian_inbox_list_cmd(
         console.print(f"candidates: {payload['count']}")
         for item in payload["candidates"]:
             console.print(f"  {item['state']:<10} {item['id']}", soft_wrap=True)
+    raise typer.Exit(0)
+
+
+@obsidian_exports_app.command("status")
+def obsidian_exports_status_cmd(
+    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    vault: Annotated[str | None, _VAULT_OPT] = None,
+):
+    """Report whether the canonical export bundle would be accepted (read-only, exits 0)."""
+    from mq_agent.memory.inbox_pipeline import export_status
+
+    payload = export_status(vault=vault)
+    if as_json:
+        console.print_json(json.dumps(payload))
+        raise typer.Exit(0)
+    console.print("[bold]MQ obsidian exports[/bold]")
+    console.print(f"consumer ready: {'yes' if payload['consumer_ready'] else 'no'}")
+    if payload["reason"]:
+        console.print(f"reason: {payload['reason']}", soft_wrap=True)
+    console.print(f"max age: {payload['max_manifest_age_seconds']} s")
+    for surface in payload["surfaces"]:
+        console.print(f"  {surface['key']:<17} age {surface['age_seconds']} s")
+    refresh = payload["last_refresh"]
+    line = f"last refresh: {refresh['state']}"
+    if refresh["record"]:
+        record = refresh["record"]
+        line += f" ({'ok' if record['ok'] else 'FAILED'} at {record['attempted_at']})"
+    elif refresh["error"]:
+        line += f" ({refresh['error']})"
+    console.print(line, soft_wrap=True)
     raise typer.Exit(0)
 
 

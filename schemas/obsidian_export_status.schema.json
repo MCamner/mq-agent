@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mq.obsidian-export-status.v1",
+  "description": "Read-only readiness of mqobsidian's canonical export bundle as mq-agent's consumer sees it. consumer_ready is the verdict of load_canonical_exports; the other fields explain it and never override it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "checked_at", "consumer_ready", "reason", "max_manifest_age_seconds", "surfaces", "last_refresh"],
+  "properties": {
+    "schema": {"const": "mq.obsidian-export-status.v1"},
+    "checked_at": {"type": "string", "format": "date-time"},
+    "consumer_ready": {"type": "boolean"},
+    "reason": {"type": ["string", "null"], "description": "Why the consumer rejects the bundle; null exactly when consumer_ready is true."},
+    "max_manifest_age_seconds": {"type": ["integer", "null"], "minimum": 0, "description": "From the bundle's promotion policy; null when it cannot be read."},
+    "surfaces": {
+      "type": "array",
+      "description": "Best-effort ages from the index, for display. Empty when the index cannot be read.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "generated_at", "age_seconds"],
+        "properties": {
+          "key": {"type": "string", "minLength": 1},
+          "generated_at": {"type": ["string", "null"]},
+          "age_seconds": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "last_refresh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "record", "error"],
+      "properties": {
+        "state": {"enum": ["absent", "recorded", "invalid"]},
+        "record": {"type": ["object", "null"], "description": "A valid export-refresh-status.v1 record when state is recorded."},
+        "error": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"consumer_ready": {"const": true}}},
+      "then": {"properties": {"reason": {"type": "null"}}},
+      "else": {"properties": {"reason": {"type": "string", "minLength": 1}}}
+    }
+  ]
+}
