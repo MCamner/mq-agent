@@ -3121,7 +3121,7 @@ def memory_inbox_cochange_cmd(
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Write nothing; show what would happen")] = False,
     no_writeback: Annotated[bool, typer.Option("--no-writeback", help="Score but do not write learn files")] = False,
 ):
-    """Operator-triggered co-change intake: emit → score → writeback → status.
+    """Operator-triggered co-change intake: emit → score → writeback → export → status.
 
     Runs the autonomous learning loop end-to-end for one file, but only when you ask
     (not auto-after-workflow). mq-agent orchestrates; Bridget/CG-2 is evidence source;
@@ -3163,7 +3163,8 @@ def memory_inbox_cochange_cmd(
 
     _stage(3, "mqobsidian scoring", result["score"])
     _stage(4, "learn-writeback", result["writeback"])
-    _stage(5, "memory status", result["status"])
+    _stage(5, "export refresh", result["export"])
+    _stage(6, "memory status", result["status"])
 
     raise typer.Exit(0 if result["ok"] else 1)
 
@@ -3252,6 +3253,32 @@ def obsidian_exports_status_cmd(
         line += f" ({refresh['error']})"
     console.print(line, soft_wrap=True)
     raise typer.Exit(0)
+
+
+@obsidian_exports_app.command("refresh")
+def obsidian_exports_refresh_cmd(
+    confirm: Annotated[bool, typer.Option("--confirm", help="Rebuild and publish; without it, only check")] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output")] = False,
+    vault: Annotated[str | None, _VAULT_OPT] = None,
+):
+    """Refresh mqobsidian's canonical export bundle via its own CLI. Checks unless --confirm."""
+    from mq_agent.memory.inbox_pipeline import refresh_exports
+
+    result = refresh_exports(vault=vault, apply=confirm)
+    if as_json:
+        console.print_json(json.dumps(result))
+    else:
+        tag = "[green]ok[/green]" if result["ok"] else f"[red]FAILED rc={result['rc']}[/red]"
+        console.print(f"[bold]MQ obsidian exports refresh ({result['mode']})[/bold] {tag}")
+        for problem in result["problems"]:
+            console.print(f"  - {problem}", soft_wrap=True)
+        if result["error"]:
+            console.print(f"  {result['error']}", soft_wrap=True)
+        if result["record"]:
+            console.print(f"bundle generated_at: {result['record']['bundle_generated_at']}")
+        if not confirm:
+            console.print("check only — nothing published; pass --confirm to rebuild")
+    raise typer.Exit(0 if result["ok"] else 1)
 
 
 @obsidian_inbox_app.command("read")

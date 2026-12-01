@@ -63,8 +63,9 @@ def test_emit_happy_path_writes_inbox_and_delegates(tmp_path):
     rec = json.loads(inbox.read_text().strip())
     assert rec["producer"] == "mq-agent"
     assert rec["evidence"][0]["source"] == "bridget/cg-2"
-    # mq-agent delegated scoring/writeback/status to mqobsidian's CLI — in order.
-    assert cli.calls == [["score", "--apply"], ["learn-writeback", "--apply"], ["status"]]
+    # mq-agent delegated scoring/writeback/export/status to mqobsidian's CLI — in order.
+    assert cli.calls == [["score", "--apply"], ["learn-writeback", "--apply"],
+                         ["export", "--apply"], ["status"]]
     assert res["ok"] is True
 
 
@@ -76,7 +77,9 @@ def test_dry_run_writes_nothing(tmp_path):
     )
     assert res["emit"]["status"] == "would-emit"
     assert not (tmp_path / "memory" / "observations" / "mq-agent.observations.jsonl").exists()
-    assert cli.calls == [["score", "--dry-run"], ["learn-writeback", "--dry-run"], ["status"]]
+    # The export stage only checks in a dry run: build into scratch, publish nothing.
+    assert cli.calls == [["score", "--dry-run"], ["learn-writeback", "--dry-run"],
+                         ["export"], ["status"]]
 
 
 def test_no_writeback_scores_but_skips_writeback(tmp_path):
@@ -87,7 +90,7 @@ def test_no_writeback_scores_but_skips_writeback(tmp_path):
     )
     assert res["writeback"].get("skipped") == "--no-writeback"
     assert ["learn-writeback", "--apply"] not in cli.calls
-    assert cli.calls == [["score", "--apply"], ["status"]]
+    assert cli.calls == [["score", "--apply"], ["export", "--apply"], ["status"]]
 
 
 def test_no_cluster_skips_emit_but_still_scores(tmp_path):
@@ -113,6 +116,28 @@ def test_vault_resolution_priority(tmp_path, monkeypatch):
     assert ip.resolve_vault(None) == tmp_path / "fromenv"              # then env
     monkeypatch.delenv("MQ_OBSIDIAN_DIR")
     assert ip.resolve_vault(None).name == "mqobsidian"                 # then default
+
+
+def test_failed_scoring_skips_the_export_stage(tmp_path):
+    calls: list[list[str]] = []
+
+    def cli(vault, args):
+        calls.append(args)
+        return (1, "", "scoring broke") if args[0] == "score" else (0, "ok", "")
+
+    res = ip.run_pipeline("repo", "x", vault=tmp_path, runner=_runner(_STRONG), cli_runner=cli)
+    assert not any(c[0] == "export" for c in calls), "published truth rebuilt from failed scoring"
+    assert res["export"].get("skipped") == "scoring failed"
+    assert res["ok"] is False
+
+
+def test_failed_export_fails_the_pipeline(tmp_path):
+    def cli(vault, args):
+        return (1, "export FAILED", "") if args[0] == "export" else (0, "ok", "")
+
+    res = ip.run_pipeline("repo", "x", vault=tmp_path, runner=_runner(_STRONG), cli_runner=cli)
+    assert res["export"]["ok"] is False and res["export"]["rc"] == 1
+    assert res["ok"] is False
 
 
 def test_missing_mqobsidian_cli_is_reported_not_raised(tmp_path):
