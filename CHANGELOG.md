@@ -20,6 +20,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   is not ready, so health views can read it; the consumers themselves still
   fail closed. Output contract: `mq.obsidian-export-status.v1`.
 - Vendored `export-refresh-status.v1` from mqobsidian.
+- `mq-agent obsidian exports refresh [--confirm] [--json]`: asks mqobsidian to
+  refresh its canonical export bundle through `memory_cli export`. Checks only
+  unless `--confirm`. Success needs both a zero exit code and mqobsidian's own
+  JSON saying ok.
+
+### Changed
+
+- `memory inbox-cochange` gains an export stage after scoring and writeback:
+  `export --apply` publishes the rescored bundle, a dry run only checks, and
+  failed scoring skips it so published truth is never rebuilt from a failed
+  run. A failed export fails the pipeline.
 
 ## [v1.41.0] — 2026-11-16
 

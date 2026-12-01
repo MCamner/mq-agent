@@ -582,15 +582,57 @@ def run_pipeline(
     else:
         writeback = _cli_stage(cli_runner, v, ["learn-writeback", "--dry-run" if dry_run else "--apply"])
 
-    # Stage 5 — status (read-only).
+    # Stage 5 — export refresh. Scoring changed the sources of the canonical bundle,
+    # so publish them; a dry run only checks. Never rebuild from failed scoring.
+    if not score["ok"]:
+        export = {"args": [], "rc": 0, "ok": True, "stdout": "", "stderr": "",
+                  "skipped": "scoring failed"}
+    else:
+        export = _cli_stage(cli_runner, v, ["export"] if dry_run else ["export", "--apply"])
+
+    # Stage 6 — status (read-only).
     status = _cli_stage(cli_runner, v, ["status"])
 
-    ok = score["ok"] and writeback["ok"] and status["ok"]
+    ok = score["ok"] and writeback["ok"] and export["ok"] and status["ok"]
     return {
         "vault": str(v), "dry_run": dry_run, "no_writeback": no_writeback,
         "evidence": evidence, "emit": emit,
-        "score": score, "writeback": writeback, "status": status, "ok": ok,
+        "score": score, "writeback": writeback, "export": export, "status": status, "ok": ok,
     }
+
+
+def refresh_exports(*, vault: str | Path | None = None, apply: bool = False,
+                    cli_runner: Callable[..., tuple[int, str, str]] | None = None) -> dict:
+    """Ask mqobsidian to refresh its canonical export bundle.
+
+    Delegates to `memory_cli export`; mqobsidian builds, validates, publishes
+    and records the attempt. Without ``apply`` it only checks. Success requires
+    both a zero exit code and mqobsidian's own JSON saying ok.
+    """
+    runner = cli_runner or run_mqobsidian_cli  # resolved per call so the CLI seam can be substituted
+    v = resolve_vault(vault)
+    args = ["export", "--json", *(["--apply"] if apply else [])]
+    rc, out, err = runner(v, args)
+    result: dict = {"vault": str(v), "ok": False, "mode": "applied" if apply else "check",
+                    "rc": rc, "problems": [], "record": None, "error": ""}
+    if rc == 127:
+        result["error"] = err.strip() or "mqobsidian CLI not found"
+        return result
+    try:
+        payload = json.loads(out)
+        if not isinstance(payload, dict):
+            raise ValueError("not an object")
+    except ValueError as exc:
+        result["error"] = f"mqobsidian export did not return JSON: {exc}; {err.strip()}".strip("; ")
+        return result
+    problems = payload.get("problems")
+    result["problems"] = problems if isinstance(problems, list) else []
+    record = payload.get("record")
+    result["record"] = record if isinstance(record, dict) else None
+    result["ok"] = rc == 0 and payload.get("ok") is True
+    if not result["ok"] and not result["problems"]:
+        result["error"] = err.strip() or f"mqobsidian export exited {rc}"
+    return result
 
 
 # --- review / resolution surface -------------------------------------------------

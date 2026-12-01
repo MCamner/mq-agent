@@ -61,7 +61,8 @@
     "mq.hybrid-retrieval-suite.v1",
     "mq.feedback-canary.v1",
     "mq.feedback-policy-snapshot.v1",
-    "mq.workflow-checkpoint.v1"
+    "mq.workflow-checkpoint.v1",
+    "mq.obsidian-export-status.v1"
   ],
   "compatibility": {
     "consumes": [

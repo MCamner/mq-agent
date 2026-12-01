@@ -1304,7 +1304,7 @@ Semantic repository memory commands.
 | [`mq-agent memory hybrid-evidence`](#mq-agent-memory-hybrid-evidence) | Collect and verify zero-effect Hybrid Retrieval v2 evidence. |
 | [`mq-agent memory hybrid-retrieval`](#mq-agent-memory-hybrid-retrieval) | Measure Hybrid Retrieval v2 in zero-effect shadow mode. |
 | [`mq-agent memory hybrid-shadow`](#mq-agent-memory-hybrid-shadow) | Compare active semantic memory with hybrid retrieval in zero-effect shadow mode. |
-| [`mq-agent memory inbox-cochange`](#mq-agent-memory-inbox-cochange) | Operator-triggered co-change intake: emit → score → writeback → status. Runs the autonomous learning loop end-to-end for one file, but only when you ask (not auto-after-workflow). mq-agent orchestrates; Bridget/CG-2 is evidence source; mqobsidian owns scoring/writeback/status (invoked via its own local-only CLI). |
+| [`mq-agent memory inbox-cochange`](#mq-agent-memory-inbox-cochange) | Operator-triggered co-change intake: emit → score → writeback → export → status. Runs the autonomous learning loop end-to-end for one file, but only when you ask (not auto-after-workflow). mq-agent orchestrates; Bridget/CG-2 is evidence source; mqobsidian owns scoring/writeback/status (invoked via its own local-only CLI). |
 | [`mq-agent memory ingest`](#mq-agent-memory-ingest) | Scan mqobsidian memory notes into a local read-only index. |
 | [`mq-agent memory learn-writeback`](#mq-agent-memory-learn-writeback) | Materialise durable agent-readable memory for PROMOTED memories. Dry-run by default. inbox-cochange runs this as stage 4 of intake; this is the same verb standalone, for promotions that landed another way. mqobsidian decides what counts as promoted — candidate and observed memories are never written. |
 | [`mq-agent memory link`](#mq-agent-memory-link) | Infer read-only link candidates between mqobsidian notes. |
@@ -1733,7 +1733,7 @@ Compare active semantic memory with hybrid retrieval in zero-effect shadow mode.
 
 ## `mq-agent memory inbox-cochange`
 
-Operator-triggered co-change intake: emit → score → writeback → status. Runs the autonomous learning loop end-to-end for one file, but only when you ask (not auto-after-workflow). mq-agent orchestrates; Bridget/CG-2 is evidence source; mqobsidian owns scoring/writeback/status (invoked via its own local-only CLI).
+Operator-triggered co-change intake: emit → score → writeback → export → status. Runs the autonomous learning loop end-to-end for one file, but only when you ask (not auto-after-workflow). mq-agent orchestrates; Bridget/CG-2 is evidence source; mqobsidian owns scoring/writeback/status (invoked via its own local-only CLI).
 
 ### Arguments
 
@@ -2478,7 +2478,20 @@ Inspect mqobsidian's canonical export bundle.
 
 | Subcommand | Description |
 |---|---|
+| [`mq-agent obsidian exports refresh`](#mq-agent-obsidian-exports-refresh) | Refresh mqobsidian's canonical export bundle via its own CLI. Checks unless --confirm. |
 | [`mq-agent obsidian exports status`](#mq-agent-obsidian-exports-status) | Report whether the canonical export bundle would be accepted (read-only, exits 0). |
+
+## `mq-agent obsidian exports refresh`
+
+Refresh mqobsidian's canonical export bundle via its own CLI. Checks unless --confirm.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--confirm` | No | `false` | Rebuild and publish; without it, only check |
+| `--json` | No | `false` | Machine-readable output |
+| `--vault` | No | — | mqobsidian vault path (or $MQ_OBSIDIAN_DIR) |
 
 ## `mq-agent obsidian exports status`
 

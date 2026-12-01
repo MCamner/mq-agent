@@ -165,3 +165,85 @@ def test_cli_human_output_names_the_verdict(tmp_path: Path, monkeypatch) -> None
     assert result.exit_code == 0, result.output
     assert "consumer ready: yes" in result.stdout
     assert "last refresh: absent" in result.stdout
+
+
+# --- refresh: explicit, delegated to mqobsidian's `memory_cli export` ---------
+
+class _FakeExportCLI:
+    def __init__(self, rc: int = 0, payload: dict | None = None, stdout: str | None = None,
+                 stderr: str = ""):
+        self.calls: list[list[str]] = []
+        self.rc, self.stderr = rc, stderr
+        self.stdout = stdout if stdout is not None else json.dumps(payload or {})
+
+    def __call__(self, vault: Path, args: list[str]):
+        self.calls.append(args)
+        return self.rc, self.stdout, self.stderr
+
+
+_RECORD_OK: dict[str, object] = {
+    "schema": "export-refresh-status.v1", "source": "mqobsidian-export",
+    "attempted_at": "2026-12-01T00:00:00Z", "ok": True, "problems": [],
+    "bundle_generated_at": "2026-12-01T00:00:00Z",
+}
+_APPLIED_OK = {"ok": True, "mode": "applied", "problems": [], "record": _RECORD_OK}
+
+
+def test_refresh_checks_by_default(tmp_path: Path) -> None:
+    cli = _FakeExportCLI(payload={"ok": True, "mode": "check", "problems": []})
+    result = ip.refresh_exports(vault=tmp_path, cli_runner=cli)
+    assert cli.calls == [["export", "--json"]]
+    assert result["ok"] is True and result["mode"] == "check" and result["record"] is None
+
+
+def test_refresh_applies_only_when_asked(tmp_path: Path) -> None:
+    cli = _FakeExportCLI(payload=_APPLIED_OK)
+    result = ip.refresh_exports(vault=tmp_path, apply=True, cli_runner=cli)
+    assert cli.calls == [["export", "--json", "--apply"]]
+    assert result["ok"] is True and result["record"] == _APPLIED_OK["record"]
+
+
+def test_refresh_failure_carries_mqobsidians_problems(tmp_path: Path) -> None:
+    payload = {"ok": False, "mode": "applied", "problems": ["inbox-manifest.json: bad"],
+               "record": {**_RECORD_OK, "ok": False,
+                          "problems": ["inbox-manifest.json: bad"]}}
+    result = ip.refresh_exports(vault=tmp_path, apply=True,
+                                cli_runner=_FakeExportCLI(rc=1, payload=payload))
+    assert result["ok"] is False and result["problems"] == ["inbox-manifest.json: bad"]
+
+
+def test_refresh_rejects_output_that_is_not_json(tmp_path: Path) -> None:
+    result = ip.refresh_exports(vault=tmp_path, apply=True,
+                                cli_runner=_FakeExportCLI(rc=0, stdout="built 5 surfaces"))
+    assert result["ok"] is False and "JSON" in result["error"]
+
+
+def test_refresh_never_trusts_ok_against_a_failing_exit_code(tmp_path: Path) -> None:
+    cli = _FakeExportCLI(rc=1, payload=_APPLIED_OK)
+    result = ip.refresh_exports(vault=tmp_path, apply=True, cli_runner=cli)
+    assert result["ok"] is False
+
+
+def test_refresh_reports_a_missing_mqobsidian_cli(tmp_path: Path) -> None:
+    result = ip.refresh_exports(vault=tmp_path, apply=True)
+    assert result["ok"] is False and result["rc"] == 127 and "not found" in result["error"]
+
+
+def test_cli_refresh_without_confirm_only_checks(tmp_path: Path, monkeypatch) -> None:
+    cli = _FakeExportCLI(payload={"ok": True, "mode": "check", "problems": []})
+    monkeypatch.setattr("mq_agent.memory.inbox_pipeline.run_mqobsidian_cli", cli)
+    result = _cli.invoke(app, ["obsidian", "exports", "refresh", "--vault", str(tmp_path), "--json"])
+    assert result.exit_code == 0, result.output
+    assert cli.calls == [["export", "--json"]]
+    assert json.loads(result.stdout)["mode"] == "check"
+
+
+def test_cli_refresh_with_confirm_applies_and_exits_one_on_failure(tmp_path: Path, monkeypatch) -> None:
+    payload = {"ok": False, "mode": "applied", "problems": ["synthetic"],
+               "record": {**_RECORD_OK, "ok": False, "problems": ["synthetic"]}}
+    cli = _FakeExportCLI(rc=1, payload=payload)
+    monkeypatch.setattr("mq_agent.memory.inbox_pipeline.run_mqobsidian_cli", cli)
+    result = _cli.invoke(app, ["obsidian", "exports", "refresh", "--confirm", "--vault", str(tmp_path)])
+    assert result.exit_code == 1
+    assert cli.calls == [["export", "--json", "--apply"]]
+    assert "synthetic" in result.stdout
