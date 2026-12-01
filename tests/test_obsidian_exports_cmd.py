@@ -181,12 +181,12 @@ class _FakeExportCLI:
         return self.rc, self.stdout, self.stderr
 
 
-_APPLIED_OK = {
-    "ok": True, "mode": "applied", "problems": [],
-    "record": {"schema": "export-refresh-status.v1", "source": "mqobsidian-export",
-               "attempted_at": "2026-12-01T00:00:00Z", "ok": True, "problems": [],
-               "bundle_generated_at": "2026-12-01T00:00:00Z"},
+_RECORD_OK: dict[str, object] = {
+    "schema": "export-refresh-status.v1", "source": "mqobsidian-export",
+    "attempted_at": "2026-12-01T00:00:00Z", "ok": True, "problems": [],
+    "bundle_generated_at": "2026-12-01T00:00:00Z",
 }
+_APPLIED_OK = {"ok": True, "mode": "applied", "problems": [], "record": _RECORD_OK}
 
 
 def test_refresh_checks_by_default(tmp_path: Path) -> None:
@@ -205,7 +205,7 @@ def test_refresh_applies_only_when_asked(tmp_path: Path) -> None:
 
 def test_refresh_failure_carries_mqobsidians_problems(tmp_path: Path) -> None:
     payload = {"ok": False, "mode": "applied", "problems": ["inbox-manifest.json: bad"],
-               "record": {**_APPLIED_OK["record"], "ok": False,
+               "record": {**_RECORD_OK, "ok": False,
                           "problems": ["inbox-manifest.json: bad"]}}
     result = ip.refresh_exports(vault=tmp_path, apply=True,
                                 cli_runner=_FakeExportCLI(rc=1, payload=payload))
@@ -240,7 +240,7 @@ def test_cli_refresh_without_confirm_only_checks(tmp_path: Path, monkeypatch) ->
 
 def test_cli_refresh_with_confirm_applies_and_exits_one_on_failure(tmp_path: Path, monkeypatch) -> None:
     payload = {"ok": False, "mode": "applied", "problems": ["synthetic"],
-               "record": {**_APPLIED_OK["record"], "ok": False, "problems": ["synthetic"]}}
+               "record": {**_RECORD_OK, "ok": False, "problems": ["synthetic"]}}
     cli = _FakeExportCLI(rc=1, payload=payload)
     monkeypatch.setattr("mq_agent.memory.inbox_pipeline.run_mqobsidian_cli", cli)
     result = _cli.invoke(app, ["obsidian", "exports", "refresh", "--confirm", "--vault", str(tmp_path)])
