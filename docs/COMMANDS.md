@@ -114,6 +114,16 @@ All commands support:
 --json            # Output result as JSON
 ```
 
+## Signal assessment status
+
+`mq-agent signal .` labels README/publish scores as static checks and reports
+AI analysis separately. Invalid scalar-tool plans get one planning retry before
+any tools execute; an invalid retry fails explicitly. Failed steps or failed
+verification return exit code 1 (also with `--json`) and record a failed execution.
+JSON adds `analysis.status` (`passed`, `failed`, or `dry-run`) and
+`analysis.plan_errors`. `--brain` includes AI errors and verification alongside
+static scores. Dry runs skip AI verification, execution telemetry, and brain writes.
+
 ## Examples
 
 ```bash

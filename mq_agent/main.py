@@ -2416,13 +2416,27 @@ def signal(
     # in 0 ms — indistinguishable from a real execution failure.
     agent = SignalAgent(_client())
     with console.status("[bold cyan]Running repo-signal assessment...[/bold cyan]"):
-        with _execution_outcome("signal", runtime_fingerprint=fingerprint) as record:
+        with _execution_outcome("signal", dry_run=dry_run, runtime_fingerprint=fingerprint) as record:
             record["model"] = agent.planner.model
             result = agent.run(path, dry_run=dry_run)
+            failed = (
+                result.get("available") is False
+                or result.get("analysis", {}).get("status") == "failed"
+                or any(step.get("status") == "failed" for step in result.get("steps", []))
+                or (not dry_run and result.get("verification", {}).get("all_passed") is False)
+            )
+            if failed:
+                record.update(result="FAIL", exit_status="error")
 
     if json_out:
         typer.echo(json.dumps(result, indent=2, default=str))
+        if failed:
+            raise typer.Exit(1)
         return
+
+    if result.get("available") is False:
+        console.print(f"[red]Signal unavailable: {result.get('error', 'unknown error')}[/red]")
+        raise typer.Exit(1)
 
     scores = result["scores"]
     readme = result["readme"]
@@ -2432,7 +2446,7 @@ def signal(
     overall = scores["overall"]
     color = "green" if overall >= 80 else "yellow" if overall >= 50 else "red"
     score_lines = (
-        f"Overall:  [{color}]{overall}/100[/{color}]\n"
+        f"Static overall:  [{color}]{overall}/100[/{color}]\n"
         f"README:   {scores['readme']}/{scores['readme_max']}\n"
         f"Publish:  {scores['publish']}/{scores['publish_total']}  [{publish['status'].upper()}]"
     )
@@ -2454,16 +2468,23 @@ def signal(
     if result["steps"]:
         print_steps(console, result["steps"], title="AI Improvement Plan")
 
-    # Verdict
-    if overall >= 80:
-        console.print("\n[bold green]✓ Repo looks healthy[/bold green]")
-    elif overall >= 50:
-        console.print("\n[bold yellow]~ Repo needs some work[/bold yellow]")
+    # Static readiness and AI completion answer different questions.
+    if failed:
+        console.print("\n[bold red]✗ AI analysis failed — assessment incomplete[/bold red]")
+    elif dry_run:
+        console.print("\n[yellow]AI analysis not executed (dry-run)[/yellow]")
     else:
-        console.print("\n[bold red]✗ Repo needs significant improvement[/bold red]")
+        console.print("\n[green]✓ AI analysis passed[/green]")
+
+    if overall >= 80:
+        console.print("[green]Static checklist: healthy[/green]")
+    elif overall >= 50:
+        console.print("\n[bold yellow]Static checklist: needs some work[/bold yellow]")
+    else:
+        console.print("\n[bold red]Static checklist: needs significant improvement[/bold red]")
 
     if publish["next_action"]:
-        console.print(f"\n[dim]Next: {publish['next_action']}[/dim]")
+        console.print(f"\n[dim]Static next: {publish['next_action']}[/dim]")
 
     if brain and not dry_run:
         from mq_agent.core import receiver_launch
@@ -2485,22 +2506,38 @@ def signal(
             remedy = receiver_launch.remedy_for(receiver.reason)
             if remedy:
                 console.print(f"[dim]{remedy}[/dim]")
+            if failed:
+                raise typer.Exit(1)
             return
 
         _brain_record_review(
             MultiMCPBridge(),
             f"repo-signal:{result.get('repo', path)}",
             {
+                # Failure facts precede static scores in the bounded brain summary.
+                "analysis": result.get("analysis"),
                 "findings": [
+                    {"severity": "error", "message": f"{step['description']}: {step.get('error') or step['status']}",
+                     "summary": f"AI step {step['status']}: {step['description']}"}
+                    for step in result.get("steps", []) if step.get("status") != "success"
+                ] + [
+                    {"severity": "error", "message": f"{failure['step']}: {failure['note']}",
+                     "summary": f"AI verification failed: {failure['step']}"}
+                    for failure in result.get("verification", {}).get("failures", [])
+                ] + [
                     {"severity": "info", "message": f, "summary": f}
                     for f in result.get("focus_areas", [])
                 ],
+                "verification": result.get("verification"),
                 "scores": result.get("scores"),
                 "publish": result.get("publish"),
             },
             producer=fingerprint,
             receiver_observation=_mq_mcp_receiver_observation(receiver),
         )
+
+    if failed:
+        raise typer.Exit(1)
 
 
 @app.command()
