@@ -1,6 +1,7 @@
 ---
 name: release-readiness
 description: Use when preparing an mq-agent release. Validates git state, version alignment, changelog, tests, CI, the stack contract gate, and release-notes draft.
+context: fork
 ---
 
 # Release Readiness

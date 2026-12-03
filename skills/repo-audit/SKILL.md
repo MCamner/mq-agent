@@ -1,6 +1,7 @@
 ---
 name: repo-audit
 description: Use when auditing a repository for code quality, git state, structure, and test coverage. Read-only, safe to run anywhere.
+context: fork
 ---
 
 # Repo Audit
