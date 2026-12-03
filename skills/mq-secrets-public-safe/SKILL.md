@@ -37,6 +37,18 @@ git grep -n 'JSESSIONID\|password\|passwd\|secret\|token\|api_key' || true
 
 When a match is a safe example, mark it explicitly as example/test/docs.
 
+## Gotchas
+
+- In this macOS zsh, `grep` is an alias for `ugrep --ignore-files`. It honors
+  `.gitignore`, so `grep -r` silently skips `.env` and other ignored files and
+  a secret scan can report "0 matches" while a key sits in `.env`. `git grep`
+  only sees tracked files, which is right for "what is published" but not for
+  "what is on disk". For on-disk scans use `rg -uu -I` (exclude `.git`,
+  `node_modules`, `.venv*`, `site-packages`, binaries) or `/usr/bin/grep -r`.
+- Before trusting an empty result, run a positive control: plant a fake value
+  in an ignored `.env`, confirm the scan finds it, then remove it.
+- Recursive scans of `~` stall in iCloud-synced `~/Documents`. Scope the scan.
+
 ## MQ generated-context rule
 
 Allowed:

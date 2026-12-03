@@ -80,6 +80,20 @@ mq-agent stack release --repo mq-agent --execute   # apply
 - publish with a version mismatch
 - bump `VERSION` without syncing `.mq/repo-contract.json`
 
+## Gotchas
+
+- `protect-main` requires linear history and strict status checks. Update a
+  stale PR branch with `git rebase origin/main` and
+  `git push --force-with-lease`, never `git merge main`: the merge commit makes
+  the PR show all checks green but `mergeStateStatus: BLOCKED`, which looks
+  like a CI problem and is not one.
+- If a PR is green but BLOCKED, check `gh api repos/MCamner/mq-agent/rulesets`
+  and the head commit's parent count before reading CI logs.
+- Strict checks mean every merge to main puts other open PRs in BEHIND. Merge
+  one at a time and expect to rebase the next.
+- After a squash merge, `git log main..<branch>` still lists commits that
+  already landed. Compare file blobs, not the log, to see what is outstanding.
+
 ## Report format
 
 Return: status (ready/blocked/uncertain), blockers, checks run, checks skipped and why, next concrete action.
