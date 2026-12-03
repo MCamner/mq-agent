@@ -118,6 +118,7 @@ Keep the final report short:
   vector store ID, and only uploads after explicit approval in the current turn.
 - A post-refresh report includes OpenAI file/vector-store status and one
   retrieval or MCP verification result without printing secrets.
+- A refresh is reported done only when every postcondition field holds.
 - A sandbox-only Python/httpx `Operation not permitted` failure is diagnosed
   separately from MCP server health by checking the HTTP endpoints directly.
 
@@ -132,6 +133,18 @@ A refresh refuses to append beside an existing symbol-memory generation unless
 new generation first, then detaches stale vector-store attachments. It does not
 delete the underlying OpenAI Storage file objects.
 
+## Postcondition
+
+A successful latest-only refresh requires, in `mq-agent memory status --json`:
+
+- `status == ready`
+- `freshness == fresh`
+- `authoritative_active_count == 1`
+- `non_authoritative_retrieval_count == 0`
+- `stored_source_revision == current_source_revision`
+
 The retired macos-scripts store may be cleaned for the macos-scripts identity.
-Do not treat mq-mcp's repo-knowledge store as retired while its documented
-`ask` consumer still uses it.
+For mq-mcp, `ask.py` defaults to the canonical store. The historical
+`OPENAI_VECTOR_STORE_ID` variable no longer steers ask; intentional isolated
+overrides use `MQ_MCP_VECTOR_STORE_ID`. Full-store upload scripts must never
+be used against the shared canonical store during a normal repo refresh.
