@@ -151,3 +151,21 @@ def test_release_commands_get_a_suite_length_timeout(monkeypatch, planned, expec
 
     assert release_agent.RELEASE_COMMAND_TIMEOUT == 900
     assert seen["timeout"] == expected
+
+
+def test_release_check_may_search_recursively(monkeypatch) -> None:
+    # Only list_files was allowed, and it does not recurse: "test_*.py" from the
+    # repo root found nothing while find_files finds every test. Every other
+    # agent that looks for files already has find_files.
+    seen: list = []
+
+    def _plan(self, state, tools):
+        seen.extend(tools)
+        return []
+
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.setattr("mq_agent.core.planner.Planner.create_plan", _plan)
+
+    ReleaseAgent(client=MagicMock()).run_check(".", dry_run=True, approve=False)
+
+    assert "find_files" in seen

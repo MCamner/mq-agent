@@ -50,7 +50,7 @@ class ReleaseAgent:
 
         tools_allowed = [
             "git_status", "git_log", "git_diff",
-            "repo_summary", "read_file", "list_files",
+            "repo_summary", "read_file", "list_files", "find_files",
             "run_command",
         ]
 
