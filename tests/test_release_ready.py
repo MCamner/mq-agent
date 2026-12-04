@@ -80,3 +80,41 @@ def test_a_partly_skipped_executed_check_is_not_ready(agent, monkeypatch) -> Non
 
     assert result["checked"] is True
     assert result["ready"] is False
+
+
+# `--dry-run` defaulted to True with no way to turn it off, so release-check
+# could never execute a step from the command line and always ended "Not
+# checked". `--no-dry-run` reaches run_check; `--approve` is still what moves
+# it out of suggest mode.
+@pytest.mark.parametrize(
+    ("argv", "expected"),
+    [
+        ([], {"dry_run": True, "approve": False}),
+        (["--no-dry-run"], {"dry_run": False, "approve": False}),
+        (["--no-dry-run", "--approve"], {"dry_run": False, "approve": True}),
+    ],
+)
+def test_cli_passes_dry_run_choice_to_run_check(tmp_path, monkeypatch, argv, expected) -> None:
+    import json
+
+    from typer.testing import CliRunner
+
+    from mq_agent.main import app
+
+    monkeypatch.setenv("MQ_AGENT_EXECUTION_OUTCOMES", str(tmp_path / "e.jsonl"))
+    monkeypatch.setenv("MQ_AGENT_ROUTE_OUTCOMES", str(tmp_path / "r.jsonl"))
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.setattr("mq_agent.core.local_llm.OllamaClient.probe", lambda self: None)
+    seen: dict = {}
+
+    def _run_check(self, path, dry_run, approve):
+        seen.update(dry_run=dry_run, approve=approve)
+        return {"steps": [], "checked": False, "ready": False, "dry_run": dry_run}
+
+    monkeypatch.setattr(ReleaseAgent, "run_check", _run_check)
+
+    result = CliRunner().invoke(app, ["release-check", ".", "--json", *argv])
+
+    assert result.exit_code == 0, result.output
+    assert seen == expected
+    assert json.loads(result.output)["dry_run"] is expected["dry_run"]
