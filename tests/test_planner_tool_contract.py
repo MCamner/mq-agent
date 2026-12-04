@@ -80,6 +80,22 @@ def test_the_prompt_forbids_synonyms_in_so_many_words() -> None:
     assert "unspecified" in _FALLBACK_SYSTEM
 
 
+def test_the_prompt_example_shows_a_dependency_on_an_earlier_step() -> None:
+    # Its only example used to be a single step depending on step 0 — itself.
+    example = json.loads(_FALLBACK_SYSTEM.split('Return JSON with a "steps" array:\n', 1)[1])
+    steps = example["steps"]
+    dependents = [s for s in steps if "for_each" in s]
+    assert dependents, "the example must show a dependency"
+    for step in dependents:
+        assert step["for_each"]["as"] not in step["args"]
+
+
+def test_the_prompt_forbids_a_dependency_on_a_named_target() -> None:
+    # The same plans put for_each on `read_file README.md`: a step whose target
+    # is already named has nothing to iterate over.
+    assert "already names its target" in _FALLBACK_SYSTEM
+
+
 def test_both_layers_read_the_same_signature() -> None:
     """Guidance and validation must not be able to disagree.
 
