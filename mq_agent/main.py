@@ -486,7 +486,13 @@ def release_plan(
 @app.command(name="release-check")
 def release_check(
     path: Annotated[str, typer.Argument(help="Repo path")] = ".",
-    dry_run: Annotated[bool, typer.Option("--dry-run")] = True,
+    dry_run: Annotated[
+        bool,
+        typer.Option(
+            "--dry-run/--no-dry-run",
+            help="Plan only. Steps execute only with --no-dry-run and --approve.",
+        ),
+    ] = True,
     approve: Annotated[bool, typer.Option("--approve", help="Allow write operations")] = False,
     json_out: Annotated[bool, typer.Option("--json")] = False,
 ):
@@ -511,7 +517,10 @@ def release_check(
     if result["ready"]:
         label = "[bold green]✓ Ready to release[/bold green]"
     elif not result["checked"]:
-        label = "[bold yellow]– Not checked: plan only, no step was executed[/bold yellow]"
+        label = (
+            "[bold yellow]– Not checked: plan only, no step was executed[/bold yellow]\n"
+            "  Run with --no-dry-run --approve to execute the checks."
+        )
     else:
         label = "[bold red]✗ Not ready — see issues above[/bold red]"
     console.print(f"\n{label}")
