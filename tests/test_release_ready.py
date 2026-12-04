@@ -118,3 +118,36 @@ def test_cli_passes_dry_run_choice_to_run_check(tmp_path, monkeypatch, argv, exp
     assert result.exit_code == 0, result.output
     assert seen == expected
     assert json.loads(result.output)["dry_run"] is expected["dry_run"]
+
+
+# The planner wrote `run_command pytest` without a timeout, so it ran under
+# run_command's 120 s default and the release check could never pass a suite
+# that takes minutes. Release-check raises its own commands to a floor; the
+# global default, used by every other agent, is left alone.
+@pytest.mark.parametrize(("planned", "expected"), [(None, 900), (60, 900), (1800, 1800)])
+def test_release_commands_get_a_suite_length_timeout(monkeypatch, planned, expected) -> None:
+    from mq_agent.agents import release_agent
+
+    args = {"command": "pytest"}
+    if planned is not None:
+        args["timeout"] = planned
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.setattr(
+        "mq_agent.core.planner.Planner.create_plan",
+        lambda self, state, tools: [
+            PlanStep(index=0, description="tests", tool="run_command", args=dict(args)),
+        ],
+    )
+    monkeypatch.setattr(
+        "mq_agent.core.verification.Verifier.verify",
+        lambda self, step: (step.status != StepStatus.FAILED, ""),
+    )
+    seen: dict = {}
+    monkeypatch.setitem(
+        TOOL_REGISTRY, "run_command", lambda **k: seen.update(k) or "ok",
+    )
+
+    ReleaseAgent(client=MagicMock()).run_check(".", dry_run=False, approve=True)
+
+    assert release_agent.RELEASE_COMMAND_TIMEOUT == 900
+    assert seen["timeout"] == expected
