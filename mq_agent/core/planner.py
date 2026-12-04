@@ -83,8 +83,20 @@ class Planner:
         steps_data = raw.get("steps", raw) if isinstance(raw, dict) else raw
 
         declarations = _collection_declarations(state.context)
+        # A dependency names its producer by the id the model wrote for it.
+        # Positions were ambiguous to the model (1-based, or its own), so the
+        # id is resolved here to the index the executor works with. An unknown
+        # id stays as written and the executor reports it; nothing is guessed.
+        ids = {
+            step_data["id"]: i
+            for i, step_data in enumerate(steps_data)
+            if isinstance(step_data.get("id"), str)
+        }
         steps = []
         for i, step_data in enumerate(steps_data):
+            for_each = step_data.get("for_each")
+            if isinstance(for_each, dict) and for_each.get("step") in ids:
+                for_each = {**for_each, "step": ids[for_each["step"]]}
             tool = step_data.get("tool")
             args = step_data.get("args", {})
             min_items = None
@@ -106,7 +118,7 @@ class Planner:
                     description=step_data["description"],
                     tool=tool,
                     args=args,
-                    for_each=step_data.get("for_each"),
+                    for_each=for_each,
                     min_items=min_items,
                 )
             )
@@ -164,11 +176,17 @@ accept "directory", "folder", or "dir". When a tool lists "parameters":
 
 A step that must act on what an earlier step found declares that dependency
 instead of writing a placeholder path. Only a tool whose contract shows
-"produces" can be depended on. Add "for_each": {"step": N, "as": "param"} and
-the tool runs once per item step N produced, with the item bound to "param" —
+"produces" can be depended on. Give every step a short unique "id". Add
+"for_each": {"step": "<id>", "as": "param"} and the tool runs once per item the
+step with that id produced, with the item bound to "param" —
 leave that argument out of "args". Never write "<source_file_path>" or any
 other stand-in: an argument that only looks like a reference resolves to
 nothing.
+
+"step" is the id of the earlier step that produced the items, never the
+dependent step's own id: a step can only depend on one that runs before it. A
+step whose args already names its target, such as read_file of "README.md", has
+no for_each.
 
 When context names a target, plan against that name directly. Discovery is for
 sets whose members are not known in advance; using it to locate something the
@@ -178,6 +196,9 @@ discovery.args exactly into its discovery step. Do not choose a different
 discovery tool. The runtime carries min_items from that declaration.
 
 Return JSON with a "steps" array:
-{"steps": [{"description": "...", "tool": "tool_name", "args": {},
-            "for_each": {"step": 0, "as": "path"}}]}
+{"steps": [{"id": "find_py", "description": "Find the Python files",
+            "tool": "find_files", "args": {"path": ".", "pattern": "*.py"}},
+           {"id": "read_py", "description": "Read each file find_py found",
+            "tool": "read_file", "args": {},
+            "for_each": {"step": "find_py", "as": "path"}}]}
 """
