@@ -1,8 +1,10 @@
+import os
 from collections.abc import Callable
+from pathlib import Path
 
 from .safety import SafetyGate
 from .state import AgentState, PlanStep, StepStatus
-from .tool_contract import invalid_arguments, produced_items
+from .tool_contract import accepted_parameters, invalid_arguments, produced_items
 
 __all__ = ["Executor", "invalid_arguments"]
 
@@ -65,6 +67,40 @@ def resolve_dependency(
             f"reason: step {index} ({source.tool}) does not declare what it produces"
         )
     return items, None
+
+
+#: Parameters that name a location in the repository the agent works on.
+_LOCATION_PARAMETERS = ("path", "file_path", "cwd")
+
+
+def _in_working_dir(tool_fn: Callable, args: dict, working_dir: str) -> dict:
+    """These args with every repo location resolved against the working dir.
+
+    The target repo reached the planner only as context, and tools resolve
+    "." and "README.md" against the process cwd: `release-check <repo>` ran
+    git_status on the directory mq-agent was started from. A location the
+    plan left out, or wrote relative, is in the working dir; an absolute one
+    is kept. A parameter defaulting to None (models_* config paths) is not a
+    repo location and is left alone. The default working dir "." is the cwd
+    already, so nothing changes for it.
+    """
+    if working_dir in ("", "."):
+        return args
+    parameters = accepted_parameters(tool_fn)
+    if parameters is None:
+        return args
+    root = Path(working_dir).resolve()
+    resolved = dict(args)
+    for name in _LOCATION_PARAMETERS:
+        parameter = parameters.get(name)
+        if parameter is None or parameter.default is None:
+            continue
+        value = resolved.get(name)
+        if value is None and parameter.default == ".":
+            resolved[name] = str(root)
+        elif isinstance(value, str) and value and not Path(value).is_absolute():
+            resolved[name] = os.path.normpath(root / value)
+    return resolved
 
 
 def _fan_out_result(
@@ -166,6 +202,7 @@ class Executor:
             if items is None
             else [{**step.args, bound: item} for item in items[:MAX_FAN_OUT]]
         )
+        calls = [_in_working_dir(tool_fn, args, state.working_dir) for args in calls]
 
         # Every resolved call is validated, not just the ones written by hand.
         # A dependency that binds an item to a parameter the tool does not take
