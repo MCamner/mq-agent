@@ -102,6 +102,8 @@ class Planner:
                 for_each = {**for_each, "step": ids[for_each["step"]]}
             tool = step_data.get("tool")
             args = step_data.get("args", {})
+            if _unbindable(for_each, tool, args):
+                for_each = None
             min_items = None
 
             # Discovery semantics belong to the declared collection. If the
@@ -126,6 +128,31 @@ class Planner:
                 )
             )
         return steps
+
+
+def _unbindable(for_each: object, tool: object, args: object) -> bool:
+    """A dependency the tool cannot take, on a step that is a call without it.
+
+    qwen3.5:9b wrote `"as": "path"` on `run_command pytest`. run_command has no
+    `path`, so every bound call is invalid, while the step's own args already
+    say exactly what to run. Such a declaration means nothing and is dropped.
+    The call itself is not touched. If args alone are not a valid call, the
+    declaration stays and the executor reports the step.
+    """
+    from mq_agent.tools import TOOL_REGISTRY
+
+    from .tool_contract import accepted_parameters, invalid_arguments
+
+    if not isinstance(for_each, dict) or not isinstance(args, dict):
+        return False
+    tool_fn = TOOL_REGISTRY.get(tool) if isinstance(tool, str) else None
+    if tool_fn is None:
+        return False
+    named = accepted_parameters(tool_fn)
+    parameter = for_each.get("as")
+    if named is None or not isinstance(parameter, str) or not parameter or parameter in named:
+        return False
+    return invalid_arguments(str(tool), tool_fn, args) is None
 
 
 def _collection_declarations(context: dict) -> list[dict]:

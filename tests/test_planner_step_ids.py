@@ -95,3 +95,38 @@ def test_a_partial_for_each_is_still_reported(monkeypatch) -> None:
          "for_each": {"step": "py"}},
     ])
     assert plan[1].for_each == {"step": 0}
+
+
+# qwen3.5:9b put `"for_each": {"step": "<list step>", "as": "path"}` on
+# `run_command pytest`. run_command takes no `path`, so the executor failed the
+# step with invalid-tool-arguments and an execute-mode release check stopped
+# there. The declaration binds to nothing, and the step's own args are already
+# a complete call: what runs is exactly what args say, once.
+def test_a_for_each_the_tool_cannot_bind_is_dropped_from_a_complete_call(monkeypatch) -> None:
+    plan = _plan(monkeypatch, [
+        {"id": "tests", "description": "f", "tool": "find_files", "args": {"pattern": "test_*.py"}},
+        {"id": "run", "description": "r", "tool": "run_command",
+         "args": {"command": "pytest"}, "for_each": {"step": "tests", "as": "path"}},
+    ])
+    assert plan[1].for_each is None
+    assert plan[1].args == {"command": "pytest"}
+
+
+def test_a_for_each_the_tool_cannot_bind_is_kept_on_an_incomplete_call(monkeypatch) -> None:
+    # Without its command the step is not a call at all; dropping the
+    # declaration would hide that. The executor reports it.
+    plan = _plan(monkeypatch, [
+        {"id": "tests", "description": "f", "tool": "find_files", "args": {}},
+        {"id": "run", "description": "r", "tool": "run_command",
+         "args": {}, "for_each": {"step": "tests", "as": "path"}},
+    ])
+    assert plan[1].for_each == {"step": 0, "as": "path"}
+
+
+def test_a_bindable_for_each_is_kept_even_when_args_are_complete(monkeypatch) -> None:
+    plan = _plan(monkeypatch, [
+        {"id": "py", "description": "f", "tool": "find_files", "args": {}},
+        {"id": "read", "description": "r", "tool": "read_file",
+         "args": {"path": "README.md"}, "for_each": {"step": "py", "as": "path"}},
+    ])
+    assert plan[1].for_each == {"step": 0, "as": "path"}
