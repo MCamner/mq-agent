@@ -94,7 +94,10 @@ class Planner:
         }
         steps = []
         for i, step_data in enumerate(steps_data):
-            for_each = step_data.get("for_each")
+            # `{}` is how the model says "no dependency" on a step whose target
+            # is named in args. It declares nothing, so it is none. A partial
+            # declaration is not emptied: the executor still reports it.
+            for_each = step_data.get("for_each") or None
             if isinstance(for_each, dict) and for_each.get("step") in ids:
                 for_each = {**for_each, "step": ids[for_each["step"]]}
             tool = step_data.get("tool")
