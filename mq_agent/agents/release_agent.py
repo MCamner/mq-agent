@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from openai import OpenAI
 
 from ..core.executor import Executor
 from ..core.planner import Planner
 from ..core.safety import SafetyGate
-from ..core.state import AgentState, SafetyMode, StepStatus
+from ..core.state import AgentState, PlanStep, SafetyMode, StepStatus
 from ..core.verification import Verifier
 from ..tools import TOOL_REGISTRY
 
@@ -39,6 +41,9 @@ class ReleaseAgent:
         self, path: str = ".", dry_run: bool = True, approve: bool = False
     ) -> dict:
         mode = SafetyMode.EXECUTE if approve else SafetyMode.SUGGEST
+
+        if (Path(path) / "release-check.sh").exists():
+            return self._run_repo_gate(Path(path), mode, dry_run=dry_run)
 
         state = AgentState(
             goal="Validate that the repository is ready for a release. "
@@ -95,4 +100,61 @@ class ReleaseAgent:
             "verification": verification,
             "checked": checked,
             "ready": complete and verification["all_passed"],
+        }
+
+    def _run_repo_gate(
+        self, path: Path, mode: SafetyMode, *, dry_run: bool
+    ) -> dict:
+        """The repository's own release gate, in place of a planned check.
+
+        A planned check let the model choose the commands: flake8 in a repo
+        linted by ruff, search patterns matching nothing, pytest outside the
+        project environment. `release-check.sh` is the repo's canonical
+        read-only releasability check (`repo_release_check.v1`, already run by
+        `stack release --preflight`), so its status is the verdict and no model
+        plans or judges it. Only --no-dry-run is needed: --approve allows
+        writes, and the gate writes nothing — all seven MQ gates left their
+        worktrees untouched when run.
+        """
+        from ..tools.stack_release import _run_release_check
+
+        step = PlanStep(
+            index=0,
+            description="Run the repository's release gate (./release-check.sh --dry-run --json)",
+            tool="release-check.sh",
+        )
+        if dry_run:
+            step.status = StepStatus.SKIPPED
+            step.result = "Not run: the gate runs only with --no-dry-run"
+            ok = False
+        else:
+            ok, blockers = _run_release_check(path.resolve())
+            step.status = StepStatus.SUCCESS if ok else StepStatus.FAILED
+            step.result = "READY" if ok else "\n".join(blockers)
+            step.error = None if ok else "\n".join(blockers)
+
+        checked = step.status in (StepStatus.SUCCESS, StepStatus.FAILED)
+        passed = checked and ok
+        note = step.error or step.result or ""
+        results = [{"step": step.description, "passed": passed, "note": note}]
+        return {
+            "mode": mode.value,
+            "dry_run": dry_run,
+            "gate": "release-check.sh",
+            "plan": [step.description],
+            "steps": [
+                {
+                    "description": step.description,
+                    "status": step.status.value,
+                    "result": step.result,
+                    "error": step.error,
+                }
+            ],
+            "verification": {
+                "results": results,
+                "all_passed": passed,
+                "failures": [r for r in results if not r["passed"]],
+            },
+            "checked": checked,
+            "ready": passed,
         }

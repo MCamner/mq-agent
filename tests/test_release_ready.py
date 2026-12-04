@@ -17,6 +17,13 @@ from mq_agent.core.state import PlanStep, StepStatus
 from mq_agent.tools import TOOL_REGISTRY
 
 
+@pytest.fixture(autouse=True)
+def _repo_without_a_gate(tmp_path, monkeypatch) -> None:
+    # These tests cover the planned path, which runs only for a repository with
+    # no release-check.sh of its own; the mq-agent checkout has one.
+    monkeypatch.chdir(tmp_path)
+
+
 @pytest.fixture()
 def agent(monkeypatch) -> ReleaseAgent:
     monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")

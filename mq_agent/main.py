@@ -490,7 +490,10 @@ def release_check(
         bool,
         typer.Option(
             "--dry-run/--no-dry-run",
-            help="Plan only. Steps execute only with --no-dry-run and --approve.",
+            help=(
+                "Plan only. --no-dry-run runs the repo's release-check.sh; a repo "
+                "without one executes planned steps with --no-dry-run --approve."
+            ),
         ),
     ] = True,
     approve: Annotated[bool, typer.Option("--approve", help="Allow write operations")] = False,
@@ -519,7 +522,11 @@ def release_check(
     elif not result["checked"]:
         label = (
             "[bold yellow]– Not checked: plan only, no step was executed[/bold yellow]\n"
-            "  Run with --no-dry-run --approve to execute the checks."
+            + (
+                "  Run with --no-dry-run to run the repository's release gate."
+                if result.get("gate")
+                else "  Run with --no-dry-run --approve to execute the checks."
+            )
         )
     else:
         label = "[bold red]✗ Not ready — see issues above[/bold red]"

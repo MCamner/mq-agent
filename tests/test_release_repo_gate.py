@@ -1,0 +1,95 @@
+"""Release-check runs the repository's own gate when it has one.
+
+The planned check let a local model choose the commands: it ran `flake8` in a
+repo that lints with ruff, searched for packaging files with patterns that
+matched nothing, and called `pytest` outside the project environment. Six of
+the seven MQ repos ship `release-check.sh`, the canonical read-only
+releasability check behind the `repo_release_check.v1` contract that
+`stack release --preflight` already consumes. When it exists, its verdict is
+the answer; nothing is planned and no model judges the result.
+"""
+from __future__ import annotations
+
+import json
+import stat
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+
+from mq_agent.agents.release_agent import ReleaseAgent
+
+
+def _gate(repo: Path, status: str, blockers: list[str] | None = None) -> Path:
+    script = repo / "release-check.sh"
+    payload = json.dumps({
+        "schema": "repo_release_check.v1", "repo": "fixture", "status": status,
+        "blockers": blockers or [], "warnings": [], "evidence": {},
+    })
+    script.write_text(f"#!/usr/bin/env bash\ntouch \"$0.ran\"\necho '{payload}'\n")
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    return repo / "release-check.sh.ran"
+
+
+@pytest.fixture()
+def agent(monkeypatch) -> ReleaseAgent:
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.setattr(
+        "mq_agent.core.planner.Planner.create_plan",
+        lambda *a, **k: pytest.fail("planned although the repo has its own gate"),
+    )
+    monkeypatch.setattr(
+        "mq_agent.core.verification.Verifier.verify",
+        lambda *a, **k: pytest.fail("a model judged the repo's own verdict"),
+    )
+    return ReleaseAgent(client=MagicMock())
+
+
+def test_a_ready_gate_is_ready(agent, tmp_path) -> None:
+    ran = _gate(tmp_path, "READY")
+
+    result = agent.run_check(str(tmp_path), dry_run=False, approve=True)
+
+    assert ran.exists()
+    assert result["gate"] == "release-check.sh"
+    assert result["checked"] is True
+    assert result["ready"] is True
+    assert [s["status"] for s in result["steps"]] == ["success"]
+
+
+def test_a_blocked_gate_reports_its_blockers(agent, tmp_path) -> None:
+    _gate(tmp_path, "BLOCKED", ["CHANGELOG has no section for 1.2.3"])
+
+    result = agent.run_check(str(tmp_path), dry_run=False, approve=True)
+
+    assert result["checked"] is True
+    assert result["ready"] is False
+    step = result["steps"][0]
+    assert step["status"] == "failed"
+    assert "CHANGELOG has no section for 1.2.3" in step["error"]
+    assert result["verification"]["failures"]
+
+
+@pytest.mark.parametrize("approve", [False, True])
+def test_a_dry_run_does_not_run_the_gate(agent, tmp_path, approve) -> None:
+    ran = _gate(tmp_path, "READY")
+
+    result = agent.run_check(str(tmp_path), dry_run=True, approve=approve)
+
+    assert not ran.exists()
+    assert result["checked"] is False
+    assert result["ready"] is False
+    assert [s["status"] for s in result["steps"]] == ["skipped"]
+
+
+def test_the_gate_needs_no_approve(agent, tmp_path) -> None:
+    # --approve means "allow write operations". The gate is read-only by
+    # contract — all seven MQ gates left their worktrees untouched when run —
+    # so requiring it kept the TUI's release check from ever checking.
+    ran = _gate(tmp_path, "READY")
+
+    result = agent.run_check(str(tmp_path), dry_run=False, approve=False)
+
+    assert ran.exists()
+    assert result["checked"] is True
+    assert result["ready"] is True
