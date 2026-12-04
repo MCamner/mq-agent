@@ -114,10 +114,15 @@ class Executor:
         safety: SafetyGate,
         tool_registry: dict[str, Callable],
         dry_run: bool = False,
+        continue_on_failure: bool = False,
     ):
         self.safety = safety
         self.tools = tool_registry
         self.dry_run = dry_run
+        # For plans of independent checks (release-check): a failed step does
+        # not stop the rest. A step that depends on it still fails, with
+        # "did not succeed", through resolve_dependency.
+        self.continue_on_failure = continue_on_failure
 
     def run_step(self, step: PlanStep, state: AgentState) -> PlanStep:
         step.status = StepStatus.RUNNING
@@ -223,6 +228,7 @@ class Executor:
             # Execute/suggest: stop on first failure to avoid cascading side effects.
             if (
                 step.status == StepStatus.FAILED
+                and not self.continue_on_failure
                 and self.safety.mode.value not in ("read-only", "dangerous")
             ):
                 break

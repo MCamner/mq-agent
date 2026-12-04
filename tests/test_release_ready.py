@@ -176,3 +176,42 @@ def test_release_check_may_search_recursively(monkeypatch) -> None:
     ReleaseAgent(client=MagicMock()).run_check(".", dry_run=True, approve=False)
 
     assert "find_files" in seen
+
+
+# The executor stops at the first failed step outside read-only mode, to keep a
+# failed write from cascading. A release check is a list of independent checks:
+# stopping at the first one left every later check unrun, so a single bad step
+# hid whether the tests, changelog or tree were fine. Release-check runs every
+# step; a step that depends on the failed one still reports it.
+def test_a_failed_check_does_not_stop_the_others(agent, monkeypatch) -> None:
+    def _fail(**k):
+        raise RuntimeError("git broke")
+
+    monkeypatch.setitem(TOOL_REGISTRY, "git_status", _fail)
+    monkeypatch.setitem(TOOL_REGISTRY, "list_files", lambda **k: "README.md")
+
+    result = agent.run_check(".", dry_run=False, approve=True)
+
+    assert [s["status"] for s in result["steps"]] == ["failed", "success"]
+    assert result["checked"] is True
+    assert result["ready"] is False
+
+
+def test_the_executor_still_stops_by_default() -> None:
+    from mq_agent.core.executor import Executor
+    from mq_agent.core.safety import SafetyGate
+    from mq_agent.core.state import AgentState, SafetyMode
+
+    def _fail(**k):
+        raise RuntimeError("broke")
+
+    state = AgentState(goal="g", safety_mode=SafetyMode.EXECUTE)
+    state.plan = [
+        PlanStep(index=0, description="a", tool="fail"),
+        PlanStep(index=1, description="b", tool="ok"),
+    ]
+    tools = {"fail": _fail, "ok": lambda: "fine"}
+
+    Executor(SafetyGate(SafetyMode.EXECUTE), tools).run_plan(state)
+
+    assert [s.status for s in state.plan] == [StepStatus.FAILED, StepStatus.PENDING]

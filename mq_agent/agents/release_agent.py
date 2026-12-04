@@ -71,7 +71,11 @@ class ReleaseAgent:
                     step.args = {**step.args, "timeout": RELEASE_COMMAND_TIMEOUT}
 
         safety = SafetyGate(mode)
-        executor = Executor(safety, TOOL_REGISTRY, dry_run=dry_run)
+        # Each step is a separate check; one failure must not leave the rest
+        # unrun. Every step still passes the safety gate on its own.
+        executor = Executor(
+            safety, TOOL_REGISTRY, dry_run=dry_run, continue_on_failure=True,
+        )
         executor.run_plan(state)
 
         verification = self.verifier.verify_plan(state.plan)
