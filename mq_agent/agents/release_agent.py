@@ -7,6 +7,11 @@ from ..core.state import AgentState, SafetyMode, StepStatus
 from ..core.verification import Verifier
 from ..tools import TOOL_REGISTRY
 
+#: Seconds a release-check command may run. The mq-agent suite takes 3–7
+#: minutes locally; this leaves headroom without letting a hung command stall
+#: the check indefinitely.
+RELEASE_COMMAND_TIMEOUT = 900
+
 DEFAULT_RELEASE_STEPS = [
     "Run test suite",
     "Validate pyproject.toml / packaging configuration",
@@ -50,6 +55,15 @@ class ReleaseAgent:
         ]
 
         state.plan = self.planner.create_plan(state, tools_allowed)
+        # A release check runs the test suite, which takes minutes; under
+        # run_command's 120 s default it could only time out. The floor is
+        # applied here rather than asked of the planner, which did not pass a
+        # timeout, and not to the global default other agents rely on.
+        for step in state.plan:
+            if step.tool == "run_command":
+                planned = step.args.get("timeout")
+                if not isinstance(planned, int) or planned < RELEASE_COMMAND_TIMEOUT:
+                    step.args = {**step.args, "timeout": RELEASE_COMMAND_TIMEOUT}
 
         safety = SafetyGate(mode)
         executor = Executor(safety, TOOL_REGISTRY, dry_run=dry_run)
