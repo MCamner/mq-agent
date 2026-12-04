@@ -508,11 +508,12 @@ def release_check(
         return
 
     print_steps(console, result["steps"], title="Release Checks")
-    label = (
-        "[bold green]✓ Ready to release[/bold green]"
-        if result["ready"]
-        else "[bold red]✗ Not ready — see issues above[/bold red]"
-    )
+    if result["ready"]:
+        label = "[bold green]✓ Ready to release[/bold green]"
+    elif not result["checked"]:
+        label = "[bold yellow]– Not checked: plan only, no step was executed[/bold yellow]"
+    else:
+        label = "[bold red]✗ Not ready — see issues above[/bold red]"
     console.print(f"\n{label}")
 
 
