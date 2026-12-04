@@ -260,3 +260,24 @@ def test_only_a_declared_kind_is_split() -> None:
     # An undeclared tool's output is never broken into items on a hunch.
     assert produced_items(repo_summary, "Repo: x\nBranch: y") is None
     assert produced_items(_finder, "a\n\nb\n") == ["a", "b"]
+
+
+def test_a_dependency_on_an_empty_collection_says_so() -> None:
+    # A live release check found no test files (list_files is not recursive),
+    # and "read each test file" then ran zero times and returned "" as SUCCESS.
+    # The verifier saw an empty result and judged the tool broken. Nothing
+    # failed — there was nothing to read — and the result now says that.
+    @produces("paths")
+    def empty(path: str = ".", pattern: str = "*") -> str:
+        return ""
+
+    find = PlanStep(index=0, description="find", tool="empty")
+    read = PlanStep(index=1, description="read", tool="reader", for_each={"step": 0, "as": "path"})
+    state = _plan(find, read)
+
+    _run(state, {"empty": empty, "reader": _reader})
+
+    assert read.status is StepStatus.SUCCESS
+    assert read.executed_call_count == 0
+    assert read.fan_out_complete is True
+    assert read.result == "=== no items ===\nstep 0 (empty) produced no items, so reader was not called"

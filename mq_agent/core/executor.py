@@ -68,7 +68,11 @@ def resolve_dependency(
 
 
 def _fan_out_result(
-    step: PlanStep, items: list[str], calls: list[dict], outputs: list[str]
+    step: PlanStep,
+    items: list[str],
+    calls: list[dict],
+    outputs: list[str],
+    plan: list[PlanStep] | None = None,
 ) -> str:
     """One string naming which item produced which output.
 
@@ -77,6 +81,16 @@ def _fan_out_result(
     ungrounded evidence the verifier throws away.
     """
     parameter = str(step.for_each["as"]) if step.for_each else "item"
+    if not items:
+        # Zero calls joined to "" read to the verifier as a broken tool. Nothing
+        # failed; there was nothing to act on, and the result says so.
+        source = step.for_each["step"] if step.for_each else "?"
+        producer = next((s.tool for s in plan if s.index == source), None) if plan else None
+        return (
+            "=== no items ===\n"
+            f"step {source} ({producer or '?'}) produced no items, "
+            f"so {step.tool} was not called"
+        )
     blocks = [
         f"=== {call[parameter]} ===\n{output}"
         for call, output in zip(calls, outputs)
@@ -197,7 +211,7 @@ class Executor:
         if items is None:
             step.result = outputs[0]
         else:
-            step.result = _fan_out_result(step, items, calls, outputs)
+            step.result = _fan_out_result(step, items, calls, outputs, state.plan)
         step.status = StepStatus.SUCCESS
         return step
 
