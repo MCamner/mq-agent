@@ -123,7 +123,10 @@ def write_file(path: str, content: str) -> str:
 @produces("paths")
 def find_files(path: str = ".", pattern: str = "*.py") -> str:
     p = Path(path).resolve()
-    files = sorted(f for f in p.rglob(pattern) if not _excluded(f))
+    # Files only, as list_files: every item is a path a consumer such as
+    # read_file can open. A matched directory made read_file fail with
+    # "Is a directory" and halted an execute-mode release check.
+    files = sorted(f for f in p.rglob(pattern) if f.is_file() and not _excluded(f))
     return "\n".join(_usable(path, f, p) for f in files[:200])
 
 
