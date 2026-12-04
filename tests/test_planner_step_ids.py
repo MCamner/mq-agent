@@ -70,3 +70,28 @@ def test_the_prompt_asks_for_ids_and_its_example_uses_one() -> None:
     for pos, step in enumerate(steps):
         if "for_each" in step:
             assert step["for_each"]["step"] in ids[:pos]
+
+
+# qwen3.5:9b writes `"for_each": {}` on steps whose target is named in args
+# (read_file CHANGELOG.md, run_command pytest) — five such steps in one of five
+# live release plans. The executor treats any dict as a dependency declaration
+# and failed the step with "for_each needs an integer 'step'", which halted the
+# whole execute-mode run. An empty object declares nothing; it is no dependency.
+@pytest.mark.parametrize("empty", [{}, None])
+def test_an_empty_for_each_is_no_dependency(monkeypatch, empty) -> None:
+    plan = _plan(monkeypatch, [
+        {"id": "log", "description": "c", "tool": "read_file",
+         "args": {"path": "CHANGELOG.md"}, "for_each": empty},
+    ])
+    assert plan[0].for_each is None
+
+
+def test_a_partial_for_each_is_still_reported(monkeypatch) -> None:
+    # Only the empty object is read as "none": half a declaration is a defect
+    # the executor must keep reporting, not something to drop quietly.
+    plan = _plan(monkeypatch, [
+        {"id": "py", "description": "f", "tool": "find_files", "args": {}},
+        {"id": "read", "description": "r", "tool": "read_file", "args": {},
+         "for_each": {"step": "py"}},
+    ])
+    assert plan[1].for_each == {"step": 0}
