@@ -20,9 +20,8 @@ class OllamaClient:
         self.timeout = timeout
         self.chat = SimpleNamespace(completions=self)
 
-    def create(self, *, model: str, messages: list[dict[str, Any]],
-               max_tokens: int = 2048, temperature: float = 0.2,
-               response_format: dict[str, Any] | None = None) -> Any:
+    @staticmethod
+    def endpoint() -> str:
         host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").strip()
         if "://" not in host:
             host = "http://" + host
@@ -31,6 +30,25 @@ class OllamaClient:
                 or parsed.username or parsed.password or parsed.query or parsed.fragment
                 or parsed.path not in {"", "/"}):
             raise ValueError("Local model endpoint must be loopback HTTP")
+        return host.rstrip("/")
+
+    def probe(self) -> None:
+        """Raise OSError unless the local server answers.
+
+        /api/tags only lists models: it neither loads one nor starts a server.
+        """
+        host = self.endpoint()
+        try:
+            with urllib.request.urlopen(host + "/api/tags", timeout=3) as response:
+                response.read()
+        except OSError as exc:
+            reason = getattr(exc, "reason", exc)
+            raise OSError(f"Ollama is not reachable at {host} ({reason})") from exc
+
+    def create(self, *, model: str, messages: list[dict[str, Any]],
+               max_tokens: int = 2048, temperature: float = 0.2,
+               response_format: dict[str, Any] | None = None) -> Any:
+        host = self.endpoint()
         payload: dict[str, Any] = {
             "model": model, "messages": messages, "stream": False, "think": False,
             "options": {"temperature": temperature, "num_ctx": 16384,
@@ -42,7 +60,7 @@ class OllamaClient:
             else:
                 payload["format"] = "json"
         request = urllib.request.Request(
-            host.rstrip("/") + "/api/chat",
+            host + "/api/chat",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"}, method="POST",
         )

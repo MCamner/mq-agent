@@ -18,6 +18,7 @@ def test_native_local_client_needs_no_cloud_key(monkeypatch):
     monkeypatch.setattr("mq_agent.config.load_config", lambda: MqAgentConfig())
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("MQ_AGENT_PROVIDER", raising=False)
+    monkeypatch.setattr("mq_agent.core.local_llm.OllamaClient.probe", lambda self: None)
     with patch("openai.OpenAI", side_effect=AssertionError("cloud client constructed")):
         client = _client()
     assert type(client).__name__ == "OllamaClient"
