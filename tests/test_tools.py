@@ -184,3 +184,22 @@ def test_version_guard_old_version_triggers_error_message(monkeypatch):
     assert "1.7.1" in msg
     assert stale in msg
     assert "uv tool install" in msg
+
+
+def test_find_files_returns_files_not_directories(tmp_path):
+    # A live release check asked for "*package*" and got
+    # `.agents/skills/mq-package-verification`, a directory. find_files is a
+    # paths producer feeding read_file, which then failed with
+    # "[Errno 21] Is a directory" and halted the execute-mode run.
+    # list_files already filters with is_file(); find_files did not.
+    skill = tmp_path / "skills" / "mq-package-verification"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("x")
+    (tmp_path / ".pytest_cache").mkdir()
+    (tmp_path / "pyproject.toml").write_text("x")
+
+    found = find_files(str(tmp_path), "*package*").splitlines()
+    assert found == []
+    found = find_files(str(tmp_path), "*").splitlines()
+    assert all((tmp_path / name).is_file() for name in found), found
+    assert any(name.endswith("SKILL.md") for name in found)
