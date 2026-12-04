@@ -70,13 +70,26 @@ def test_a_blocked_gate_reports_its_blockers(agent, tmp_path) -> None:
     assert result["verification"]["failures"]
 
 
-@pytest.mark.parametrize(("dry_run", "approve"), [(True, False), (True, True), (False, False)])
-def test_the_gate_runs_only_with_no_dry_run_and_approve(agent, tmp_path, dry_run, approve) -> None:
+@pytest.mark.parametrize("approve", [False, True])
+def test_a_dry_run_does_not_run_the_gate(agent, tmp_path, approve) -> None:
     ran = _gate(tmp_path, "READY")
 
-    result = agent.run_check(str(tmp_path), dry_run=dry_run, approve=approve)
+    result = agent.run_check(str(tmp_path), dry_run=True, approve=approve)
 
     assert not ran.exists()
     assert result["checked"] is False
     assert result["ready"] is False
     assert [s["status"] for s in result["steps"]] == ["skipped"]
+
+
+def test_the_gate_needs_no_approve(agent, tmp_path) -> None:
+    # --approve means "allow write operations". The gate is read-only by
+    # contract — all seven MQ gates left their worktrees untouched when run —
+    # so requiring it kept the TUI's release check from ever checking.
+    ran = _gate(tmp_path, "READY")
+
+    result = agent.run_check(str(tmp_path), dry_run=False, approve=False)
+
+    assert ran.exists()
+    assert result["checked"] is True
+    assert result["ready"] is True

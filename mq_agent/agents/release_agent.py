@@ -43,7 +43,7 @@ class ReleaseAgent:
         mode = SafetyMode.EXECUTE if approve else SafetyMode.SUGGEST
 
         if (Path(path) / "release-check.sh").exists():
-            return self._run_repo_gate(Path(path), mode, dry_run=dry_run, approve=approve)
+            return self._run_repo_gate(Path(path), mode, dry_run=dry_run)
 
         state = AgentState(
             goal="Validate that the repository is ready for a release. "
@@ -103,7 +103,7 @@ class ReleaseAgent:
         }
 
     def _run_repo_gate(
-        self, path: Path, mode: SafetyMode, *, dry_run: bool, approve: bool
+        self, path: Path, mode: SafetyMode, *, dry_run: bool
     ) -> dict:
         """The repository's own release gate, in place of a planned check.
 
@@ -112,7 +112,9 @@ class ReleaseAgent:
         project environment. `release-check.sh` is the repo's canonical
         read-only releasability check (`repo_release_check.v1`, already run by
         `stack release --preflight`), so its status is the verdict and no model
-        plans or judges it. It runs under the same flags as a planned check.
+        plans or judges it. Only --no-dry-run is needed: --approve allows
+        writes, and the gate writes nothing — all seven MQ gates left their
+        worktrees untouched when run.
         """
         from ..tools.stack_release import _run_release_check
 
@@ -121,9 +123,9 @@ class ReleaseAgent:
             description="Run the repository's release gate (./release-check.sh --dry-run --json)",
             tool="release-check.sh",
         )
-        if dry_run or not approve:
+        if dry_run:
             step.status = StepStatus.SKIPPED
-            step.result = "Not run: the gate runs only with --no-dry-run and --approve"
+            step.result = "Not run: the gate runs only with --no-dry-run"
             ok = False
         else:
             ok, blockers = _run_release_check(path.resolve())

@@ -2843,7 +2843,7 @@ Validate the repo is ready for a release.
 
 | Option | Required | Default | Description |
 |---|---:|---|---|
-| `--dry-run`, `--no-dry-run` | No | `true` | Plan only. Steps execute only with --no-dry-run and --approve. |
+| `--dry-run`, `--no-dry-run` | No | `true` | Plan only. --no-dry-run runs the repo's release-check.sh; a repo without one executes planned steps with --no-dry-run --approve. |
 | `--approve` | No | `false` | Allow write operations |
 | `--json` | No | `false` | — |
 
