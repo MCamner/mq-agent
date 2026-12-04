@@ -8,6 +8,8 @@ about a repository nothing had looked at.
 """
 from __future__ import annotations
 
+from unittest.mock import MagicMock
+
 import pytest
 
 from mq_agent.agents.release_agent import ReleaseAgent
@@ -30,7 +32,7 @@ def agent(monkeypatch) -> ReleaseAgent:
         "mq_agent.core.verification.Verifier.verify",
         lambda self, step: (step.status != StepStatus.FAILED, ""),
     )
-    return ReleaseAgent(client=None)
+    return ReleaseAgent(client=MagicMock())
 
 
 def test_suggest_mode_is_not_ready(agent) -> None:
