@@ -596,6 +596,67 @@ def test_a_missing_api_key_records_no_signal_execution(
     assert _records(store_without_credentials) == []
 
 
+# The local equivalent of a missing key. With Ollama not running, the planner's
+# first model call raised URLError mid-run: the operator got a raw traceback
+# instead of an error, and the store got a FAIL record for a run that never had
+# the model it needed. A reachable local server is a precondition, so it is
+# checked where the key is — before the record opens.
+@pytest.fixture()
+def store_without_local_model(tmp_path, monkeypatch) -> Path:
+    import urllib.error
+
+    from mq_agent.core import local_llm
+
+    destination = tmp_path / "execution-outcomes.jsonl"
+    monkeypatch.setenv("MQ_AGENT_EXECUTION_OUTCOMES", str(destination))
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    monkeypatch.setattr(
+        local_llm.urllib.request,
+        "urlopen",
+        lambda *a, **k: (_ for _ in ()).throw(
+            urllib.error.URLError(ConnectionRefusedError(61, "Connection refused"))
+        ),
+    )
+    return destination
+
+
+@pytest.mark.parametrize(
+    ("argv", "never_called"),
+    [
+        (["docs-audit", ".", "--json"], "mq_agent.agents.docs_agent.DocsAgent.audit"),
+        (["audit", ".", "--json"], "mq_agent.agents.audit_agent.AuditAgent.run"),
+        (
+            ["release-check", ".", "--json"],
+            "mq_agent.agents.release_agent.ReleaseAgent.run_check",
+        ),
+        (["fix-ci", ".", "--json"], "mq_agent.agents.ci_agent.CIAgent.diagnose"),
+    ],
+)
+def test_an_unreachable_local_model_records_no_execution(
+    store_without_local_model, monkeypatch, argv, never_called
+) -> None:
+    def _must_not_run(*args, **kwargs):
+        raise AssertionError("the agent ran without a reachable local model")
+
+    monkeypatch.setattr(never_called, _must_not_run)
+
+    result = cli.invoke(app, argv)
+
+    assert result.exit_code == 1
+    assert "Ollama is not reachable at http://127.0.0.1:11434" in result.output
+    assert "Traceback" not in result.output
+    assert _records(store_without_local_model) == []
+
+
+def test_release_plan_needs_no_local_model(store_without_local_model) -> None:
+    # The plan is static; it must not start failing because Ollama is down.
+    result = cli.invoke(app, ["release-plan", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["steps"]
+
+
 def test_docs_audit_records_partial_when_executor_fan_out_is_capped(
     store, monkeypatch
 ) -> None:

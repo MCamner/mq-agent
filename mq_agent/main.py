@@ -375,12 +375,23 @@ def _require_recordable_runtime() -> dict[str, Any] | None:
     raise typer.Exit(code=1)
 
 
-def _client():
+def _client(*, require_reachable: bool = True):
     from mq_agent.config import load_config
     from mq_agent.core.local_llm import OllamaClient
 
     if load_config().effective_provider() == "ollama":
-        return OllamaClient()
+        client = OllamaClient()
+        # The local counterpart of the API-key check below: a precondition,
+        # resolved before any execution record opens. Without it the first
+        # model call raised URLError mid-run as a raw traceback.
+        if require_reachable:
+            try:
+                client.probe()
+            except (OSError, ValueError) as exc:
+                console.print(f"[bold red]Error:[/bold red] {exc}")
+                console.print("Start Ollama (open Ollama.app or run `ollama serve`).")
+                raise typer.Exit(code=1) from None
+        return client
     from openai import OpenAI
 
     key = os.environ.get("OPENAI_API_KEY")
@@ -460,7 +471,7 @@ def release_plan(
     """Show the standard release plan."""
     from mq_agent.agents.release_agent import ReleaseAgent
 
-    steps = ReleaseAgent(_client()).create_plan()
+    steps = ReleaseAgent(_client(require_reachable=False)).create_plan()
 
     if json_out:
         typer.echo(json.dumps({"steps": steps}, indent=2))
