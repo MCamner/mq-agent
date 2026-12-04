@@ -3,7 +3,7 @@ from openai import OpenAI
 from ..core.executor import Executor
 from ..core.planner import Planner
 from ..core.safety import SafetyGate
-from ..core.state import AgentState, SafetyMode
+from ..core.state import AgentState, SafetyMode, StepStatus
 from ..core.verification import Verifier
 from ..tools import TOOL_REGISTRY
 
@@ -57,6 +57,14 @@ class ReleaseAgent:
 
         verification = self.verifier.verify_plan(state.plan)
 
+        # The verifier counts a skipped step as passed and cannot see a dry run,
+        # so its verdict alone said "ready" for a plan nothing executed. A
+        # release is checked once a step actually ran, and ready only when every
+        # step ran and passed: a skipped check is not a passed one.
+        ran = [s.status in (StepStatus.SUCCESS, StepStatus.FAILED) for s in state.plan]
+        checked = not dry_run and any(ran)
+        complete = checked and all(ran)
+
         return {
             "mode": mode.value,
             "dry_run": dry_run,
@@ -71,5 +79,6 @@ class ReleaseAgent:
                 for s in state.plan
             ],
             "verification": verification,
-            "ready": verification["all_passed"],
+            "checked": checked,
+            "ready": complete and verification["all_passed"],
         }
