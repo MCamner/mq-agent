@@ -1,3 +1,4 @@
+import re
 import subprocess
 from pathlib import Path
 
@@ -94,10 +95,49 @@ def repo_summary(path: str = ".") -> str:
     return "\n".join(lines)
 
 
+def _globs(pattern: str) -> list[str]:
+    """The glob patterns one search pattern stands for.
+
+    Planners write search patterns the way a shell or a regex would:
+    `*.{py,toml}`, `setup.*|pyproject.*`, `*changelog*` for CHANGELOG.md. glob
+    has no alternation and pathlib matches case-sensitively, so each of those
+    matched nothing although the files existed. `|` separates alternatives,
+    `{a,b}` expands as a shell expands it, and letters match either case — as
+    the macOS filesystem itself does.
+    """
+    alternatives = [part.strip() for part in pattern.split("|") if part.strip()]
+    expanded = [g for part in alternatives or [pattern] for g in _expand_braces(part)]
+    return list(dict.fromkeys(_caseless(g) for g in expanded))
+
+
+def _expand_braces(pattern: str) -> list[str]:
+    match = re.search(r"\{([^{}]*,[^{}]*)\}", pattern)
+    if not match:
+        return [pattern]
+    head, tail = pattern[: match.start()], pattern[match.end():]
+    return [g for option in match.group(1).split(",") for g in _expand_braces(head + option + tail)]
+
+
+def _caseless(pattern: str) -> str:
+    out, in_class = [], False
+    for char in pattern:
+        if char == "[":
+            in_class = True
+        elif char == "]":
+            in_class = False
+        if char.isalpha() and not in_class:
+            out.append(f"[{char.lower()}{char.upper()}]")
+        else:
+            out.append(char)
+    return "".join(out)
+
+
 @produces("paths")
 def list_files(path: str = ".", pattern: str = "*") -> str:
     p = Path(path).resolve()
-    files = sorted(f for f in p.glob(pattern) if f.is_file() and not _excluded(f))
+    files = sorted(
+        {f for g in _globs(pattern) for f in p.glob(g) if f.is_file() and not _excluded(f)}
+    )
     return "\n".join(_usable(path, f, p) for f in files[:100])
 
 
@@ -126,7 +166,9 @@ def find_files(path: str = ".", pattern: str = "*.py") -> str:
     # Files only, as list_files: every item is a path a consumer such as
     # read_file can open. A matched directory made read_file fail with
     # "Is a directory" and halted an execute-mode release check.
-    files = sorted(f for f in p.rglob(pattern) if f.is_file() and not _excluded(f))
+    files = sorted(
+        {f for g in _globs(pattern) for f in p.rglob(g) if f.is_file() and not _excluded(f)}
+    )
     return "\n".join(_usable(path, f, p) for f in files[:200])
 
 

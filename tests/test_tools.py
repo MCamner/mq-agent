@@ -203,3 +203,40 @@ def test_find_files_returns_files_not_directories(tmp_path):
     found = find_files(str(tmp_path), "*").splitlines()
     assert all((tmp_path / name).is_file() for name in found), found
     assert any(name.endswith("SKILL.md") for name in found)
+
+
+# Patterns qwen3.5:9b wrote in five live release plans, each matching nothing
+# although the files exist: glob has no `|` or `{a,b}`, and pathlib matches
+# case-sensitively, so "*changelog*" missed CHANGELOG.md.
+def _pattern_repo(tmp_path):
+    (tmp_path / "CHANGELOG.md").write_text("x")
+    (tmp_path / "README.md").write_text("x")
+    (tmp_path / "pyproject.toml").write_text("x")
+    (tmp_path / "main.py").write_text("x")
+    (tmp_path / "notes.txt").write_text("x")
+    return tmp_path
+
+
+def _names(output: str) -> set[str]:
+    from pathlib import Path
+    return {Path(line).name for line in output.splitlines() if line}
+
+
+@pytest.mark.parametrize("tool", [find_files, list_files])
+@pytest.mark.parametrize(
+    ("pattern", "expected"),
+    [
+        ("*.{py,toml,json,yaml}", {"main.py", "pyproject.toml"}),
+        ("*package*|setup.*|pyproject.*", {"pyproject.toml"}),
+        ("*README*|*readme*", {"README.md"}),
+        ("*changelog*", {"CHANGELOG.md"}),
+        ("*.txt", {"notes.txt"}),
+    ],
+)
+def test_search_patterns_the_planner_writes_match(tmp_path, tool, pattern, expected):
+    assert _names(tool(str(_pattern_repo(tmp_path)), pattern)) == expected
+
+
+def test_a_character_class_in_a_pattern_still_works(tmp_path):
+    _pattern_repo(tmp_path)
+    assert _names(find_files(str(tmp_path), "[mn]*")) == {"main.py", "notes.txt"}
