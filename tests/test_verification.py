@@ -68,8 +68,8 @@ def test_complete_fan_out_with_bounded_excerpt_is_not_runtime_truncation() -> No
 
     payload = json.loads(client.sent["messages"][1]["content"])
     assert passed is True
-    assert payload["result_excerpt_truncated"] is True
-    assert len(payload["result_excerpt"]) == 4000
+    assert "result_excerpt_truncated" not in payload
+    assert payload["result_excerpt_omitted_chars"] == len(str(read.result)) - 4000
     assert payload["fan_out"] == {
         "source_item_count": 19,
         "executed_call_count": 19,
@@ -98,3 +98,44 @@ def test_incomplete_fan_out_fails_from_executor_metadata_without_model() -> None
     assert passed is False
     assert "25 of 43" in reason
     assert client.sent == {}
+
+
+def _bounded_payload(result: str) -> dict:
+    client = _CapturingClient()
+    verifier = Verifier.__new__(Verifier)
+    verifier.client = client  # type: ignore[assignment]
+    verifier._model = "test-model"
+    verifier._system_prompt = "test"
+    step = PlanStep(index=0, description="run tests", tool="run_command",
+                    status=StepStatus.SUCCESS, result=result)
+    verifier.verify(step)
+    return json.loads(client.sent["messages"][1]["content"])
+
+
+def test_a_long_result_keeps_its_end() -> None:
+    # A pytest run puts its verdict on the last line. A head-only excerpt cut
+    # "3057 passed" off, and qwen3.5:9b rejected 9 of 9 long results from live
+    # release checks, every time citing result_excerpt_truncated: true.
+    result = "collected 3057 items\n" + ("." * 20_000) + "\n3057 passed, 4 skipped in 172.19s"
+    payload = _bounded_payload(result)
+
+    excerpt = payload["result_excerpt"]
+    assert excerpt.startswith("collected 3057 items")
+    assert excerpt.endswith("3057 passed, 4 skipped in 172.19s")
+    assert payload["result_length"] == len(result)
+    assert payload["result_excerpt_omitted_chars"] == len(result) - 4000
+    assert "truncat" not in json.dumps(payload).lower()
+
+
+def test_a_short_result_is_sent_whole() -> None:
+    payload = _bounded_payload("3 passed")
+
+    assert payload["result_excerpt"] == "3 passed"
+    assert payload["result_excerpt_omitted_chars"] == 0
+
+
+def test_the_prompt_says_an_omitted_middle_is_not_a_failure() -> None:
+    from mq_agent.core.verification import _FALLBACK_SYSTEM
+
+    assert "result_excerpt_omitted_chars" in _FALLBACK_SYSTEM
+    assert "truncat" not in _FALLBACK_SYSTEM.lower()

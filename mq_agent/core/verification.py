@@ -17,11 +17,30 @@ RESULT_EXCERPT_LIMIT = 4000
 _FALLBACK_SYSTEM = """\
 You are a verification agent. Determine whether a step completed successfully.
 Be strict: errors, empty output where content was expected, and exceptions mean failure.
-The result is a bounded excerpt. result_excerpt_truncated only says that this
-verifier input was bounded; it is never evidence that runtime execution was
-truncated. Runtime fan-out completeness comes only from fan_out.complete.
+A long result is shown as its start and its end. result_excerpt_omitted_chars
+counts the characters this verifier left out of the middle to bound its own
+input; the step produced them. It is never a failure and never evidence that the
+step ran incompletely: judge from what is shown. Runtime fan-out completeness
+comes only from fan_out.complete.
 Return JSON: {"success": true/false, "reason": "brief explanation", "issues": []}
 """
+
+
+def _bounded_excerpt(text: str) -> tuple[str, int]:
+    """The start and end of a long result, and how many characters lie between.
+
+    Head-only excerpts cut off where results conclude: a pytest run states its
+    verdict on the last line. The omitted count is a number, not a flag named
+    "truncated", which qwen3.5:9b read as a failed step in 9 of 9 live cases.
+    """
+    if len(text) <= RESULT_EXCERPT_LIMIT:
+        return text, 0
+    half = RESULT_EXCERPT_LIMIT // 2
+    omitted = len(text) - RESULT_EXCERPT_LIMIT
+    return (
+        f"{text[:half]}\n[... {omitted} characters not shown ...]\n{text[-half:]}",
+        omitted,
+    )
 
 
 class Verifier:
@@ -53,6 +72,7 @@ class Verifier:
             )
 
         result_text = str(step.result)
+        excerpt, omitted = _bounded_excerpt(result_text)
         fan_out = None
         if step.fan_out_complete is not None:
             fan_out = {
@@ -72,10 +92,8 @@ class Verifier:
                         {
                             "step": step.description,
                             "tool": step.tool,
-                            "result_excerpt": result_text[:RESULT_EXCERPT_LIMIT],
-                            "result_excerpt_truncated": (
-                                len(result_text) > RESULT_EXCERPT_LIMIT
-                            ),
+                            "result_excerpt": excerpt,
+                            "result_excerpt_omitted_chars": omitted,
                             "result_length": len(result_text),
                             "fan_out": fan_out,
                         }
