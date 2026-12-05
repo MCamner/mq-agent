@@ -508,10 +508,13 @@ def release_check(
     # in 0 ms — indistinguishable from a real execution failure.
     # A repo with its own gate is checked without a model, so a stopped
     # Ollama must not block it. Planning still fails fast when it is down.
-    agent = ReleaseAgent(_client(require_reachable=not ReleaseAgent.has_gate(path)))
+    gated = ReleaseAgent.has_gate(path)
+    agent = ReleaseAgent(_client(require_reachable=not gated))
     with console.status("[bold cyan]Running release checks...[/bold cyan]"):
         with _execution_outcome("release", runtime_fingerprint=fingerprint) as record:
-            record["model"] = agent.planner.model
+            # The gate calls no model, so the record names none.
+            if not gated:
+                record["model"] = agent.planner.model
             result = agent.run_check(path, dry_run=dry_run, approve=approve)
 
     if json_out:

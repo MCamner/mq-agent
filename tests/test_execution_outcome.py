@@ -900,7 +900,8 @@ AGENT_ENTRYPOINTS = [
     (["docs-audit", ".", "--json"], "mq_agent.agents.docs_agent.DocsAgent.audit",
      {"steps": [], "verification": {"all_passed": True},
          "completeness": {"status": "partial", "steps": []}}),
-    (["release-check", ".", "--json", "--dry-run"],
+    # "tests" has no release-check.sh: only a planned check calls a model.
+    (["release-check", "tests", "--json", "--dry-run"],
      "mq_agent.agents.release_agent.ReleaseAgent.run_check",
      {"steps": [], "ready": True, "verification": {}}),
     (["fix-ci", ".", "--json", "--dry-run"], "mq_agent.agents.ci_agent.CIAgent.diagnose",

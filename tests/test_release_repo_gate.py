@@ -139,3 +139,49 @@ def test_a_planned_check_still_needs_ollama(tmp_path, monkeypatch) -> None:
 
     assert result.exit_code == 1
     assert "Ollama is not reachable" in result.output
+
+
+# The execution record's `model` names the model a run was carried out with,
+# and an entrypoint that calls none leaves it out. A gated release check calls
+# no model, yet the record named the configured one.
+def _records(path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def test_a_gated_check_records_no_model(tmp_path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from mq_agent.main import app
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _gate(repo, "READY")
+    _ollama_down(monkeypatch, tmp_path)
+
+    result = CliRunner().invoke(app, ["release-check", str(repo), "--no-dry-run", "--json"])
+
+    assert result.exit_code == 0, result.output
+    [record] = _records(tmp_path / "e.jsonl")
+    assert "model" not in record
+
+
+def test_a_planned_check_records_its_model(tmp_path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from mq_agent.main import app
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _ollama_down(monkeypatch, tmp_path)
+    monkeypatch.setattr("mq_agent.core.local_llm.OllamaClient.probe", lambda self: None)
+    monkeypatch.setenv("MQ_AGENT_MODEL", "qwen-record-test")
+    monkeypatch.setattr(
+        ReleaseAgent, "run_check",
+        lambda *a, **k: {"steps": [], "checked": True, "ready": True, "verification": {}},
+    )
+
+    result = CliRunner().invoke(app, ["release-check", str(repo), "--no-dry-run", "--json"])
+
+    assert result.exit_code == 0, result.output
+    [record] = _records(tmp_path / "e.jsonl")
+    assert record["model"] == "qwen-record-test"
