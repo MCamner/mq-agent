@@ -1,0 +1,23 @@
+{
+  "schema": "mq.skill-profile.v1",
+  "status": "active",
+  "supported_targets": [
+    "codex",
+    "claude"
+  ],
+  "scope": [
+    "repo",
+    "stack"
+  ],
+  "intents": [
+    "release"
+  ],
+  "domains": [
+    "release"
+  ],
+  "risks": [],
+  "required_for": [],
+  "supersedes": [],
+  "skill": "repo-release-gate",
+  "description": "Write, fix and verify a repo's release-check.sh gate."
+}
