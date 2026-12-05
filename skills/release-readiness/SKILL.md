@@ -94,6 +94,9 @@ mq-agent stack release --repo mq-agent --execute   # apply
   one at a time and expect to rebase the next.
 - After a squash merge, `git log main..<branch>` still lists commits that
   already landed. Compare file blobs, not the log, to see what is outstanding.
+- `mq-agent release-check` without `--no-dry-run` only plans and ends "Not
+  checked". With `--no-dry-run` it runs `./release-check.sh` and its status is
+  the verdict. For gate rules and how to prove one, use `repo-release-gate`.
 
 ## Report format
 

@@ -33,6 +33,7 @@ The table below is generated from SKILL.md frontmatter by
 | [release-readiness](skills/release-readiness/SKILL.md) | Use when preparing an mq-agent release. Validates git state, version alignment, changelog, tests, CI, the stack contract gate, and release-notes draft. |
 | [repo-audit](skills/repo-audit/SKILL.md) | Use when auditing a repository for code quality, git state, structure, and test coverage. Read-only, safe to run anywhere. |
 | [repo-aware](skills/repo-aware/SKILL.md) | Use when inspecting, explaining, planning, reviewing, or changing an existing repository. Combine local files, repo signals, conventions, Git state, docs, tests, release flow, and AI-readiness evidence before acting. |
+| [repo-release-gate](skills/repo-release-gate/SKILL.md) | Use when adding, fixing or reviewing a repository's root release-check.sh (the repo_release_check.v1 gate that `mq-agent release-check` and `stack release --preflight` run), or when `mq-agent release-check` gives a verdict that does not match the repo. Covers the contract, read-only rules, the missing-venv trap and how to prove a gate. |
 | [signal-assessment](skills/signal-assessment/SKILL.md) | Use when scoring a repository's README quality, publish readiness, and generating an AI-backed improvement plan via repo-signal. |
 | [stack-operations](skills/stack-operations/SKILL.md) | Use when working on mq-agent stack commands — sweep, report, alert, history, cockpit, release-check, release-notes, contract-check, release, loop, brain-gate, truth-export — or the .mq/repo-contract.json stack contract. |
 | [visual-analysis](skills/visual-analysis/SKILL.md) | Use when analyzing images, screenshots, or comparing visual assets. Covers object detection, palette extraction, content flags, reverse prompts, UI analysis, and image comparison via mq-image-analyze. |
@@ -44,6 +45,7 @@ The table below is generated from SKILL.md frontmatter by
 | ----- | ------- |
 | repo-audit | `mq-agent audit .` |
 | release-readiness | `mq-agent release-check` |
+| repo-release-gate | `./release-check.sh --dry-run --json`, `mq-agent release-check <repo> --no-dry-run` |
 | signal-assessment | `mq-agent signal .` |
 | ci-diagnosis | `mq-agent fix-ci` |
 | visual-analysis | `mq-image analyze`, `mq-image analyze-ui`, `mq-image compare` |
