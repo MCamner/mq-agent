@@ -82,8 +82,9 @@ existed before the run do not change the porcelain listing.
 ## Reading `mq-agent release-check`
 
 - The default is plan-only and ends "Not checked". Add `--no-dry-run`.
-- It probes Ollama before anything runs, even for a repo with a gate. An
-  unreachable Ollama exits 1 with "Ollama is not reachable".
+- A repo with a gate needs no model; Ollama may be down. Without a gate the
+  check is planned, and an unreachable Ollama exits 1 with "Ollama is not
+  reachable".
 - The planned path (repos without a gate) runs every step, resolves paths
   against the target repo and fails `ready` on any failed or skipped step.
   If its verdict looks wrong, add a gate rather than tuning the plan.

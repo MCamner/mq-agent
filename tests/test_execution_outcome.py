@@ -436,7 +436,7 @@ cli = CliRunner()
 def store(tmp_path, monkeypatch) -> Path:
     destination = tmp_path / "execution-outcomes.jsonl"
     monkeypatch.setenv("MQ_AGENT_EXECUTION_OUTCOMES", str(destination))
-    monkeypatch.setattr("mq_agent.main._client", lambda: None)
+    monkeypatch.setattr("mq_agent.main._client", lambda **_: None)
     return destination
 
 
@@ -626,8 +626,10 @@ def store_without_local_model(tmp_path, monkeypatch) -> Path:
     [
         (["docs-audit", ".", "--json"], "mq_agent.agents.docs_agent.DocsAgent.audit"),
         (["audit", ".", "--json"], "mq_agent.agents.audit_agent.AuditAgent.run"),
+        # "tests" has no release-check.sh, so the check would be planned. A
+        # repo with its own gate needs no model and is not refused.
         (
-            ["release-check", ".", "--json"],
+            ["release-check", "tests", "--json"],
             "mq_agent.agents.release_agent.ReleaseAgent.run_check",
         ),
         (["fix-ci", ".", "--json"], "mq_agent.agents.ci_agent.CIAgent.diagnose"),

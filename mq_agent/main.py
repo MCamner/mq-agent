@@ -506,7 +506,9 @@ def release_check(
     # Credentials are what the run needs to start, so they are resolved before
     # the record opens. Called inside it, a missing key wrote a run that failed
     # in 0 ms — indistinguishable from a real execution failure.
-    agent = ReleaseAgent(_client())
+    # A repo with its own gate is checked without a model, so a stopped
+    # Ollama must not block it. Planning still fails fast when it is down.
+    agent = ReleaseAgent(_client(require_reachable=not ReleaseAgent.has_gate(path)))
     with console.status("[bold cyan]Running release checks...[/bold cyan]"):
         with _execution_outcome("release", runtime_fingerprint=fingerprint) as record:
             record["model"] = agent.planner.model
