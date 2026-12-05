@@ -234,7 +234,7 @@ def test_a_run_that_risks_no_production_evidence_is_not_blocked(
         reached["ran"] = True
         raise RuntimeError("far enough")
 
-    monkeypatch.setattr("mq_agent.main._client", lambda: None)
+    monkeypatch.setattr("mq_agent.main._client", lambda **_: None)
     monkeypatch.setattr(never_called, _record)
 
     cli.invoke(app, argv)

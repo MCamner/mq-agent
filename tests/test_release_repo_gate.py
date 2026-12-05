@@ -93,3 +93,49 @@ def test_the_gate_needs_no_approve(agent, tmp_path) -> None:
     assert ran.exists()
     assert result["checked"] is True
     assert result["ready"] is True
+
+
+# The gate path calls no model, yet release-check probed Ollama first and
+# exited "Ollama is not reachable" when it was down: the TUI's release check
+# failed for a verdict that only needed ./release-check.sh. The probe now
+# runs only when the check will be planned.
+def _ollama_down(monkeypatch, tmp_path) -> None:
+    def _down(self):
+        raise OSError("Ollama is not reachable at http://127.0.0.1:11434 (refused)")
+
+    monkeypatch.setenv("MQ_AGENT_PROVIDER", "ollama")
+    monkeypatch.setenv("MQ_AGENT_EXECUTION_OUTCOMES", str(tmp_path / "e.jsonl"))
+    monkeypatch.setenv("MQ_AGENT_ROUTE_OUTCOMES", str(tmp_path / "r.jsonl"))
+    monkeypatch.setattr("mq_agent.core.local_llm.OllamaClient.probe", _down)
+
+
+def test_a_gate_runs_while_ollama_is_down(tmp_path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from mq_agent.main import app
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    ran = _gate(repo, "READY")
+    _ollama_down(monkeypatch, tmp_path)
+
+    result = CliRunner().invoke(app, ["release-check", str(repo), "--no-dry-run", "--json"])
+
+    assert result.exit_code == 0, result.output
+    assert ran.exists()
+    assert json.loads(result.output)["ready"] is True
+
+
+def test_a_planned_check_still_needs_ollama(tmp_path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from mq_agent.main import app
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _ollama_down(monkeypatch, tmp_path)
+
+    result = CliRunner().invoke(app, ["release-check", str(repo), "--no-dry-run"])
+
+    assert result.exit_code == 1
+    assert "Ollama is not reachable" in result.output

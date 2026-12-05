@@ -37,12 +37,17 @@ class ReleaseAgent:
         """Return the static release plan steps."""
         return list(DEFAULT_RELEASE_STEPS)
 
+    @staticmethod
+    def has_gate(path: str) -> bool:
+        """The repo has its own release gate, so no model plans or judges it."""
+        return (Path(path) / "release-check.sh").exists()
+
     def run_check(
         self, path: str = ".", dry_run: bool = True, approve: bool = False
     ) -> dict:
         mode = SafetyMode.EXECUTE if approve else SafetyMode.SUGGEST
 
-        if (Path(path) / "release-check.sh").exists():
+        if self.has_gate(path):
             return self._run_repo_gate(Path(path), mode, dry_run=dry_run)
 
         state = AgentState(
