@@ -4,7 +4,7 @@ from pathlib import Path
 
 from mq_agent.core.tool_contract import produces
 
-_EXCLUDE_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".mypy_cache", ".ruff_cache", "dist", "build", ".eggs"}
+_EXCLUDE_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".mypy_cache", ".pytest_cache", ".ruff_cache", "dist", "build", ".eggs"}
 
 
 #: Files that are never worth offering to a reader.
