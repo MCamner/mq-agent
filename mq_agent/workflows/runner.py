@@ -73,11 +73,26 @@ class MCPBridgeExecutor:
     """Default executor: call an mq-mcp tool over the local bridge."""
 
     def __init__(self, endpoint: str | None = None) -> None:
-        from ..tools.mcp_bridge import MCPBridge
+        from ..core import mq_mcp_endpoint
+        from ..tools import mcp_bridge
 
-        self._bridge = MCPBridge(endpoint) if endpoint else MCPBridge()
+        self._refusal: str | None = None
+        if not endpoint:
+            # The canonical target, as MultiMCPBridge uses. A refused target
+            # fails every step rather than falling back to a default address.
+            target = mq_mcp_endpoint.resolve_mq_mcp_endpoint()
+            if not (target.usable and target.base_url):
+                self._refusal = f"mq-mcp target unusable: {target.reason}"
+                self._bridge = None
+                return
+            endpoint = target.base_url
+        self._bridge = mcp_bridge.MCPBridge(endpoint)
 
     def __call__(self, tool: str, args: dict[str, Any], repo: str) -> Any:
+        if self._bridge is None:
+            # A string is the bridge's failure convention; normalize_result
+            # records it as ERROR.
+            return self._refusal
         payload = dict(args)
         # Repo-scoped tools expect a repo_path; harmless for tools that ignore it.
         payload.setdefault("repo_path", repo)
