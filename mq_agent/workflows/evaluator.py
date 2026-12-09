@@ -21,7 +21,15 @@ _FAIL_WORDS = {"fail", "failed", "error", "errored", "red"}
 _MAX_SUMMARY_LEN = 280
 _MAX_TEXT_LEN = 2000
 #: mq-mcp tools embed their exit status as a leading "[exit N ...]" marker.
-_EXIT_RE = re.compile(r"\[exit\s+(\d+)")
+_EXIT_RE = re.compile(
+    r"^(?:[\w-]+(?: [\w-]+)* )?\[exit\s+(-?\d+)(?:\s+\([^]\n]*\))?\]$"
+)
+# Legacy producer failures have no exit header. Match only their leading
+# diagnostic, never arbitrary words inside returned source or test output.
+_LEGACY_FAILURE_RE = re.compile(
+    r"^(?:unknown repo:|repo path does not exist:|invalid path:|could not\b|"
+    r"error:|[a-z_][\w ]* failed(?: \([^\n)]*\))?:|pytest timed out\b)", re.IGNORECASE,
+)
 #: The exit code mq-mcp tools use for a subprocess that hit its time limit.
 _TIMEOUT_EXIT = "124"
 
@@ -55,6 +63,9 @@ def _extract_mcp_text(raw: list) -> str:
             text = node.get("text")
             if isinstance(text, str):
                 texts.append(text)
+            for key in ("content", "result"):
+                if isinstance(node.get(key), (list, dict)):
+                    walk(node[key])
 
     walk(raw)
     return "\n".join(texts).strip()
@@ -64,26 +75,45 @@ def _normalize_text(text: str) -> dict[str, Any]:
     """Derive ok/summary/code from free-text tool output."""
     if not text:
         return {"ok": True, "summary": "(no output)", "code": "DONE", "data": {}}
-    match = _EXIT_RE.search(text)
+    first_line = text.splitlines()[0]
+    match = _EXIT_RE.match(first_line)
     if match is not None and match.group(1) == _TIMEOUT_EXIT:
         return {
             "ok": False,
-            "summary": text.splitlines()[0][:_MAX_SUMMARY_LEN],
+            "summary": first_line[:_MAX_SUMMARY_LEN],
             "code": "TIMEOUT",
             "data": {"text": _bounded_text(text)},
         }
     if match is not None:
         ok = match.group(1) == "0"
     else:
-        low = text.lower()
-        ok = not any(w in low for w in _FAIL_WORDS)
-    summary = text.splitlines()[0][:_MAX_SUMMARY_LEN]
+        ok = _LEGACY_FAILURE_RE.match(first_line) is None
+    summary = first_line[:_MAX_SUMMARY_LEN]
     return {
         "ok": ok,
         "summary": summary,
         "code": "PASS" if ok else "FAIL",
         "data": {"text": _bounded_text(text)},
     }
+
+
+
+def _has_explicit_failure(raw: Any) -> bool:
+    """Preserve failure metadata across MCP content/wrapper envelopes."""
+    if isinstance(raw, list):
+        return any(_has_explicit_failure(item) for item in raw)
+    if not isinstance(raw, dict):
+        return False
+    if raw.get("isError") is True or raw.get("ok") is False or raw.get("error"):
+        return True
+    if any(raw.get(key) not in (None, 0) for key in ("returncode", "exit_code")):
+        return True
+    if any(str(raw.get(key) or "").lower() in _FAIL_WORDS for key in ("status", "code")):
+        return True
+    return any(
+        _has_explicit_failure(raw.get(key))
+        for key in ("content", "structuredContent", "result")
+    )
 
 
 def _coerce_summary(raw: dict[str, Any], fallback: str) -> str:
@@ -121,8 +151,14 @@ def normalize_result(
         }
 
     # mq-mcp tool results arrive as MCP content blocks (possibly nested lists).
-    if isinstance(raw, list):
-        return _normalize_text(_extract_mcp_text(raw))
+    if isinstance(raw, list) or (
+        isinstance(raw, dict) and isinstance(raw.get("content"), list)
+    ):
+        blocks = raw if isinstance(raw, list) else [raw]
+        result = _normalize_text(_extract_mcp_text(blocks))
+        if _has_explicit_failure(raw):
+            result.update(ok=False, code="FAIL")
+        return result
 
     if not isinstance(raw, dict):
         return {
@@ -135,10 +171,10 @@ def normalize_result(
     data = sanitize_result(raw)
 
     ok: bool
-    if isinstance(raw.get("ok"), bool):
-        ok = raw["ok"]
-    elif "error" in raw and raw["error"]:
+    if _has_explicit_failure(raw):
         ok = False
+    elif isinstance(raw.get("ok"), bool):
+        ok = raw["ok"]
     elif raw.get("returncode") == 0 or raw.get("exit_code") == 0:
         ok = True
     elif raw.get("returncode") not in (None, 0) or raw.get("exit_code") not in (None, 0):
