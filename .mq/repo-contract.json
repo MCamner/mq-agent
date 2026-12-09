@@ -63,7 +63,9 @@
     "mq.feedback-policy-snapshot.v1",
     "mq.workflow-checkpoint.v1",
     "mq.obsidian-export-status.v1",
-    "mq.route-outcome-transfer-status.v1"
+    "mq.route-outcome-transfer-status.v1",
+    "mq.route-readiness.v1",
+    "mq.route-divergence.v1"
   ],
   "compatibility": {
     "consumes": [
