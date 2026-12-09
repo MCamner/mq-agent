@@ -95,6 +95,186 @@ reconsideration record is in
 | v1.32.0 | Canary v2 | Released v1.32.0 |
 | v1.33.0 | Policy Registry v2 | Released v1.33.0 |
 
+## Planned — Durable Task Follow-up
+
+**Status:** planerad, inte implementerad. **Uppdaterad:** 2026-12-09.
+**Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
+
+### Problem och mål
+
+Ett uppdrag som ”bevaka CI och säg till när det är klart” behöver finnas kvar
+även när chatten stängs, processen avslutas eller datorn startas om. Under
+stackunderhållet behövde operatören återkomma med ”status” och ”fixa” medan
+CI väntade på runners. En grön PR-kontroll var dessutom inte samma sak som
+verifierad `main` efter merge.
+
+Målet är att operatören ska kunna lämna ett avgränsat uppdrag en gång och få
+en verifierad slutrapport eller en tydlig begäran om insats. Uppdragets
+slutvillkor, tillstånd och behörigheter ska vara oberoende av chattsessionen.
+Schemaläggaren ska kunna återuppta **bevakning**, utan att därmed återuppta
+eller få rätt att utföra en skrivåtgärd.
+
+### Befintlig grund att återanvända
+
+Detta är verifierade byggstenar, inte leveranser av den nya funktionen:
+
+* [x] Workflow run state, lagring och explicit resume finns i
+  `mq_agent/workflows/state.py`, `storage.py` och `cli.py`.
+* [x] Session checkpoints binder återupptagning till befintligt run state;
+  se [README:s Session Checkpoints-status](README.md#session-checkpoints-status)
+  och `mq_agent/workflows/checkpoint.py`.
+* [x] Stackens status, cockpit och operatörssummering finns redan;
+  återanvänd `stack status`, `stack cockpit` och `operator_dashboard.py`.
+* [x] `stack loop` erbjuder avgränsade, godkända åtgärder. Det är ingen
+  bakgrundsbevakare och ska inte behandlas som en sådan.
+
+Bygg uppföljningen runt dessa komponenter. Skapa inte en andra generell
+workflowmotor eller en konkurrerande Atlas-loop. En uppföljningspost får
+referera en workflow-run; automatisk bevakning får inte kringgå run state,
+checkpoint-bindning eller befintliga regler för resume.
+
+### Ansvar och integrationsgränser
+
+| Komponent | Planerat ansvar |
+| --- | --- |
+| `mq-agent` | Uppdrag, tillståndsmaskin, slutvillkor, kontrollintervall, återhämtning och leveransjournal. |
+| `macos-scripts` / `mqlaunch` | Terminalingång och opt-in schemaläggning via launchd; ingen egen beslutande workflowlogik. |
+| `mq-hal` | Visa väntande uppdrag, senaste observation, hinder och senaste slutrapport. |
+| `mq-mcp` | Befintlig gräns för verktygsanrop och godkända skrivningar; ingen parallell uppdragslagring. |
+| `mqobsidian` | Valfri sanerad slutrapport enligt befintliga skrivregler; inte aktiv kö eller runtime-sanning. |
+
+### Etapp 0 — Lås kontrakt och tillstånd
+
+**Syfte:** definiera vad ”klart” betyder innan en bakgrundsprocess byggs.
+Kontraktnamn och eventuell CLI bestäms här; kommandon nedan är inga nya
+implementerade användarkommandon.
+
+* [ ] Beskriv uppdrag med stabilt id, typ, ägare, målreferens, slutvillkor,
+  deadline, kontrollbudget, nästa kontrolltid och senaste verifierade observation.
+* [ ] Lås tillstånd och övergångar: registrerat, bevakar, väntar extern tjänst,
+  kräver operatör, pausat, klart, misslyckat, avbrutet och utgånget.
+* [ ] Håll uppdragstillstånd skilt från källans status: runnerkö, nätverksfel,
+  saknad autentisering och avbruten CI är olika observationer.
+* [ ] Bind PR-observationer till repo, PR och exakt head-SHA; definiera separat
+  om slutvillkoret är grön PR, genomförd merge eller verifierad `main`.
+* [ ] Definiera färskhetskrav. Saknad eller gammal evidens får aldrig bli ”klart”.
+* [ ] Lås lagringsformat, migrationsregler, retention och sanering.
+  Lagra inte tokens, konversationer, råa verktygsloggar eller filinnehåll.
+* [ ] Dokumentera ansvar, hot mot tillståndsintegritet och sambandet med
+  befintliga workflow- och checkpointkontrakt.
+
+**Acceptans:** tabellstyrda tester täcker tillåtna och förbjudna övergångar.
+En PR med gröna kontroller för ett gammalt SHA uppfyller inte slutvillkoret.
+
+### Etapp 1 — Beständig, läsande bevakning
+
+**Syfte:** leverera ett användbart minimum utan automatiska skrivåtgärder.
+Första uppdragstypen är uppföljning av PR/CI; stackverifiering kommer därefter.
+
+* [ ] Skapa, lista, visa, pausa och avbryt uppdrag via en dokumenterad CLI.
+  Registrering och andra lokala tillståndsskrivningar ska vara uttryckliga;
+  observationsanropen är läsande mot målrepo och externa tjänster.
+* [ ] Spara tillstånd atomärt med schemavalidering och skydd mot samtidiga skrivningar.
+* [ ] Implementera en avgränsad kontrollcykel som kan köras manuellt eller av
+  en schemaläggare och sedan avslutas; inget krav på en permanent agentprocess.
+* [ ] Återuppta förfallna bevakningar efter process- och datoromstart.
+  Ingen muterande workflow-step får återköras automatiskt.
+* [ ] Använd lås eller tidsbegränsad lease per uppdrag så att två workers inte
+  tar samma uppdrag. Återställ övergiven lease efter kontrollerad krasch.
+* [ ] Hantera offline, rate limits och runnerkö med backoff, jitter och övre
+  gränser för väntetid, antal försök och anropsfrekvens.
+* [ ] Stoppa kontroller för avbrutna, utgångna och avslutade uppdrag.
+* [ ] Visa ”kräver operatör” med konkret orsak när fortsatt bevakning saknar
+  nödvändig åtkomst; tolka inte detta som ett testfel.
+
+**Acceptans:** skapa ett PR-uppdrag, avsluta processen och starta om den.
+Samma uppdrag fortsätter från sparat läge utan dubbla observationer eller skrivningar.
+
+### Etapp 2 — Slutrapport och pålitlig notifiering
+
+**Syfte:** operatören ska få besked utan att fråga efter status igen.
+
+* [ ] Skapa en beständig leveranskö separat från bevakningstillståndet.
+  Uppdraget kan vara klart även om meddelandet väntar på leverans.
+* [ ] Börja med lokalt läsbar slutrapport och en opt-in macOS-notifiering.
+  Lova inte återkoppling till en stängd chatt utan en verifierad kanal.
+* [ ] Använd stabil händelsenyckel och leveranskvittens för deduplicering.
+  Dokumentera att exakt en synlig leverans inte kan garanteras om kanalen
+  saknar stöd för idempotens eller kvittens vid krasch.
+* [ ] Återförsök tillfälliga leveransfel med separat budget och visa när
+  leveransen misslyckats; tappa inte bort den färdiga rapporten.
+* [ ] Meddela vid verifierat slutresultat eller när operatören behöver agera.
+  Upprepade identiska köobservationer ska inte skapa notisspam.
+* [ ] Låt rapporten ange mål, slutvillkor, exakt verifierad revision,
+  resultatets tidpunkt, evidenslänkar och eventuella kvarvarande hinder.
+
+**Acceptans:** simulera notifieringsfel och krasch runt leverans. Rapporten
+finns kvar, omleverans följer den dokumenterade garantin och kontrollcykeln
+kör inte om uppdragets arbete för att en notis saknar kvittens.
+
+### Etapp 3 — Lokal drift och HAL-vy
+
+**Syfte:** göra funktionen upptäckbar och skötselbar i den befintliga stacken.
+
+* [ ] Lägg till opt-in launchd-integration i `macos-scripts` som anropar
+  mq-agent:s kontrollcykel. Installation, avstängning och avinstallation är uttryckliga.
+* [ ] Definiera beteende vid vila, omstart, inloggning och saknad nätanslutning.
+  En missad kontroll ska inte leda till en storm av upphinnande anrop.
+* [ ] Visa aktiva uppdrag, senaste observation, nästa kontroll, deadline,
+  hinder och leveransstatus i HAL via ett strukturerat mq-agent-resultat.
+* [ ] Lägg till doctor-kontroll för schemaläggare, senaste heartbeat,
+  låsproblem och felande leveranskö; skilj avstängd funktion från trasig funktion.
+* [ ] Dokumentera körning, felsökning, retention och säker bortkoppling.
+  Avstängning ska stoppa nya körningar utan att radera uppdrag eller rapporter.
+
+**Acceptans:** ett registrerat uppdrag kan följas genom omstart och HAL visar
+samma tillstånd som mq-agent. Avstängd schemaläggning rapporteras tydligt.
+
+### Etapp 4 — Godkända fortsättningsåtgärder
+
+**Syfte:** först efter bevisad läsande bevakning kunna slutföra avgränsade
+uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MVP.
+
+* [ ] Definiera en liten allowlist av fortsättningsåtgärder och återanvänd
+  befintlig exekverings- och godkännandegräns i mq-agent/mq-mcp.
+* [ ] Bind godkännandet till operatör, målrepo, åtgärd, exakt revision,
+  förvillkor och giltighetstid. Ny PR-head eller ändrad policy kräver ny prövning.
+* [ ] Kontrollera branchskydd, obligatoriska checks och aktuellt mål igen
+  precis före skrivning. Ingen admin-bypass eller force-push.
+* [ ] Journalför avsikt och verifiera faktisk extern effekt efter krasch
+  innan ett nytt försök. Blind retry av en skrivåtgärd är förbjuden.
+* [ ] Stöd återkallat godkännande och operatörsstopp även när uppdraget väntar.
+* [ ] Behandla merge och efterföljande verifiering av `main` som separata steg.
+  Bekräfta inte ett bredare slutvillkor utifrån enbart mergekvittot.
+
+**Acceptans:** tester med ny head-SHA, utgånget/återkallat tillstånd,
+branchskydd och krasch efter extern effekt visar att ingen otillåten eller
+okontrollerat upprepad skrivning sker.
+
+### Etapp 5 — Verifiering, pilot och leveransgräns
+
+* [ ] Kör deterministiska tester med falsk klocka och testadaptrar för
+  tillstånd, backoff, samtidighet, deadlines och notifieringar.
+* [ ] Kör ett kontrollerat liveprov: PR väntar på runner → kontroller passerar
+  → bevakningen återupptas efter omstart → operatören får verifierad slutrapport.
+* [ ] Prova negativa fall: offline, förlorad åtkomst, ändrad revision,
+  misslyckad/avbruten CI, diskfel och otillgänglig notifieringskanal.
+* [ ] Dokumentera uppmätt kontrollfördröjning, anropsmängd, återhämtningsutfall
+  och eventuella leveransdubletter; sätt gränser före piloten och redovisa utfallet.
+* [ ] Registrera nya kontrakt och konsumenter i berörda repomanifest, med
+  kontraktstester, CLI-hjälp och dokumentation innan funktionen deklareras klar.
+* [ ] Leverera MVP efter etapp 0–3 och deras pilotprov. Etapp 4 kräver en egen
+  granskning och får inte blockera en användbar läsande första version.
+
+**Slutkriterium för MVP:** ett uttryckligen registrerat PR/CI-uppdrag överlever
+omstart, når sitt evidensbundna slutvillkor eller ett tydligt stopptillstånd,
+och lämnar en beständig rapport med verifierbar leveransstatus utan nya
+statusfrågor från operatören. Inga repo- eller molnskrivningar sker från bevakaren.
+
+**Rekommenderad start:** etapp 0:s tillståndstabell och ett test som bevisar att
+”grön CI på fel SHA” aldrig blir ”klart”. Därefter en manuellt körbar,
+läsande kontrollcykel före launchd eller notifieringsintegration.
+
 ## Released — v1.30.0 Evidence-Grounded Feedback Engine
 
 * **Status:** Released v1.30.0 (2026-10-06).
