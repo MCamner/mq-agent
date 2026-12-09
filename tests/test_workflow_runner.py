@@ -247,3 +247,42 @@ def test_resume_does_not_repeat_passed_steps(store):
     assert "run_mqlaunch_doctor" not in ok_ex.calls
     assert ok_ex.calls == ["run_mqlaunch_selftest", "run_mqlaunch_release_check"]
     assert all(s.status is StepStatus.PASSED for s in run.plan.steps)
+
+
+
+def test_bridge_executor_uses_canonical_endpoint(monkeypatch):
+    from types import SimpleNamespace
+    from mq_agent.core import mq_mcp_endpoint
+    from mq_agent.tools import mcp_bridge
+    from mq_agent.workflows.runner import MCPBridgeExecutor
+
+    endpoints = []
+    class Bridge:
+        def __init__(self, endpoint):
+            endpoints.append(endpoint)
+        def call_tool(self, tool, payload):
+            return {"ok": True}
+
+    monkeypatch.setattr(mcp_bridge, "MCPBridge", Bridge)
+    monkeypatch.setattr(mq_mcp_endpoint, "resolve_mq_mcp_endpoint", lambda: SimpleNamespace(
+        usable=True, base_url="http://127.0.0.1:8875", reason=None,
+    ))
+    executor = MCPBridgeExecutor()
+    assert executor("git_diff", {}, "/target")["ok"] is True
+    assert endpoints == ["http://127.0.0.1:8875"]
+
+
+def test_bridge_executor_refuses_unusable_target_without_fallback(monkeypatch):
+    from types import SimpleNamespace
+    from mq_agent.core import mq_mcp_endpoint
+    from mq_agent.tools import mcp_bridge
+    from mq_agent.workflows.runner import MCPBridgeExecutor
+
+    endpoints = []
+    monkeypatch.setattr(mcp_bridge, "MCPBridge", lambda endpoint: endpoints.append(endpoint))
+    monkeypatch.setattr(mq_mcp_endpoint, "resolve_mq_mcp_endpoint", lambda: SimpleNamespace(
+        usable=False, base_url=None, reason="env-malformed",
+    ))
+    result = MCPBridgeExecutor()("git_diff", {}, "/target")
+    assert isinstance(result, str) and "env-malformed" in result
+    assert endpoints == []
