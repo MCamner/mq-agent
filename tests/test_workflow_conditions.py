@@ -134,3 +134,96 @@ def test_normalize_mcp_envelope_long_text_is_bounded():
     out = normalize_result(_mcp("header [exit 0]\n" + "x" * 5000))
     assert len(out["data"]["text"]) <= 2000
     assert len(out["summary"]) <= 280
+
+
+# Real runtime regressions: failure text must not certify work that never ran,
+# and source text returned by git_diff is not an execution status.
+def test_normalize_unknown_repo_is_failure():
+    out = normalize_result(_mcp("Unknown repo: 'target'. Available: server"))
+    assert out["ok"] is False and out["code"] == "FAIL"
+
+
+def test_normalize_successful_diff_can_contain_failure_words():
+    out = normalize_result(_mcp(
+        "diff --git a/tests/check.py b/tests/check.py\n"
+        "+def test_failed_request():\n+    assert response.error is None"
+    ))
+    assert out["ok"] is True and out["code"] == "PASS"
+
+
+def test_normalize_exit_marker_inside_source_is_not_status():
+    out = normalize_result(_mcp(
+        "diff --git a/check.py b/check.py\n+message = '[exit 2]'"
+    ))
+    assert out["ok"] is True
+
+
+def test_normalize_mcp_error_overrides_text_exit_zero():
+    out = normalize_result([
+        [{"type": "text", "text": "runner [exit 0]"}],
+        {"isError": True},
+    ])
+    assert out["ok"] is False
+
+
+def test_normalize_dict_error_overrides_ok_true():
+    out = normalize_result({"ok": True, "error": "tool could not run"})
+    assert out["ok"] is False
+
+
+def test_normalize_nonzero_exit_overrides_ok_true():
+    out = normalize_result({"ok": True, "exit_code": 2})
+    assert out["ok"] is False
+
+
+def test_normalize_nonzero_exit_overrides_other_zero_exit():
+    out = normalize_result({"returncode": 0, "exit_code": 2})
+    assert out["ok"] is False
+
+
+def test_normalize_top_level_mcp_error_is_failure():
+    out = normalize_result({"isError": True, "content": [
+        {"type": "text", "text": "tool unavailable"},
+    ]})
+    assert out["ok"] is False
+
+
+def test_normalize_pytest_timeout_is_failure():
+    out = normalize_result(_mcp("pytest timed out after 120 seconds."))
+    assert out["ok"] is False
+
+
+def test_normalize_failure_words_in_successful_exit_output_are_data():
+    out = normalize_result(_mcp("runner [exit 0]\n0 failed, 1 passed"))
+    assert out["ok"] is True
+
+
+
+def test_normalize_source_comment_exit_marker_is_not_status():
+    assert normalize_result(_mcp("# [exit 2] example in source"))["ok"] is True
+
+
+def test_normalize_source_error_variable_is_not_status():
+    assert normalize_result(_mcp("error = None"))["ok"] is True
+
+
+def test_normalize_native_mcp_dict_content_failure():
+    out = normalize_result({"content": [
+        {"type": "text", "text": "Unknown repo: 'target'. Available: server"},
+    ]})
+    assert out["ok"] is False
+
+
+
+def test_normalize_signed_signal_exit_is_failure():
+    assert normalize_result(_mcp("[exit -9]\nterminated"))["ok"] is False
+
+
+def test_normalize_legacy_review_diff_git_failure():
+    out = normalize_result(_mcp("review_diff failed (git diff): [exit 128] fatal: not a git repository"))
+    assert out["ok"] is False
+
+
+def test_normalize_legacy_review_diff_git_exception():
+    out = normalize_result(_mcp("review_diff failed (git diff): command unavailable"))
+    assert out["ok"] is False
