@@ -989,13 +989,16 @@ Durable, read-only PR/CI follow-up (local store, bounded check cycle).
 | [`mq-agent follow-up cancel`](#mq-agent-follow-up-cancel) | Cancel permanently; the record is kept. |
 | [`mq-agent follow-up create`](#mq-agent-follow-up-create) | Register a PR follow-up and start watching it (explicit local write). |
 | [`mq-agent follow-up deliveries`](#mq-agent-follow-up-deliveries) | List notification deliveries and their receipts. |
+| [`mq-agent follow-up doctor`](#mq-agent-follow-up-doctor) | Check scheduler heartbeat, records, operator requests and deliveries. A scheduler that was never registered is reported as disabled, not broken. Exit 1 only when something is broken. |
 | [`mq-agent follow-up list`](#mq-agent-follow-up-list) | List stored follow-ups. Unreadable records are listed as unavailable. |
 | [`mq-agent follow-up notify`](#mq-agent-follow-up-notify) | Opt-in notification channels (off by default). |
 | [`mq-agent follow-up pause`](#mq-agent-follow-up-pause) | Stop observing until resumed. The deadline keeps running. |
 | [`mq-agent follow-up report`](#mq-agent-follow-up-report) | Show the latest report of a task. Reports are kept even if delivery fails. |
 | [`mq-agent follow-up resume`](#mq-agent-follow-up-resume) | Resume observation of a paused or operator-blocked task (not a workflow). |
 | [`mq-agent follow-up run`](#mq-agent-follow-up-run) | Run one bounded check cycle over due tasks, then due deliveries, then exit. Exit 0 when everything was handled, 1 when a record was unavailable or a task could not be advanced safely. A failed notification is not an error of the run; see `follow-up deliveries`. |
+| [`mq-agent follow-up scheduler`](#mq-agent-follow-up-scheduler) | Record whether an external scheduler (e.g. launchd via mqlaunch) calls `run`. |
 | [`mq-agent follow-up show`](#mq-agent-follow-up-show) | Show one follow-up, its last observation and the latest stop reason. |
+| [`mq-agent follow-up status`](#mq-agent-follow-up-status) | Structured overview for HAL and scripts (mq.follow-up-status.v1). |
 
 ## `mq-agent follow-up cancel`
 
@@ -1035,6 +1038,16 @@ Register a PR follow-up and start watching it (explicit local write).
 ## `mq-agent follow-up deliveries`
 
 List notification deliveries and their receipts.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up doctor`
+
+Check scheduler heartbeat, records, operator requests and deliveries. A scheduler that was never registered is reported as disabled, not broken. Exit 1 only when something is broken.
 
 ### Options
 
@@ -1154,6 +1167,31 @@ Run one bounded check cycle over due tasks, then due deliveries, then exit. Exit
 | `--deliver`, `--no-deliver` | No | `true` | Attempt due notifications. |
 | `--json` | No | `false` | Machine-readable output. |
 
+## `mq-agent follow-up scheduler`
+
+Record whether an external scheduler (e.g. launchd via mqlaunch) calls `run`.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent follow-up scheduler register`](#mq-agent-follow-up-scheduler-register) | Called by a scheduler installer. Does not install anything itself. |
+| [`mq-agent follow-up scheduler unregister`](#mq-agent-follow-up-scheduler-unregister) | Called when the scheduler is disabled. Tasks and reports are kept. |
+
+## `mq-agent follow-up scheduler register`
+
+Called by a scheduler installer. Does not install anything itself.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--interval` | Yes | — | Seconds between runs, 60-3600. |
+
+## `mq-agent follow-up scheduler unregister`
+
+Called when the scheduler is disabled. Tasks and reports are kept.
+
 ## `mq-agent follow-up show`
 
 Show one follow-up, its last observation and the latest stop reason.
@@ -1163,6 +1201,16 @@ Show one follow-up, its last observation and the latest stop reason.
 | Argument | Required | Default | Description |
 |---|---:|---|---|
 | `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up status`
+
+Structured overview for HAL and scripts (mq.follow-up-status.v1).
 
 ### Options
 

@@ -69,7 +69,8 @@
     "mq.follow-up.v1",
     "mq.follow-up-event.v1",
     "mq.follow-up-report.v1",
-    "mq.follow-up-delivery.v1"
+    "mq.follow-up-delivery.v1",
+    "mq.follow-up-status.v1"
   ],
   "compatibility": {
     "consumes": [

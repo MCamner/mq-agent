@@ -36,7 +36,6 @@ from .follow_up_store import (
     FollowUpStore,
     FollowUpStoreError,
     LeaseBusy,
-    Settings,
 )
 
 MAX_DELIVERY_ATTEMPTS = 5
@@ -73,14 +72,14 @@ def enable_channel(store: FollowUpStore, channel: Channel, *, now: datetime) -> 
     with store.lease(SETTINGS_LEASE, "settings"):
         channels = dict(store.load_settings().channels)
         channels.setdefault(channel, now)
-        store.save_settings(Settings(channels=channels))
+        store.save_settings(store.load_settings().model_copy(update={"channels": channels}))
 
 
 def disable_channel(store: FollowUpStore, channel: Channel) -> None:
     with store.lease(SETTINGS_LEASE, "settings"):
         channels = dict(store.load_settings().channels)
         channels.pop(channel, None)
-        store.save_settings(Settings(channels=channels))
+        store.save_settings(store.load_settings().model_copy(update={"channels": channels}))
 
 
 # -- reporting (called by the cycle under the task lease) -----------------

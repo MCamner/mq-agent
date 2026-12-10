@@ -1,0 +1,545 @@
+{
+  "$defs": {
+    "Channel": {
+      "enum": [
+        "macos_notification"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "Completion": {
+      "enum": [
+        "pr_checks_passed",
+        "pr_merged",
+        "main_verified"
+      ],
+      "title": "Completion",
+      "type": "string"
+    },
+    "DeliveryStatus": {
+      "enum": [
+        "pending",
+        "delivered",
+        "failed"
+      ],
+      "title": "DeliveryStatus",
+      "type": "string"
+    },
+    "DeliverySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "pending": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Pending",
+          "type": "integer"
+        },
+        "delivered": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Delivered",
+          "type": "integer"
+        },
+        "failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "overdue": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Overdue",
+          "type": "integer"
+        }
+      },
+      "title": "DeliverySummary",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "scheduler_disabled",
+            "active_tasks_without_scheduler",
+            "scheduler_stale",
+            "run_stuck",
+            "run_in_progress",
+            "record_unavailable",
+            "needs_operator",
+            "delivery_failed",
+            "delivery_overdue",
+            "delivery_unavailable",
+            "journal_unavailable",
+            "heartbeat_unavailable",
+            "settings_unavailable",
+            "last_run_problems"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "broken"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Task Id"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        }
+      },
+      "required": [
+        "code",
+        "severity"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "HeartbeatView": {
+      "additionalProperties": false,
+      "properties": {
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finished At"
+        },
+        "observations": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observations"
+        },
+        "deliveries_attempted": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deliveries Attempted"
+        },
+        "problems": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Problems"
+        }
+      },
+      "required": [
+        "started_at",
+        "finished_at",
+        "observations",
+        "deliveries_attempted",
+        "problems"
+      ],
+      "title": "HeartbeatView",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "queued",
+        "running",
+        "checks_passed",
+        "checks_failed",
+        "ci_cancelled",
+        "network_error",
+        "rate_limited",
+        "auth_required",
+        "pr_merged"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Reason": {
+      "description": "Closed vocabulary for why a follow-up changed; never free text.",
+      "enum": [
+        "registered",
+        "operator_resume",
+        "operator_pause",
+        "operator_cancel",
+        "observed",
+        "awaiting_merge",
+        "completion_verified",
+        "checks_failed",
+        "ci_cancelled",
+        "auth_required",
+        "target_not_found",
+        "gh_unavailable",
+        "requirements_unknown",
+        "no_required_checks",
+        "unsupported_check_identity",
+        "ambiguous_check_identity",
+        "head_changed",
+        "pr_closed_unmerged",
+        "main_moved",
+        "evidence_stale",
+        "adapter_error",
+        "budget_exhausted",
+        "deadline_reached"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "SchedulerView": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "disabled",
+            "never_ran",
+            "ok",
+            "running",
+            "stale",
+            "stuck"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "interval_seconds": {
+          "anyOf": [
+            {
+              "maximum": 3600,
+              "minimum": 60,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interval Seconds"
+        },
+        "registered_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Registered At"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "SchedulerView",
+      "type": "object"
+    },
+    "State": {
+      "enum": [
+        "registered",
+        "watching",
+        "waiting_external",
+        "needs_operator",
+        "paused",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "TaskView": {
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "repo": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+          "title": "Repo",
+          "type": "string"
+        },
+        "pull_request": {
+          "minimum": 1,
+          "title": "Pull Request",
+          "type": "integer"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Head Sha",
+          "type": "string"
+        },
+        "completion": {
+          "$ref": "#/$defs/Completion"
+        },
+        "checks_used": {
+          "minimum": 0,
+          "title": "Checks Used",
+          "type": "integer"
+        },
+        "max_checks": {
+          "minimum": 1,
+          "title": "Max Checks",
+          "type": "integer"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "next_check_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Check At"
+        },
+        "deadline": {
+          "format": "date-time",
+          "title": "Deadline",
+          "type": "string"
+        },
+        "last_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Observed At"
+        },
+        "last_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_id": {
+          "anyOf": [
+            {
+              "pattern": "^r[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Report Id"
+        },
+        "deliveries": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DeliveryStatus"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Channel"
+          },
+          "title": "Deliveries",
+          "type": "object"
+        }
+      },
+      "required": [
+        "task_id",
+        "state",
+        "repo",
+        "pull_request",
+        "head_sha",
+        "completion",
+        "checks_used",
+        "max_checks",
+        "updated_at",
+        "next_check_at",
+        "deadline",
+        "last_observed_at",
+        "last_outcome",
+        "last_reason",
+        "report_id"
+      ],
+      "title": "TaskView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mq.follow-up-status.v1",
+      "default": "mq.follow-up-status.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "overall": {
+      "enum": [
+        "ok",
+        "degraded",
+        "broken"
+      ],
+      "title": "Overall",
+      "type": "string"
+    },
+    "scheduler": {
+      "$ref": "#/$defs/SchedulerView"
+    },
+    "heartbeat": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HeartbeatView"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notifications": {
+      "additionalProperties": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Channel"
+      },
+      "title": "Notifications",
+      "type": "object"
+    },
+    "task_counts": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/State"
+      },
+      "title": "Task Counts",
+      "type": "object"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/TaskView"
+      },
+      "maxItems": 200,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "tasks_truncated": {
+      "default": false,
+      "title": "Tasks Truncated",
+      "type": "boolean"
+    },
+    "unavailable": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 1000,
+      "title": "Unavailable",
+      "type": "array"
+    },
+    "deliveries": {
+      "$ref": "#/$defs/DeliverySummary"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "maxItems": 1000,
+      "title": "Findings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "overall",
+    "scheduler",
+    "heartbeat",
+    "notifications",
+    "task_counts",
+    "tasks",
+    "deliveries"
+  ],
+  "title": "mq.follow-up-status.v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcamner.github.io/mq-agent/schemas/follow_up_status.schema.json"
+}

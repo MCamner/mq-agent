@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0–2 implementerade; schemaläggning och HAL återstår. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0–2 implementerade; i etapp 3 är mq-agent-delen klar, launchd och HAL återstår. **Uppdaterad:** 2026-12-10.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -236,13 +236,19 @@ Garantin är minst en gång: en krasch mellan notis och kvittens kan ge en dubbl
   En missad kontroll ska inte leda till en storm av upphinnande anrop.
 * [ ] Visa aktiva uppdrag, senaste observation, nästa kontroll, deadline,
   hinder och leveransstatus i HAL via ett strukturerat mq-agent-resultat.
-* [ ] Lägg till doctor-kontroll för schemaläggare, senaste heartbeat,
+* [x] Lägg till doctor-kontroll för schemaläggare, senaste heartbeat,
   låsproblem och felande leveranskö; skilj avstängd funktion från trasig funktion.
 * [ ] Dokumentera körning, felsökning, retention och säker bortkoppling.
   Avstängning ska stoppa nya körningar utan att radera uppdrag eller rapporter.
 
 **Acceptans:** ett registrerat uppdrag kan följas genom omstart och HAL visar
 samma tillstånd som mq-agent. Avstängd schemaläggning rapporteras tydligt.
+
+mq-agent-delen är implementerad: `follow-up status --json` (`mq.follow-up-status.v1`)
+som HAL-källa, `follow-up doctor`, heartbeat och `follow-up scheduler register|unregister`
+för installeraren; se [Operations](docs/DURABLE_TASK_FOLLOW_UP.md#operations-phase-3).
+Beteende vid vila, felsökning och bortkoppling är dokumenterat där. Kvar: launchd-agent
+i `macos-scripts` och vy i `mq-hal`.
 
 ### Etapp 4 — Godkända fortsättningsåtgärder
 

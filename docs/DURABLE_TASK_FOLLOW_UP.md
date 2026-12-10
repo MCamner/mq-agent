@@ -1,13 +1,15 @@
 # Durable Task Follow-up — contract and read-only watcher
 
-Status: phases 0–2. Owner: `mq-agent`. Contracts: `mq.follow-up.v1`
-(record), `mq.follow-up-event.v1` (journal entry), `mq.follow-up-report.v1`
-and `mq.follow-up-delivery.v1`. Phase 0 defines the bounded record and pure
+Status: phases 0–2 and the mq-agent part of phase 3. Owner: `mq-agent`.
+Contracts: `mq.follow-up.v1` (record), `mq.follow-up-event.v1` (journal
+entry), `mq.follow-up-report.v1`, `mq.follow-up-delivery.v1` and
+`mq.follow-up-status.v1`. Phase 0 defines the bounded record and pure
 transitions. Phase 1 adds the store, a GET-only GitHub observer, a bounded
 check cycle and the `mq-agent follow-up` CLI; see
 [Phase 1](#phase-1--persistent-read-only-watcher). Phase 2 adds reports and an
 opt-in notification queue; see [Phase 2](#phase-2--reports-and-notification).
-No scheduler or continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
+Phase 3 adds status, doctor and scheduler registration; see
+[Operations](#operations-phase-3). No continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
 tracks those later phases.
 
 ## Existing boundaries
@@ -385,6 +387,91 @@ were written, the notice was delivered on the first attempt, and a second run
 neither observed, reported nor notified again. The derived check-run link
 answers HTTP 200.
 
+## Operations (phase 3)
+
+### Scheduler registration
+
+mq-agent never reads launchd. A scheduler installer records its promise:
+
+```sh
+mq-agent follow-up scheduler register --interval 300   # on install/enable
+mq-agent follow-up scheduler unregister                # on disable/uninstall
+```
+
+The interval is 60–3600 s. Registering the same interval again keeps the
+original time, so an installer that re-registers at every login cannot hide a
+stale scheduler. Every `follow-up run` writes a heartbeat with a run id, its
+start, finish, observation and delivery counts (`null` with `--no-deliver`) and
+the number of problems. A run only finishes its own heartbeat, so overlapping
+runs cannot mark each other done. Heartbeat writes are best effort: if one
+fails, `run` warns on stderr and still does its work.
+From the registration and the heartbeat, the scheduler state is:
+
+| State | Meaning | Severity |
+| --- | --- | --- |
+| `disabled` | No registration. Valid; `run` can still be used by hand. | info, or warning if tasks are active |
+| `never_ran` | Registered, no run yet, still within the limit. | — |
+| `ok` | Last run started within the limit. | — |
+| `running` | A run started after registration and has not finished, within the limit. | info |
+| `stale` | No run started within the limit. | broken |
+| `stuck` | A run started after registration and did not finish within the limit: hung or crashed. | broken |
+
+The limit is three intervals, at least 15 minutes.
+
+### Status and doctor
+
+`follow-up status --json` returns `mq.follow-up-status.v1`, the structured
+result for HAL: overall verdict, scheduler state, last heartbeat, enabled
+notification channels, task counts per state, up to 200 tasks (open ones
+first) with state, target, goal, budget, next check, deadline, last
+observation and outcome, last journal reason, latest report and its delivery
+status, unreadable task ids, a delivery summary and findings. It contains no
+filesystem paths, logs or error text.
+
+`follow-up doctor` prints the same verdict with closed finding codes:
+`scheduler_disabled`, `active_tasks_without_scheduler`, `scheduler_stale`,
+`run_stuck`, `run_in_progress`, `record_unavailable`, `needs_operator`,
+`delivery_failed`, `delivery_overdue` (pending more than an hour past its
+retry time), `delivery_unavailable`, `journal_unavailable`,
+`heartbeat_unavailable`, `settings_unavailable` and `last_run_problems` (the
+last run reported errors). An unreadable file becomes a finding; status and
+doctor still return their verdict. Doctor exits 1 only when something is
+broken; a disabled scheduler is not broken.
+
+Locks are `flock` leases that the kernel releases when a process dies, so a
+lock cannot outlive its holder. A hung process that still holds one shows up
+as `run_stuck`.
+
+### Sleep, restart and missed runs
+
+For launchd `StartInterval`, `launchd.plist(5)` states that an interval that
+falls while the Mac is asleep, or while the job is still running, is missed.
+There is no catch-up burst. The first run after wake comes at the next
+interval, not at once. If the next run comes late, each due task is still
+observed once, not once per missed interval, and a run makes at most 20 probes
+and 20 deliveries. Task state is on disk, so restart and login need nothing
+special: the next run continues from the store.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| `scheduler_stale` | Is the job loaded and enabled in the scheduler? Run `follow-up run` by hand and read its exit code. |
+| `run_stuck` | A run hung or crashed before finishing. `gh` calls time out after 30 s; look for a hung process, then run `follow-up run` by hand. |
+| `last_run_problems` | Run `follow-up run` by hand; the rows marked `error`, `unavailable` or `report_error` say which task or delivery. |
+| `record_unavailable` | `follow-up list` names the file. It is kept as it was; repair or move it by hand. |
+| `needs_operator` | `follow-up show ID` gives the reason; fix it and `follow-up resume ID`. |
+| `delivery_failed` | `follow-up deliveries`; the report is still in `follow-up report ID`. |
+
+### Safe disconnection and retention
+
+Disable the scheduler in its own repo, then `follow-up scheduler unregister`.
+This stops new runs only. Tasks, journals, reports and deliveries stay in
+`~/.mq/follow-up/v1/`; `follow-up run` still works by hand. Retention is not
+automated: nothing is purged. To remove the data, stop the scheduler, check
+that no task is active and that no delivery is pending, and delete the
+directory yourself.
+
 ## Integrity and authorization threats
 
 * Untrusted repo content and model text are data, never transition instructions.
@@ -420,5 +507,7 @@ released by `SIGKILL`, restart without duplicate observation, backoff, deadline,
 budget, stop states, gh error classification and requirement discovery with a
 fake `gh`. Phase-2 tests add report identity and bounds, opt-in, retry and
 failure budgets, a crash after sending, proof that delivery leaves the task
-record untouched, and argument passing to `osascript`. They do not prove provider authenticity, notification delivery or
+record untouched, and argument passing to `osascript`. Phase-3 tests cover
+every scheduler state, heartbeat counts, findings and their severities, the
+status schema and the absence of store paths in it. They do not prove provider authenticity, notification delivery or
 scheduler availability; the live check above is a single manual run.
