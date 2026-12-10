@@ -18,6 +18,14 @@ from pydantic import ValidationError
 from .follow_up import Completion, FollowUp, FollowUpError, State
 from .follow_up_cycle import MAX_OBSERVATIONS_PER_CYCLE, Observer, register, run_cycle, set_state
 from .follow_up_github import GhCli, GhError, GitHubObserver
+from .follow_up_delivery import (
+    default_notifiers,
+    deliver_pending,
+    disable_channel,
+    enable_channel,
+    enabled_channels,
+)
+from .follow_up_report import Channel, FollowUpReport
 from .follow_up_store import FollowUpStore, FollowUpStoreError
 
 follow_up_app = typer.Typer(
@@ -170,9 +178,13 @@ def show_cmd(task_id: str, as_json: JsonOpt = False) -> None:
     try:
         job = store.load(task_id)
         events = store.events(task_id)
+        reports = store.reports_for(task_id)
+        deliveries = store.deliveries_for(task_id)
     except FollowUpStoreError as exc:
         raise _fail(str(exc)) from exc
     last = events[-1] if events else None
+    report = reports[-1] if reports else None
+    report_deliveries = [d for d in deliveries if report and d.report_id == report.report_id]
     if as_json:
         typer.echo(
             _dump(
@@ -181,6 +193,8 @@ def show_cmd(task_id: str, as_json: JsonOpt = False) -> None:
                     "last_reason": last.reason.value if last else None,
                     "last_event_at": last.at.isoformat() if last else None,
                     "events": len(events),
+                    "report_id": report.report_id if report else None,
+                    "deliveries": {d.channel.value: d.status.value for d in report_deliveries},
                 }
             )
         )
@@ -197,6 +211,10 @@ def show_cmd(task_id: str, as_json: JsonOpt = False) -> None:
                    f"  head={obs.head_sha[:7]}  required={len(obs.required_checks)}")
         for check in obs.checks:
             typer.echo(f"  {check.result:<9} {check.name}  run={check.run_id}")
+    if report:
+        sent = ", ".join(f"{d.channel.value}={d.status.value}" for d in report_deliveries)
+        typer.echo(f"report: {report.report_id}  deliveries: {sent or 'none'}"
+                   f"  (`follow-up report {task_id}`)")
 
 
 def _operator(task_id: str, destination: State, owner: str | None) -> None:
@@ -230,28 +248,147 @@ def run_cmd(
     max_observations: Annotated[
         int, typer.Option("--max-observations", min=1, max=100)
     ] = MAX_OBSERVATIONS_PER_CYCLE,
+    deliver: Annotated[
+        bool, typer.Option("--deliver/--no-deliver", help="Attempt due notifications.")
+    ] = True,
     as_json: JsonOpt = False,
 ) -> None:
-    """Run one bounded check cycle over due tasks, then exit.
+    """Run one bounded check cycle over due tasks, then due deliveries, then exit.
 
-    Exit 0 when every task was handled, 1 when a record was unavailable or a
-    task could not be advanced safely.
+    Exit 0 when everything was handled, 1 when a record was unavailable or a
+    task could not be advanced safely. A failed notification is not an error
+    of the run; see `follow-up deliveries`.
     """
+    store = _store()
     try:
-        summary = run_cycle(_store(), _observer(), max_observations=max_observations)
+        summary = run_cycle(store, _observer(), max_observations=max_observations)
+        delivered = deliver_pending(store, default_notifiers(store)) if deliver else None
     except FollowUpStoreError as exc:
         raise _fail(str(exc)) from exc
+    summary["deliveries"] = delivered
     if as_json:
         typer.echo(_dump(summary))
     else:
         typer.echo(f"cycle {summary['started_at'].isoformat()}: "
                    f"{summary['observations']} observation(s)")
         for row in summary["results"]:
-            detail = " ".join(
-                f"{key}={_json_default(value) if value is not None else '-'}"
-                for key, value in row.items()
-                if key not in {"task_id", "action"}
-            )
-            typer.echo(f"  {row['task_id']}  {row['action']}  {detail}")
-    if any(row["action"] in {"unavailable", "error"} for row in summary["results"]):
+            typer.echo(f"  {row['task_id']}  {row['action']}  {_details(row, 'task_id')}")
+        if delivered is not None:
+            typer.echo(f"deliveries: {delivered['attempted']} attempt(s)")
+            for row in delivered["results"]:
+                typer.echo(f"  {row['delivery_id']}  {row['action']}  "
+                           f"{_details(row, 'delivery_id')}")
+    rows = summary["results"] + (delivered["results"] if delivered else [])
+    if any(row["action"] in {"unavailable", "error"} or row.get("report_error") for row in rows):
         raise typer.Exit(1)
+
+
+def _details(row: dict[str, Any], key: str) -> str:
+    return " ".join(
+        f"{name}={_json_default(value) if value is not None else '-'}"
+        for name, value in row.items()
+        if name not in {key, "action"}
+    )
+
+
+def _render_report(report: FollowUpReport) -> list[str]:
+    target = f"{report.target.repo}#{report.target.pull_request}"
+    lines = [
+        f"follow-up report {report.report_id}  ({report.kind})",
+        f"task: {report.task_id}  owner: {report.owner}",
+        f"target: {target}  head {report.target.head_sha}",
+        f"goal: {report.completion.value}",
+        f"result: {report.state.value}  reason: "
+        f"{report.reason.value if report.reason else 'unknown'}",
+        f"as of {report.result_at.isoformat()} (historical; not current health)",
+    ]
+    if report.verified_revision:
+        lines.append(f"verified revision: {report.verified_revision}")
+    if report.observed_at:
+        lines.append(f"evidence observed at: {report.observed_at.isoformat()}"
+                     f"  outcome: {report.outcome.value if report.outcome else '-'}")
+    for check in report.checks:
+        lines.append(f"  {check.result:<9} {check.name}  {check.sha[:7]}  run={check.run_id}")
+    if report.blocking_checks:
+        lines.append("remaining obstacles: " + ", ".join(report.blocking_checks))
+    lines.append(f"checks used: {report.checks_used}/{report.max_checks}"
+                 f"  deadline: {report.deadline.isoformat()}")
+    lines.append("evidence:")
+    lines.extend(f"  {item.url}" for item in report.evidence)
+    return lines
+
+
+@follow_up_app.command("report")
+def report_cmd(task_id: str, as_json: JsonOpt = False) -> None:
+    """Show the latest report of a task. Reports are kept even if delivery fails."""
+    try:
+        reports = _store().reports_for(task_id)
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    if not reports:
+        raise _fail(f"no report for {task_id}; reports exist only for stopped tasks")
+    latest = reports[-1]
+    if as_json:
+        typer.echo(_dump(latest.model_dump(mode="json", by_alias=True)))
+    else:
+        typer.echo("\n".join(_render_report(latest)))
+
+
+@follow_up_app.command("deliveries")
+def deliveries_cmd(as_json: JsonOpt = False) -> None:
+    """List notification deliveries and their receipts."""
+    try:
+        rows = _store().deliveries()
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    if as_json:
+        typer.echo(_dump([d.model_dump(mode="json", by_alias=True) for d in rows]))
+        return
+    if not rows:
+        typer.echo("no deliveries")
+    for d in rows:
+        when = d.delivered_at or d.next_attempt_at
+        typer.echo(f"{d.task_id}  {d.channel.value}  {d.status.value:<9} "
+                   f"attempts={d.attempts}/{d.max_attempts}  "
+                   f"{'at' if d.delivered_at else 'next'}={when.isoformat() if when else '-'}"
+                   f"  error={d.last_error or '-'}")
+
+
+notify_app = typer.Typer(help="Opt-in notification channels (off by default).",
+                         no_args_is_help=True)
+follow_up_app.add_typer(notify_app, name="notify")
+
+
+@notify_app.command("status")
+def notify_status_cmd(as_json: JsonOpt = False) -> None:
+    """Show which channels are enabled and since when."""
+    try:
+        channels = enabled_channels(_store())
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    data = {c.value: (channels[c].isoformat() if c in channels else None) for c in Channel}
+    if as_json:
+        typer.echo(_dump(data))
+        return
+    for name, since in data.items():
+        typer.echo(f"{name}: {'enabled since ' + since if since else 'disabled'}")
+
+
+@notify_app.command("enable")
+def notify_enable_cmd(channel: Channel) -> None:
+    """Enable a channel. Stops reported before the first enable are not sent."""
+    try:
+        enable_channel(_store(), channel, now=_now())
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"{channel.value}: enabled")
+
+
+@notify_app.command("disable")
+def notify_disable_cmd(channel: Channel) -> None:
+    """Disable a channel. Pending deliveries are kept and sent if re-enabled."""
+    try:
+        disable_channel(_store(), channel)
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"{channel.value}: disabled")

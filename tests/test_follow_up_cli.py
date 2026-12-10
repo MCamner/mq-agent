@@ -12,6 +12,8 @@ from typer.testing import CliRunner
 from mq_agent import follow_up_cli
 from mq_agent.follow_up import FollowUp, Observation, Outcome
 from mq_agent.follow_up_cycle import Probe
+from mq_agent.follow_up_delivery import enabled_channels
+from mq_agent.follow_up_report import Channel
 from mq_agent.main import app
 
 SHA = "a" * 40
@@ -138,3 +140,96 @@ def test_errors_go_to_stderr_and_bad_gh_shape_is_handled(root, monkeypatch):
     result = invoke("create", "--repo", "MCamner/mq-agent", "--pr", "7")
     assert result.exit_code == 2
     assert "unexpected" in result.stderr or "head" in result.stderr
+
+
+class PassingObserver:
+    def probe(self, job: FollowUp, now: datetime) -> Probe:
+        return Probe(
+            Observation.model_validate(
+                {
+                    "repo": job.target.repo,
+                    "pull_request": job.target.pull_request,
+                    "head_sha": job.target.head_sha,
+                    "observed_at": now,
+                    "outcome": "checks_passed",
+                    "requirements_complete": True,
+                    "required_checks": ["test"],
+                    "checks": [{"name": "test", "sha": SHA, "result": "passed",
+                                "run_id": 9, "completed_at": now}],
+                }
+            )
+        )
+
+
+class RecordingNotifier:
+    channel = Channel.MACOS_NOTIFICATION
+    sent: list[str] = []
+
+    def send(self, report) -> None:
+        RecordingNotifier.sent.append(report.report_id)
+
+
+@pytest.fixture
+def finishing(root, monkeypatch):
+    monkeypatch.setattr(follow_up_cli, "_observer", lambda: PassingObserver())
+    RecordingNotifier.sent = []
+    monkeypatch.setattr(
+        follow_up_cli,
+        "default_notifiers",
+        lambda store: {c: RecordingNotifier() for c in enabled_channels(store)},
+    )
+    return root
+
+
+def test_notify_is_opt_in_and_run_delivers_once(finishing):
+    status = json.loads(invoke("notify", "status", "--json").output)
+    assert status == {"macos_notification": None}
+    assert invoke("notify", "enable", "macos_notification").exit_code == 0
+    create()
+    ran = json.loads(invoke("run", "--json").output)
+    assert ran["deliveries"]["attempted"] == 1
+    assert len(RecordingNotifier.sent) == 1
+    invoke("run")
+    assert len(RecordingNotifier.sent) == 1
+    rows = json.loads(invoke("deliveries", "--json").output)
+    assert [r["status"] for r in rows] == ["delivered"]
+    assert invoke("notify", "disable", "macos_notification").exit_code == 0
+    assert json.loads(invoke("notify", "status", "--json").output) == {
+        "macos_notification": None
+    }
+
+
+def test_report_is_readable_without_notifications(finishing):
+    create()
+    invoke("run")
+    text = invoke("report", "fu-1")
+    assert text.exit_code == 0, text.output
+    assert "completed" in text.output and "MCamner/mq-agent#7" in text.output
+    assert f"verified revision: {SHA}" in text.output
+    assert "https://github.com/MCamner/mq-agent/runs/9" in text.output
+    assert "as of" in text.output
+    data = json.loads(invoke("report", "fu-1", "--json").output)
+    assert data["schema"] == "mq.follow-up-report.v1"
+    assert invoke("report", "missing").exit_code == 2
+    shown = invoke("show", "fu-1")
+    assert "report:" in shown.output
+
+
+def test_run_can_skip_delivery(finishing):
+    invoke("notify", "enable", "macos_notification")
+    create()
+    ran = json.loads(invoke("run", "--no-deliver", "--json").output)
+    assert ran["deliveries"] is None
+    assert RecordingNotifier.sent == []
+    assert [r["status"] for r in json.loads(invoke("deliveries", "--json").output)] == [
+        "pending"
+    ]
+
+
+def test_notify_errors_are_reported_not_tracebacks(root):
+    invoke("notify", "status")
+    (root / "settings.json").write_text('{"schema": "mq.follow-up-settings.v1", "x": 1}')
+    for args in (("notify", "status"), ("notify", "enable", "macos_notification")):
+        result = invoke(*args)
+        assert result.exit_code == 2, result.output
+        assert "unavailable" in result.stderr

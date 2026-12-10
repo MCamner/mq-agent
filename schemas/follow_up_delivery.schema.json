@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "Channel": {
+      "enum": [
+        "macos_notification"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "DeliveryStatus": {
+      "enum": [
+        "pending",
+        "delivered",
+        "failed"
+      ],
+      "title": "DeliveryStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Delivery state of one report on one channel; separate from the task.",
+  "properties": {
+    "schema": {
+      "const": "mq.follow-up-delivery.v1",
+      "default": "mq.follow-up-delivery.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "delivery_id": {
+      "pattern": "^r[0-9a-f]{32}\\.[a-z_]{1,40}$",
+      "title": "Delivery Id",
+      "type": "string"
+    },
+    "report_id": {
+      "pattern": "^r[0-9a-f]{32}$",
+      "title": "Report Id",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "channel": {
+      "$ref": "#/$defs/Channel"
+    },
+    "status": {
+      "$ref": "#/$defs/DeliveryStatus"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "attempts": {
+      "default": 0,
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "max_attempts": {
+      "default": 5,
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Max Attempts",
+      "type": "integer"
+    },
+    "next_attempt_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Attempt At"
+    },
+    "last_attempt_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Attempt At"
+    },
+    "last_error": {
+      "anyOf": [
+        {
+          "enum": [
+            "transient",
+            "permanent"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Error"
+    },
+    "delivered_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Delivered At"
+    }
+  },
+  "required": [
+    "delivery_id",
+    "report_id",
+    "task_id",
+    "channel",
+    "status",
+    "created_at"
+  ],
+  "title": "mq.follow-up-delivery.v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcamner.github.io/mq-agent/schemas/follow_up_delivery.schema.json"
+}

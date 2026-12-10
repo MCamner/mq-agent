@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0–1 implementerade; notifiering, schemaläggning och HAL återstår. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0–2 implementerade; schemaläggning och HAL återstår. **Uppdaterad:** 2026-12-10.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -203,23 +203,28 @@ obligatoriska kontrollen `Contract and release gates (CI mode)` hoppas över vid
 
 **Syfte:** operatören ska få besked utan att fråga efter status igen.
 
-* [ ] Skapa en beständig leveranskö separat från bevakningstillståndet.
+* [x] Skapa en beständig leveranskö separat från bevakningstillståndet.
   Uppdraget kan vara klart även om meddelandet väntar på leverans.
-* [ ] Börja med lokalt läsbar slutrapport och en opt-in macOS-notifiering.
+* [x] Börja med lokalt läsbar slutrapport och en opt-in macOS-notifiering.
   Lova inte återkoppling till en stängd chatt utan en verifierad kanal.
-* [ ] Använd stabil händelsenyckel och leveranskvittens för deduplicering.
+* [x] Använd stabil händelsenyckel och leveranskvittens för deduplicering.
   Dokumentera att exakt en synlig leverans inte kan garanteras om kanalen
   saknar stöd för idempotens eller kvittens vid krasch.
-* [ ] Återförsök tillfälliga leveransfel med separat budget och visa när
+* [x] Återförsök tillfälliga leveransfel med separat budget och visa när
   leveransen misslyckats; tappa inte bort den färdiga rapporten.
-* [ ] Meddela vid verifierat slutresultat eller när operatören behöver agera.
+* [x] Meddela vid verifierat slutresultat eller när operatören behöver agera.
   Upprepade identiska köobservationer ska inte skapa notisspam.
-* [ ] Låt rapporten ange mål, slutvillkor, exakt verifierad revision,
+* [x] Låt rapporten ange mål, slutvillkor, exakt verifierad revision,
   resultatets tidpunkt, evidenslänkar och eventuella kvarvarande hinder.
 
 **Acceptans:** simulera notifieringsfel och krasch runt leverans. Rapporten
 finns kvar, omleverans följer den dokumenterade garantin och kontrollcykeln
 kör inte om uppdragets arbete för att en notis saknar kvittens.
+
+Implementerat i `follow_up_report.py` och `follow_up_delivery.py` med
+kommandona `follow-up report`, `deliveries` och `notify`; se
+[Phase 2](docs/DURABLE_TASK_FOLLOW_UP.md#phase-2--reports-and-notification).
+Garantin är minst en gång: en krasch mellan notis och kvittens kan ge en dubblett.
 
 ### Etapp 3 — Lokal drift och HAL-vy
 

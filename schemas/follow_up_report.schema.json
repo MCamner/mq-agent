@@ -1,0 +1,331 @@
+{
+  "$defs": {
+    "Completion": {
+      "enum": [
+        "pr_checks_passed",
+        "pr_merged",
+        "main_verified"
+      ],
+      "title": "Completion",
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "pull_request",
+            "commit",
+            "check_run"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 300,
+          "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/(pull/[0-9]+|commit/[0-9a-f]{40}|runs/[0-9]+)$",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "url"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "queued",
+        "running",
+        "checks_passed",
+        "checks_failed",
+        "ci_cancelled",
+        "network_error",
+        "rate_limited",
+        "auth_required",
+        "pr_merged"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Reason": {
+      "description": "Closed vocabulary for why a follow-up changed; never free text.",
+      "enum": [
+        "registered",
+        "operator_resume",
+        "operator_pause",
+        "operator_cancel",
+        "observed",
+        "awaiting_merge",
+        "completion_verified",
+        "checks_failed",
+        "ci_cancelled",
+        "auth_required",
+        "target_not_found",
+        "gh_unavailable",
+        "requirements_unknown",
+        "no_required_checks",
+        "unsupported_check_identity",
+        "ambiguous_check_identity",
+        "head_changed",
+        "pr_closed_unmerged",
+        "main_moved",
+        "evidence_stale",
+        "adapter_error",
+        "budget_exhausted",
+        "deadline_reached"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "ReportCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._(),/-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Sha",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "passed",
+            "pending",
+            "failed",
+            "cancelled",
+            "skipped"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "run_id": {
+          "minimum": 1,
+          "title": "Run Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "sha",
+        "result",
+        "run_id"
+      ],
+      "title": "ReportCheck",
+      "type": "object"
+    },
+    "State": {
+      "enum": [
+        "registered",
+        "watching",
+        "waiting_external",
+        "needs_operator",
+        "paused",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+          "title": "Repo",
+          "type": "string"
+        },
+        "pull_request": {
+          "minimum": 1,
+          "title": "Pull Request",
+          "type": "integer"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Head Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "pull_request",
+        "head_sha"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mq.follow-up-report.v1",
+      "default": "mq.follow-up-report.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "report_id": {
+      "pattern": "^r[0-9a-f]{32}$",
+      "title": "Report Id",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Owner",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "final",
+        "needs_operator"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/State"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reason"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "completion": {
+      "$ref": "#/$defs/Completion"
+    },
+    "verified_revision": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Verified Revision"
+    },
+    "result_at": {
+      "format": "date-time",
+      "title": "Result At",
+      "type": "string"
+    },
+    "observed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Observed At"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReportCheck"
+      },
+      "maxItems": 100,
+      "title": "Checks",
+      "type": "array"
+    },
+    "blocking_checks": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._(),/-]*$",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Blocking Checks",
+      "type": "array"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 102,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "checks_used": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Checks Used",
+      "type": "integer"
+    },
+    "max_checks": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Max Checks",
+      "type": "integer"
+    },
+    "deadline": {
+      "format": "date-time",
+      "title": "Deadline",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_id",
+    "task_id",
+    "owner",
+    "kind",
+    "state",
+    "reason",
+    "target",
+    "completion",
+    "verified_revision",
+    "result_at",
+    "observed_at",
+    "outcome",
+    "checks_used",
+    "max_checks",
+    "deadline",
+    "generated_at"
+  ],
+  "title": "mq.follow-up-report.v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcamner.github.io/mq-agent/schemas/follow_up_report.schema.json"
+}

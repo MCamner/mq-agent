@@ -1,11 +1,13 @@
 # Durable Task Follow-up — contract and read-only watcher
 
-Status: phases 0 and 1. Owner: `mq-agent`. Contracts: `mq.follow-up.v1`
-(record) and `mq.follow-up-event.v1` (journal entry). Phase 0 defines the
-bounded record and pure transitions. Phase 1 adds the store, a GET-only GitHub
-observer, a bounded check cycle and the `mq-agent follow-up` CLI; see
-[Phase 1](#phase-1--persistent-read-only-watcher). No notifier, scheduler or
-continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
+Status: phases 0–2. Owner: `mq-agent`. Contracts: `mq.follow-up.v1`
+(record), `mq.follow-up-event.v1` (journal entry), `mq.follow-up-report.v1`
+and `mq.follow-up-delivery.v1`. Phase 0 defines the bounded record and pure
+transitions. Phase 1 adds the store, a GET-only GitHub observer, a bounded
+check cycle and the `mq-agent follow-up` CLI; see
+[Phase 1](#phase-1--persistent-read-only-watcher). Phase 2 adds reports and an
+opt-in notification queue; see [Phase 2](#phase-2--reports-and-notification).
+No scheduler or continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
 tracks those later phases.
 
 ## Existing boundaries
@@ -146,7 +148,8 @@ source snapshot if available; the transition table is not that driver.
 ## Storage, migration and retention contract for phase 1
 
 No files are written in phase 0. Phase 1 implements these requirements, except
-retention and purge, which stay disabled until tested:
+retention and purge, which stay disabled until tested. Reports and deliveries
+are kept with the task under the same rule:
 
 * Runtime root: `~/.mq/follow-up/v1/`, outside Git and the vault. Allow an
   explicitly configured root for isolated tests. Task snapshots are JSON in
@@ -194,7 +197,8 @@ into place. Every read validates the full record, and a file whose name and
 `task_id` disagree is refused. An unreadable record is reported as
 `unavailable` and left untouched.
 
-The lease is an exclusive non-blocking `flock` per task. Every store write
+The lease is an exclusive non-blocking `flock` per task. Deliveries and the
+settings file have their own lease namespaces with separate lock files. Every store write
 requires it. The kernel releases it when the holder exits or is killed, so an
 abandoned lease after a crash needs no cleanup and has no timeout to tune.
 A second worker that finds the lease held skips the task (`busy`).
@@ -297,6 +301,90 @@ Run against `MCamner/mq-agent#491` in an isolated root:
   backoff; a restarted process before the due time reported `not_due` and
   made no call.
 
+## Phase 2 — reports and notification
+
+### Reports
+
+`mq_agent/follow_up_report.py` defines `mq.follow-up-report.v1`. A report is
+written once for every stopping point: `completed`, `failed`, `expired`,
+`cancelled` and `needs_operator`. It holds the target, the goal, the
+verified revision (completed only: the head for `pr_checks_passed`, the merge
+revision otherwise), the time of the result, the time the evidence was
+observed, the required checks with results, the required checks that did not
+pass (`blocking_checks`), links to the PR, commit and check runs, the budget
+used and the deadline. Links are derived from validated identifiers and must
+match `https://github.com/<owner>/<repo>/(pull|commit|runs)/...`.
+
+The report id is a hash of task id, state and the time of that state change.
+The same stopping point always gives the same id, and a report file is
+created once and never rewritten. The cycle checks for the report on every
+visit of a stopped task, and recreates missing deliveries for enabled
+channels, so a crash between saving the task, writing the report and queueing
+its deliveries is repaired on the next run. A report that cannot be built is
+shown as `report_error` on that task's row and makes `run` exit 1; other
+tasks continue. A report states its result time and is
+historical evidence, not current health.
+
+`follow-up report ID` renders the latest report; `--json` gives the contract.
+Reports exist whether or not any notification is enabled.
+
+### Delivery queue
+
+`mq.follow-up-delivery.v1` records one report on one channel: status
+(`pending`, `delivered`, `failed`), attempts, budget, next attempt, the last
+error kind (`transient` or `permanent`) and `delivered_at`, the receipt.
+Deliveries live in `deliveries/` with their own lease and never read or write
+task records. A task is complete even while its notice waits.
+
+`follow-up run` handles due deliveries after the cycle (`--no-deliver` skips
+them), at most 20 attempts per run. Retries wait 60 s × 2^(attempt−1),
+±20 %, at most one hour, five attempts in total. A permanent error (for
+example `osascript` missing or not executable) fails at once. Any other
+exception from a channel counts as a transient failure. A delivery whose
+budget was used up by a crash during its last attempt is marked failed
+without another call. A failed delivery stays visible in
+`follow-up deliveries` and `follow-up show`; the report is kept.
+
+### Channels and opt-in
+
+Notifications are off by default. `follow-up notify enable macos_notification`
+records the time it was enabled; only stopping points after that time are
+queued, so enabling does not replay history. `disable` stops sending and
+leaves pending deliveries in place; if the channel is enabled again they are
+sent, with their original report time in the text.
+
+Notified: `completed`, `failed`, `expired`, `needs_operator`. Not notified:
+`cancelled`, which is the operator's own act. Active states never produce a
+report, so repeated identical queue observations cannot produce notices.
+
+The macOS channel runs `osascript` with a fixed script; title and body are
+passed as arguments, never as script text. The body is the target, goal,
+short revision and reason.
+
+### Delivery guarantee
+
+At least once per report and enabled channel, bounded by the delivery budget:
+
+1. Before calling the channel, the attempt is counted and the next retry time
+   saved.
+2. The channel is called.
+3. On success `delivered_at` is saved; on failure the error kind.
+
+A crash after step 2 and before step 3 leads to another attempt after the
+retry wait, so the same notice can be shown twice, at most `max_attempts`
+times. macOS notifications have no idempotency key or read receipt, so
+exactly one visible notice cannot be guaranteed. `delivered_at` means
+`osascript` accepted the notice, not that a person saw it. No chat callback
+is offered: a closed chat is not a verified channel.
+
+### Live check, 2026-12-10 (phase 2)
+
+Against `MCamner/mq-agent#492` in an isolated root with macOS notifications
+enabled: the task completed in one observation, one report and one delivery
+were written, the notice was delivered on the first attempt, and a second run
+neither observed, reported nor notified again. The derived check-run link
+answers HTTP 200.
+
 ## Integrity and authorization threats
 
 * Untrusted repo content and model text are data, never transition instructions.
@@ -330,5 +418,7 @@ main verification, schema shape and packaging registration. Phase-1 tests add
 store modes, symlinks, corrupt files, a lease held by a second process and
 released by `SIGKILL`, restart without duplicate observation, backoff, deadline,
 budget, stop states, gh error classification and requirement discovery with a
-fake `gh`. They do not prove provider authenticity, notification delivery or
+fake `gh`. Phase-2 tests add report identity and bounds, opt-in, retry and
+failure budgets, a crash after sending, proof that delivery leaves the task
+record untouched, and argument passing to `osascript`. They do not prove provider authenticity, notification delivery or
 scheduler availability; the live check above is a single manual run.
