@@ -22,8 +22,8 @@ explicitly by the caller.
 | Owner | Boundary |
 | --- | --- |
 | mq-agent | Follow-up contract, pure transitions, evidence predicate; later the worker/store. |
-| mqlaunch / macos-scripts | Later opt-in scheduling of bounded cycles, with no second state machine. |
-| mq-hal | Later structured views of mq-agent state and delivery status. |
+| mqlaunch / macos-scripts | Opt-in scheduling of bounded cycles (`mqlaunch follow-up`), with no second state machine. |
+| mq-hal | Read-only view of `follow-up status --json` (`mq-hal follow-up`). |
 | mq-mcp | Existing execution/validation boundary; no new execution permission is conferred. |
 | mqobsidian | Optional sanitized report export later; never the active task queue. |
 
@@ -417,6 +417,24 @@ From the registration and the heartbeat, the scheduler state is:
 | `stuck` | A run started after registration and did not finish within the limit: hung or crashed. | broken |
 
 The limit is three intervals, at least 15 minutes.
+
+### Installer and view
+
+`macos-scripts` owns the LaunchAgent `se.mq.follow-up`, which runs
+`mq-agent follow-up run` every N seconds:
+
+```sh
+mqlaunch follow-up install --interval 300   # write, load, then register
+mqlaunch follow-up disable                  # unload, unregister; plist kept
+mqlaunch follow-up enable                   # load again, register
+mqlaunch follow-up uninstall                # unload, unregister, remove plist
+mqlaunch follow-up status                   # launchd state + follow-up doctor
+```
+
+`disable` also sets launchd's persistent disabled override, so the kept plist
+is not loaded again at the next login. None of these commands deletes tasks or
+reports. `mq-hal follow-up [--json]` shows `follow-up status --json` as
+received; it never opens the store and never changes a task.
 
 ### Status and doctor
 
