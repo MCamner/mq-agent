@@ -409,6 +409,19 @@ workflow run state instead of capturing conversations or cloning runtime state.
 - [x] actual checkpoint resume requires explicit `--approve`
 - [x] first resume persistence invalidates the checkpoint before tool execution
 
+## Durable Task Follow-up status
+
+Phase 0 defines the follow-up contract; background observation is not enabled.
+See [the contract](docs/DURABLE_TASK_FOLLOW_UP.md) and
+[the phased roadmap](ROADMAP.md#planned--durable-task-follow-up).
+
+- [x] packaged `mq.follow-up.v1` schema and immutable bounded Python records
+- [x] pure state transitions with deadline, budget and timezone guards
+- [x] separate PR-check, merge and verified-main completion goals
+- [x] exact revision binding and separate snapshot/check freshness limits
+- [x] storage, migration, retention and trust boundaries specified for phase 1
+- [ ] persistent worker, CLI, notifications, scheduler and HAL integration
+
 ## State Recovery v2 status
 
 Portable runtime recovery now covers deterministic Notebook metadata/checkpoint
