@@ -19,7 +19,8 @@ Next:     collect docs-review route evidence in the new era (10/route, 14 days)
 ```
 
 Planerat spår utan tilldelad version: [Durable Task Follow-up](../ROADMAP.md#planned--durable-task-follow-up).
-Beständig PR/CI-bevakning över omstart, verifierade slutvillkor och notifiering.
+Etapp 0 är implementerad: [kontrakt, tillstånd och evidensregler](DURABLE_TASK_FOLLOW_UP.md).
+Beständig PR/CI-bevakning över omstart och notifiering återstår.
 Huvudroadmapen äger etapper, ansvar och checkboxar; den första versionen är
 läsande mot målrepo och externa tjänster. Godkända skrivåtgärder är en separat senare etapp.
 

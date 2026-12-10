@@ -1,0 +1,345 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()/-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Sha",
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "passed",
+            "pending",
+            "failed",
+            "cancelled",
+            "skipped"
+          ],
+          "title": "Result",
+          "type": "string"
+        },
+        "run_id": {
+          "minimum": 1,
+          "title": "Run Id",
+          "type": "integer"
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        }
+      },
+      "required": [
+        "name",
+        "sha",
+        "result",
+        "run_id"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Completion": {
+      "enum": [
+        "pr_checks_passed",
+        "pr_merged",
+        "main_verified"
+      ],
+      "title": "Completion",
+      "type": "string"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+          "title": "Repo",
+          "type": "string"
+        },
+        "pull_request": {
+          "minimum": 1,
+          "title": "Pull Request",
+          "type": "integer"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Head Sha",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "requirements_complete": {
+          "default": false,
+          "title": "Requirements Complete",
+          "type": "boolean"
+        },
+        "required_checks": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()/-]*$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Required Checks",
+          "type": "array"
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "maxItems": 100,
+          "title": "Checks",
+          "type": "array"
+        },
+        "pr_merged": {
+          "default": false,
+          "title": "Pr Merged",
+          "type": "boolean"
+        },
+        "merge_sha": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merge Sha"
+        },
+        "main_sha": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Main Sha"
+        }
+      },
+      "required": [
+        "repo",
+        "pull_request",
+        "head_sha",
+        "observed_at",
+        "outcome"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "queued",
+        "running",
+        "checks_passed",
+        "checks_failed",
+        "ci_cancelled",
+        "network_error",
+        "rate_limited",
+        "auth_required",
+        "pr_merged"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "State": {
+      "enum": [
+        "registered",
+        "watching",
+        "waiting_external",
+        "needs_operator",
+        "paused",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+          "title": "Repo",
+          "type": "string"
+        },
+        "pull_request": {
+          "minimum": 1,
+          "title": "Pull Request",
+          "type": "integer"
+        },
+        "head_sha": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Head Sha",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo",
+        "pull_request",
+        "head_sha"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mq.follow-up.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "github_pr",
+      "title": "Kind",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Owner",
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/$defs/State",
+      "default": "registered"
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "completion": {
+      "$ref": "#/$defs/Completion"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "deadline": {
+      "format": "date-time",
+      "title": "Deadline",
+      "type": "string"
+    },
+    "max_checks": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Max Checks",
+      "type": "integer"
+    },
+    "checks_used": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Checks Used",
+      "type": "integer"
+    },
+    "max_evidence_age_seconds": {
+      "default": 300,
+      "maximum": 900,
+      "minimum": 1,
+      "title": "Max Evidence Age Seconds",
+      "type": "integer"
+    },
+    "max_check_age_seconds": {
+      "default": 86400,
+      "maximum": 604800,
+      "minimum": 1,
+      "title": "Max Check Age Seconds",
+      "type": "integer"
+    },
+    "next_check_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Next Check At"
+    },
+    "workflow_run_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Workflow Run Id"
+    },
+    "last_observation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Observation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schema",
+    "task_id",
+    "kind",
+    "owner",
+    "target",
+    "completion",
+    "created_at",
+    "updated_at",
+    "deadline",
+    "max_checks"
+  ],
+  "title": "mq.follow-up.v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcamner.github.io/mq-agent/schemas/follow_up.schema.json"
+}

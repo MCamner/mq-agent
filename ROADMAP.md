@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** planerad, inte implementerad. **Uppdaterad:** 2026-12-09.
+**Status:** etapp 0 implementerad; bevakare och integrationer återstår. **Uppdaterad:** 2026-12-10.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -149,19 +149,23 @@ checkpoint-bindning eller befintliga regler för resume.
 Kontraktnamn och eventuell CLI bestäms här; kommandon nedan är inga nya
 implementerade användarkommandon.
 
-* [ ] Beskriv uppdrag med stabilt id, typ, ägare, målreferens, slutvillkor,
+* [x] Beskriv uppdrag med stabilt id, typ, ägare, målreferens, slutvillkor,
   deadline, kontrollbudget, nästa kontrolltid och senaste verifierade observation.
-* [ ] Lås tillstånd och övergångar: registrerat, bevakar, väntar extern tjänst,
+* [x] Lås tillstånd och övergångar: registrerat, bevakar, väntar extern tjänst,
   kräver operatör, pausat, klart, misslyckat, avbrutet och utgånget.
-* [ ] Håll uppdragstillstånd skilt från källans status: runnerkö, nätverksfel,
+* [x] Håll uppdragstillstånd skilt från källans status: runnerkö, nätverksfel,
   saknad autentisering och avbruten CI är olika observationer.
-* [ ] Bind PR-observationer till repo, PR och exakt head-SHA; definiera separat
+* [x] Bind PR-observationer till repo, PR och exakt head-SHA; definiera separat
   om slutvillkoret är grön PR, genomförd merge eller verifierad `main`.
-* [ ] Definiera färskhetskrav. Saknad eller gammal evidens får aldrig bli ”klart”.
-* [ ] Lås lagringsformat, migrationsregler, retention och sanering.
+* [x] Definiera färskhetskrav. Saknad eller gammal evidens får aldrig bli ”klart”.
+* [x] Lås lagringsformat, migrationsregler, retention och sanering.
   Lagra inte tokens, konversationer, råa verktygsloggar eller filinnehåll.
-* [ ] Dokumentera ansvar, hot mot tillståndsintegritet och sambandet med
+* [x] Dokumentera ansvar, hot mot tillståndsintegritet och sambandet med
   befintliga workflow- och checkpointkontrakt.
+
+Kontrakt och evidensregler: [Durable Task Follow-up](docs/DURABLE_TASK_FOLLOW_UP.md).
+Implementerat i `mq_agent/follow_up.py`, med paketerat `mq.follow-up.v1`-schema.
+Lagringsreglerna är låsta som kontrakt; filskrivning och worker tillhör etapp 1.
 
 **Acceptans:** tabellstyrda tester täcker tillåtna och förbjudna övergångar.
 En PR med gröna kontroller för ett gammalt SHA uppfyller inte slutvillkoret.
