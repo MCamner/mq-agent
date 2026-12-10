@@ -22,14 +22,30 @@ import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Literal, TypeVar
 
-from pydantic import ValidationError
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
 from .follow_up import FollowUp, FollowUpEvent
+from .follow_up_report import Channel, Delivery, FollowUpReport
 
 ENV_ROOT = "MQ_FOLLOW_UP_ROOT"
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
-_DIRS = ("tasks", "events", "locks")
+_DIRS = ("tasks", "events", "locks", "reports", "deliveries")
+SETTINGS_LEASE = "settings"
+_NAMESPACES = frozenset({"task", "delivery", "settings"})
+_M = TypeVar("_M", bound=BaseModel)
+
+
+class Settings(BaseModel):
+    """Local opt-in channels. Internal to the store; not a published contract."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+    schema_id: Literal["mq.follow-up-settings.v1"] = Field(
+        default="mq.follow-up-settings.v1", alias="schema"
+    )
+    # Channel -> time it was enabled. Reports older than that are not sent.
+    channels: dict[Channel, AwareDatetime] = Field(default_factory=dict)
 
 
 class FollowUpStoreError(RuntimeError):
@@ -89,29 +105,37 @@ class FollowUpStore:
     def _task_path(self, task_id: str) -> Path:
         return self.root / "tasks" / f"{_check_id(task_id)}.json"
 
-    def _require_lease(self, task_id: str) -> None:
-        if task_id not in self._held:
-            raise FollowUpStoreError(f"write without lease for task {task_id}")
+    def _require_lease(self, key: str, namespace: str = "task") -> None:
+        if f"{namespace}:{key}" not in self._held:
+            raise FollowUpStoreError(f"write without lease for {namespace} {key}")
 
     # -- lease ------------------------------------------------------------
     @contextmanager
-    def lease(self, task_id: str) -> Iterator[None]:
-        _check_id(task_id)
+    def lease(self, key: str, namespace: str = "task") -> Iterator[None]:
+        """Exclusive lease on one task, delivery or the settings file.
+
+        Namespaces use separate lock files ('@' never occurs in an id), so a
+        task named like a delivery or "settings" cannot share their lock.
+        """
+        if namespace not in _NAMESPACES:
+            raise FollowUpStoreError(f"unknown lease namespace: {namespace}")
+        _check_id(key)
         self._ensure()
-        if task_id in self._held:
-            raise LeaseBusy(f"lease already held in this process: {task_id}")
-        path = self.root / "locks" / f"{task_id}.lock"
-        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        held = f"{namespace}:{key}"
+        if held in self._held:
+            raise LeaseBusy(f"lease already held in this process: {held}")
+        name = f"{key}.lock" if namespace == "task" else f"{namespace}@{key}.lock"
+        fd = os.open(self.root / "locks" / name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
-                raise LeaseBusy(f"task is held by another worker: {task_id}") from exc
-            self._held.add(task_id)
+                raise LeaseBusy(f"{namespace} is held by another worker: {key}") from exc
+            self._held.add(held)
             try:
                 yield
             finally:
-                self._held.discard(task_id)
+                self._held.discard(held)
                 fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
@@ -164,7 +188,9 @@ class FollowUpStore:
         # Validate the exact bytes that will be stored, not just the object.
         text = job.model_dump_json(by_alias=True, indent=2) + "\n"
         FollowUp.model_validate_json(text)
-        path = self._task_path(job.task_id)
+        self._atomic_write(self._task_path(job.task_id), text)
+
+    def _atomic_write(self, path: Path, text: str) -> None:
         fd, temp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
         try:
             os.fchmod(fd, 0o600)
@@ -184,6 +210,124 @@ class FollowUpStore:
             os.fsync(dir_fd)
         finally:
             os.close(dir_fd)
+
+    def _load_model(self, path: Path, model: type[_M], label: str) -> _M:
+        try:
+            text = _read_nofollow(path)
+        except FileNotFoundError as exc:
+            raise FollowUpStoreError(f"no such {label}: {path.stem}") from exc
+        try:
+            return model.model_validate_json(text)
+        except ValidationError as exc:
+            raise FollowUpStoreError(
+                f"unavailable: {label} {path.stem} is invalid "
+                f"({exc.error_count()} errors); file kept for recovery"
+            ) from exc
+
+    def _ids(self, directory: str) -> list[str]:
+        self._ensure()
+        return sorted(
+            entry.stem
+            for entry in (self.root / directory).iterdir()
+            if entry.suffix == ".json" and _ID.fullmatch(entry.stem)
+        )
+
+    # -- reports (immutable) ----------------------------------------------
+    def create_report(self, report: FollowUpReport) -> bool:
+        """Write a report once. Returns False if this stopping point exists."""
+        self._require_lease(report.task_id)
+        path = self.root / "reports" / f"{report.report_id}.json"
+        if path.exists() or path.is_symlink():
+            return False
+        text = report.model_dump_json(by_alias=True, indent=2) + "\n"
+        FollowUpReport.model_validate_json(text)
+        self._atomic_write(path, text)
+        return True
+
+    def load_report(self, report_id: str) -> FollowUpReport:
+        self._ensure()
+        path = self.root / "reports" / f"{_check_id(report_id)}.json"
+        report = self._load_model(path, FollowUpReport, "report")
+        if report.report_id != report_id:
+            raise FollowUpStoreError(f"unavailable: report file {report_id} holds another id")
+        return report
+
+    def report_ids(self) -> list[str]:
+        return self._ids("reports")
+
+    def reports_for(self, task_id: str) -> list[FollowUpReport]:
+        """Reports of one task. Unreadable files are skipped here: their task is
+        unknown, and one bad file must not hide every other task's reports.
+        Whole-store views (`deliveries()`, `follow-up deliveries`) still fail closed."""
+        reports = []
+        for rid in self.report_ids():
+            try:
+                report = self.load_report(rid)
+            except FollowUpStoreError:
+                continue
+            if report.task_id == task_id:
+                reports.append(report)
+        return sorted(reports, key=lambda r: r.result_at)
+
+    # -- deliveries (separate from task state) ----------------------------
+    def create_delivery(self, delivery: Delivery) -> bool:
+        self._require_lease(delivery.task_id)
+        path = self.root / "deliveries" / f"{delivery.delivery_id}.json"
+        if path.exists() or path.is_symlink():
+            return False
+        self._write_delivery(path, delivery)
+        return True
+
+    def save_delivery(self, delivery: Delivery) -> None:
+        self._require_lease(delivery.delivery_id, "delivery")
+        path = self.root / "deliveries" / f"{delivery.delivery_id}.json"
+        if not path.exists():
+            raise FollowUpStoreError(f"no such delivery: {delivery.delivery_id}")
+        self._write_delivery(path, delivery)
+
+    def _write_delivery(self, path: Path, delivery: Delivery) -> None:
+        text = delivery.model_dump_json(by_alias=True, indent=2) + "\n"
+        Delivery.model_validate_json(text)
+        self._atomic_write(path, text)
+
+    def load_delivery(self, delivery_id: str) -> Delivery:
+        self._ensure()
+        path = self.root / "deliveries" / f"{_check_id(delivery_id)}.json"
+        delivery = self._load_model(path, Delivery, "delivery")
+        if delivery.delivery_id != delivery_id:
+            raise FollowUpStoreError(f"unavailable: delivery file {delivery_id} holds another id")
+        return delivery
+
+    def delivery_ids(self) -> list[str]:
+        return self._ids("deliveries")
+
+    def deliveries(self) -> list[Delivery]:
+        return [self.load_delivery(did) for did in self.delivery_ids()]
+
+    def deliveries_for(self, task_id: str) -> list[Delivery]:
+        found = []
+        for did in self.delivery_ids():
+            try:
+                delivery = self.load_delivery(did)
+            except FollowUpStoreError:
+                continue
+            if delivery.task_id == task_id:
+                found.append(delivery)
+        return found
+
+    # -- settings ---------------------------------------------------------
+    def load_settings(self) -> Settings:
+        self._ensure()
+        path = self.root / "settings.json"
+        if not path.exists() and not path.is_symlink():
+            return Settings()
+        return self._load_model(path, Settings, "settings")
+
+    def save_settings(self, settings: Settings) -> None:
+        self._require_lease(SETTINGS_LEASE, "settings")
+        text = settings.model_dump_json(by_alias=True, indent=2) + "\n"
+        Settings.model_validate_json(text)
+        self._atomic_write(self.root / "settings.json", text)
 
     # -- journal ----------------------------------------------------------
     def append_event(self, event: FollowUpEvent) -> None:

@@ -28,6 +28,7 @@ from .follow_up import (
     observe,
     transition,
 )
+from .follow_up_delivery import ensure_report
 from .follow_up_store import FollowUpStore, FollowUpStoreError, LeaseBusy
 
 MIN_WAIT_SECONDS = 30
@@ -321,6 +322,40 @@ def _step(
     )
 
 
+_REPORTED = frozenset({*_TERMINAL, State.NEEDS_OPERATOR})
+
+
+def _visit(
+    store: FollowUpStore,
+    observer: Observer,
+    job: FollowUp,
+    *,
+    clock: Callable[[], datetime],
+    rng: random.Random,
+    budget_left: bool,
+) -> dict[str, Any]:
+    task_id = job.task_id
+    now = clock()
+    if job.state in _TERMINAL:
+        return _result(task_id, "skipped", state=job.state)
+    due_for_expiry = now >= job.deadline and now >= job.updated_at
+    if job.state not in _ACTIVE and not due_for_expiry:
+        return _result(task_id, "skipped", state=job.state)
+    if (
+        not due_for_expiry
+        and job.next_check_at is not None
+        and now < job.next_check_at
+        and now >= job.updated_at
+    ):
+        return _result(task_id, "not_due", state=job.state, next_check_at=job.next_check_at)
+    if not due_for_expiry and not budget_left:
+        return _result(task_id, "deferred", state=job.state)
+    try:
+        return _step(store, observer, job, clock=clock, rng=rng)
+    except FollowUpError as exc:
+        return _result(task_id, "error", error=str(exc))
+
+
 def run_cycle(
     store: FollowUpStore,
     observer: Observer,
@@ -342,37 +377,20 @@ def run_cycle(
                 except FollowUpStoreError as exc:
                     results.append(_result(task_id, "unavailable", error=str(exc)))
                     continue
-                now = clock()
-                if job.state in _TERMINAL:
-                    results.append(_result(task_id, "skipped", state=job.state))
-                    continue
-                due_for_expiry = now >= job.deadline and now >= job.updated_at
-                if job.state not in _ACTIVE and not due_for_expiry:
-                    results.append(_result(task_id, "skipped", state=job.state))
-                    continue
-                if (
-                    not due_for_expiry
-                    and job.next_check_at is not None
-                    and now < job.next_check_at
-                    and now >= job.updated_at
-                ):
-                    results.append(
-                        _result(task_id, "not_due", state=job.state,
-                                next_check_at=job.next_check_at)
-                    )
-                    continue
-                if not due_for_expiry and observations >= max_observations:
-                    results.append(_result(task_id, "deferred", state=job.state))
-                    continue
-                try:
-                    result = _step(store, observer, job, clock=clock, rng=rng)
-                except FollowUpError as exc:
-                    results.append(_result(task_id, "error", error=str(exc)))
-                    continue
+                result = _visit(store, observer, job, clock=clock, rng=rng,
+                                budget_left=observations < max_observations)
                 if result["action"] == "observed" or result.get("probed") or (
                     result.get("reason") == Reason.ADAPTER_ERROR
                 ):
                     observations += 1
+                if result["action"] not in {"error", "clock_rollback"}:
+                    current = store.load(task_id) if "to" in result else job
+                    if current.state in _REPORTED:
+                        # Idempotent: repairs a crash between task save and report.
+                        try:
+                            result["report"] = ensure_report(store, current, now=clock())
+                        except ValueError as exc:  # pydantic ValidationError included
+                            result["report_error"] = type(exc).__name__
                 results.append(result)
         except LeaseBusy:
             results.append(_result(task_id, "busy"))

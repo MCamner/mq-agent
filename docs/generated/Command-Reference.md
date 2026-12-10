@@ -988,10 +988,13 @@ Durable, read-only PR/CI follow-up (local store, bounded check cycle).
 |---|---|
 | [`mq-agent follow-up cancel`](#mq-agent-follow-up-cancel) | Cancel permanently; the record is kept. |
 | [`mq-agent follow-up create`](#mq-agent-follow-up-create) | Register a PR follow-up and start watching it (explicit local write). |
+| [`mq-agent follow-up deliveries`](#mq-agent-follow-up-deliveries) | List notification deliveries and their receipts. |
 | [`mq-agent follow-up list`](#mq-agent-follow-up-list) | List stored follow-ups. Unreadable records are listed as unavailable. |
+| [`mq-agent follow-up notify`](#mq-agent-follow-up-notify) | Opt-in notification channels (off by default). |
 | [`mq-agent follow-up pause`](#mq-agent-follow-up-pause) | Stop observing until resumed. The deadline keeps running. |
+| [`mq-agent follow-up report`](#mq-agent-follow-up-report) | Show the latest report of a task. Reports are kept even if delivery fails. |
 | [`mq-agent follow-up resume`](#mq-agent-follow-up-resume) | Resume observation of a paused or operator-blocked task (not a workflow). |
-| [`mq-agent follow-up run`](#mq-agent-follow-up-run) | Run one bounded check cycle over due tasks, then exit. Exit 0 when every task was handled, 1 when a record was unavailable or a task could not be advanced safely. |
+| [`mq-agent follow-up run`](#mq-agent-follow-up-run) | Run one bounded check cycle over due tasks, then due deliveries, then exit. Exit 0 when everything was handled, 1 when a record was unavailable or a task could not be advanced safely. A failed notification is not an error of the run; see `follow-up deliveries`. |
 | [`mq-agent follow-up show`](#mq-agent-follow-up-show) | Show one follow-up, its last observation and the latest stop reason. |
 
 ## `mq-agent follow-up cancel`
@@ -1029,9 +1032,61 @@ Register a PR follow-up and start watching it (explicit local write).
 | `--workflow-run` | No | — | Optional workflow run id reference. |
 | `--json` | No | `false` | Machine-readable output. |
 
+## `mq-agent follow-up deliveries`
+
+List notification deliveries and their receipts.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
 ## `mq-agent follow-up list`
 
 List stored follow-ups. Unreadable records are listed as unavailable.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up notify`
+
+Opt-in notification channels (off by default).
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent follow-up notify disable`](#mq-agent-follow-up-notify-disable) | Disable a channel. Pending deliveries are kept and sent if re-enabled. |
+| [`mq-agent follow-up notify enable`](#mq-agent-follow-up-notify-enable) | Enable a channel. Stops reported before the first enable are not sent. |
+| [`mq-agent follow-up notify status`](#mq-agent-follow-up-notify-status) | Show which channels are enabled and since when. |
+
+## `mq-agent follow-up notify disable`
+
+Disable a channel. Pending deliveries are kept and sent if re-enabled.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `CHANNEL` | Yes | — | — |
+
+## `mq-agent follow-up notify enable`
+
+Enable a channel. Stops reported before the first enable are not sent.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `CHANNEL` | Yes | — | — |
+
+## `mq-agent follow-up notify status`
+
+Show which channels are enabled and since when.
 
 ### Options
 
@@ -1055,6 +1110,22 @@ Stop observing until resumed. The deadline keeps running.
 |---|---:|---|---|
 | `--owner` | No | — | Owner label; defaults to the local user. |
 
+## `mq-agent follow-up report`
+
+Show the latest report of a task. Reports are kept even if delivery fails.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
 ## `mq-agent follow-up resume`
 
 Resume observation of a paused or operator-blocked task (not a workflow).
@@ -1073,13 +1144,14 @@ Resume observation of a paused or operator-blocked task (not a workflow).
 
 ## `mq-agent follow-up run`
 
-Run one bounded check cycle over due tasks, then exit. Exit 0 when every task was handled, 1 when a record was unavailable or a task could not be advanced safely.
+Run one bounded check cycle over due tasks, then due deliveries, then exit. Exit 0 when everything was handled, 1 when a record was unavailable or a task could not be advanced safely. A failed notification is not an error of the run; see `follow-up deliveries`.
 
 ### Options
 
 | Option | Required | Default | Description |
 |---|---:|---|---|
 | `--max-observations` | No | `20` | — |
+| `--deliver`, `--no-deliver` | No | `true` | Attempt due notifications. |
 | `--json` | No | `false` | Machine-readable output. |
 
 ## `mq-agent follow-up show`
