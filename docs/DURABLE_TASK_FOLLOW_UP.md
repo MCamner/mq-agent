@@ -608,6 +608,15 @@ so doctor shows the last successful run, not the failed one, and reports no
 least 15 minutes); without one it is visible only in the run's own output
 and exit code.
 
+### Results: positive pilot, 2026-12-10
+
+Runbook step 2. Setup: the scheduler installed with
+`mqlaunch follow-up install --interval 300`, the gh shim first on the
+LaunchAgent's PATH, `macos_notification` enabled, the real store. The pilot
+PR is the pull request that adds this section; it carries one
+`pr_checks_passed` task and one `pr_merged` task. The operator restarts the
+Mac while CI runs. Measured results are added when the pilot ends.
+
 ## Integrity and authorization threats
 
 * Untrusted repo content and model text are data, never transition instructions.
