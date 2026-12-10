@@ -1,4 +1,4 @@
-"""Phase-0 follow-up contract and pure transitions; no polling or execution."""
+"""Follow-up contract and pure transitions; no I/O, polling or execution."""
 
 from __future__ import annotations
 
@@ -16,9 +16,11 @@ Repo = Annotated[
 ]
 Sha = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
 PositiveInt = Annotated[int, Field(strict=True, ge=1)]
+# Commas appear in GitHub Actions matrix job names, e.g. "test (ubuntu, 3.12)".
+CHECK_NAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9 ._(),/-]*$"
 CheckName = Annotated[
     str,
-    Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._()/-]*$"),
+    Field(min_length=1, max_length=128, pattern=CHECK_NAME_PATTERN),
 ]
 
 
@@ -50,6 +52,34 @@ class Outcome(StrEnum):
     RATE_LIMITED = "rate_limited"
     AUTH_REQUIRED = "auth_required"
     PR_MERGED = "pr_merged"
+
+
+class Reason(StrEnum):
+    """Closed vocabulary for why a follow-up changed; never free text."""
+
+    REGISTERED = "registered"
+    OPERATOR_RESUME = "operator_resume"
+    OPERATOR_PAUSE = "operator_pause"
+    OPERATOR_CANCEL = "operator_cancel"
+    OBSERVED = "observed"
+    AWAITING_MERGE = "awaiting_merge"
+    COMPLETION_VERIFIED = "completion_verified"
+    CHECKS_FAILED = "checks_failed"
+    CI_CANCELLED = "ci_cancelled"
+    AUTH_REQUIRED = "auth_required"
+    TARGET_NOT_FOUND = "target_not_found"
+    GH_UNAVAILABLE = "gh_unavailable"
+    REQUIREMENTS_UNKNOWN = "requirements_unknown"
+    NO_REQUIRED_CHECKS = "no_required_checks"
+    UNSUPPORTED_CHECK_IDENTITY = "unsupported_check_identity"
+    AMBIGUOUS_CHECK_IDENTITY = "ambiguous_check_identity"
+    HEAD_CHANGED = "head_changed"
+    PR_CLOSED_UNMERGED = "pr_closed_unmerged"
+    MAIN_MOVED = "main_moved"
+    EVIDENCE_STALE = "evidence_stale"
+    ADAPTER_ERROR = "adapter_error"
+    BUDGET_EXHAUSTED = "budget_exhausted"
+    DEADLINE_REACHED = "deadline_reached"
 
 
 class _Record(BaseModel):
@@ -140,6 +170,21 @@ class FollowUp(_Record):
         return self
 
 
+class FollowUpEvent(_Record):
+    """One bounded journal entry: a state change or a counted observation."""
+
+    schema_id: Literal["mq.follow-up-event.v1"] = Field(
+        default="mq.follow-up-event.v1", alias="schema"
+    )
+    task_id: Identifier
+    at: AwareDatetime
+    from_state: State | None
+    to_state: State
+    reason: Reason
+    outcome: Outcome | None = None
+    checks_used: Annotated[int, Field(strict=True, ge=0, le=10_000)]
+
+
 class FollowUpError(ValueError):
     """An event cannot change this follow-up record safely."""
 
@@ -213,7 +258,49 @@ def completion_satisfied(job: FollowUp, *, now: datetime) -> bool:
     return True
 
 
-def transition(job: FollowUp, destination: State, *, now: datetime) -> FollowUp:
+def _schedule(job: FollowUp, when: datetime, next_check_at: datetime) -> datetime:
+    scheduled = _aware(next_check_at)
+    if not when <= scheduled < job.deadline:
+        raise FollowUpError("next check must be between now and the deadline")
+    return scheduled
+
+
+def observe(
+    job: FollowUp, observation: Observation, *, now: datetime, next_check_at: datetime
+) -> FollowUp:
+    """Count one source check, keep its snapshot and schedule the next one.
+
+    The state does not change here; the caller decides a transition separately.
+    """
+    when = _aware(now)
+    if job.state not in _ACTIVE:
+        raise FollowUpError(f"task is not observing: {job.state}")
+    if when < job.updated_at:
+        raise FollowUpError("clock precedes last update")
+    if when >= job.deadline:
+        raise FollowUpError("deadline reached; expire or cancel the task")
+    if job.checks_used >= job.max_checks:
+        raise FollowUpError("check budget exhausted")
+    if observation.observed_at > when:
+        raise FollowUpError("observation is from the future")
+    scheduled = _schedule(job, when, next_check_at)
+    payload = job.model_dump(by_alias=True)
+    payload.update(
+        checks_used=job.checks_used + 1,
+        updated_at=when,
+        next_check_at=scheduled,
+        last_observation=observation.model_dump(),
+    )
+    return FollowUp.model_validate(payload)
+
+
+def transition(
+    job: FollowUp,
+    destination: State,
+    *,
+    now: datetime,
+    next_check_at: datetime | None = None,
+) -> FollowUp:
     """Return a validated new record; never resume a workflow or touch a store."""
     when = _aware(now)
     if destination not in _TRANSITIONS[job.state]:
@@ -229,10 +316,12 @@ def transition(job: FollowUp, destination: State, *, now: datetime) -> FollowUp:
         raise FollowUpError("check budget exhausted")
     if destination == State.COMPLETED and not completion_satisfied(job, now=when):
         raise FollowUpError("completion evidence is missing, stale or mismatched")
+    if destination in _ACTIVE:
+        scheduled: datetime | None = _schedule(job, when, next_check_at or when)
+    elif next_check_at is not None:
+        raise FollowUpError("an inactive state has no next check")
+    else:
+        scheduled = None
     payload = job.model_dump(by_alias=True)
-    payload.update(
-        state=destination,
-        updated_at=when,
-        next_check_at=when if destination in _ACTIVE else None,
-    )
+    payload.update(state=destination, updated_at=when, next_check_at=scheduled)
     return FollowUp.model_validate(payload)

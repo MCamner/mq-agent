@@ -411,16 +411,21 @@ workflow run state instead of capturing conversations or cloning runtime state.
 
 ## Durable Task Follow-up status
 
-Phase 0 defines the follow-up contract; background observation is not enabled.
-See [the contract](docs/DURABLE_TASK_FOLLOW_UP.md) and
-[the phased roadmap](ROADMAP.md#planned--durable-task-follow-up).
+Phases 0 and 1 are implemented: the contract and a persistent, read-only
+PR/CI watcher. `mq-agent follow-up run` performs one bounded cycle and exits;
+nothing schedules it yet. See [the contract](docs/DURABLE_TASK_FOLLOW_UP.md)
+and [the phased roadmap](ROADMAP.md#planned--durable-task-follow-up).
 
 - [x] packaged `mq.follow-up.v1` schema and immutable bounded Python records
 - [x] pure state transitions with deadline, budget and timezone guards
 - [x] separate PR-check, merge and verified-main completion goals
 - [x] exact revision binding and separate snapshot/check freshness limits
 - [x] storage, migration, retention and trust boundaries specified for phase 1
-- [ ] persistent worker, CLI, notifications, scheduler and HAL integration
+- [x] `mq-agent follow-up` create/list/show/pause/resume/cancel/run
+- [x] private atomic store, fail-closed reads and a per-task `flock` lease
+- [x] GET-only GitHub observer; required checks from protection and rulesets
+- [x] bounded cycle with backoff, jitter, deadline and budget stops
+- [ ] notifications, launchd scheduling and HAL integration
 
 ## State Recovery v2 status
 

@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "Outcome": {
+      "enum": [
+        "queued",
+        "running",
+        "checks_passed",
+        "checks_failed",
+        "ci_cancelled",
+        "network_error",
+        "rate_limited",
+        "auth_required",
+        "pr_merged"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Reason": {
+      "description": "Closed vocabulary for why a follow-up changed; never free text.",
+      "enum": [
+        "registered",
+        "operator_resume",
+        "operator_pause",
+        "operator_cancel",
+        "observed",
+        "awaiting_merge",
+        "completion_verified",
+        "checks_failed",
+        "ci_cancelled",
+        "auth_required",
+        "target_not_found",
+        "gh_unavailable",
+        "requirements_unknown",
+        "no_required_checks",
+        "unsupported_check_identity",
+        "ambiguous_check_identity",
+        "head_changed",
+        "pr_closed_unmerged",
+        "main_moved",
+        "evidence_stale",
+        "adapter_error",
+        "budget_exhausted",
+        "deadline_reached"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "State": {
+      "enum": [
+        "registered",
+        "watching",
+        "waiting_external",
+        "needs_operator",
+        "paused",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One bounded journal entry: a state change or a counted observation.",
+  "properties": {
+    "schema": {
+      "const": "mq.follow-up-event.v1",
+      "default": "mq.follow-up-event.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+    },
+    "from_state": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/State"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "to_state": {
+      "$ref": "#/$defs/State"
+    },
+    "reason": {
+      "$ref": "#/$defs/Reason"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "checks_used": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Checks Used",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "task_id",
+    "at",
+    "from_state",
+    "to_state",
+    "reason",
+    "checks_used"
+  ],
+  "title": "mq.follow-up-event.v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcamner.github.io/mq-agent/schemas/follow_up_event.schema.json"
+}

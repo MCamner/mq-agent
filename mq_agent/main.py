@@ -31,6 +31,7 @@ from mq_agent.skills.cli import app as skills_app
 from mq_agent.tools.applied_routing import DEFAULT_ROUTE
 from mq_agent.tools.model_routing import LOCAL_ROUTE_TIMEOUT_SECONDS
 from mq_agent.workflows.cli import workflow_app
+from mq_agent.follow_up_cli import follow_up_app
 
 load_dotenv(Path.home() / "mq-agent" / ".env", override=False)
 load_dotenv(Path(".env"), override=False)
@@ -119,6 +120,7 @@ stack_app = typer.Typer(help="mq-stack repo inventory, status, and Obsidian expo
 app.add_typer(stack_app, name="stack")
 
 app.add_typer(workflow_app, name="workflow")
+app.add_typer(follow_up_app, name="follow-up")
 app.add_typer(queue_app, name="queue")
 
 obsidian_app = typer.Typer(help="Read and action the mqobsidian promotion inbox.")
