@@ -403,3 +403,24 @@ def test_lock_namespaces_do_not_collide(store):
             from mq_agent.follow_up_store import Settings
 
             store.save_settings(Settings())
+
+
+def test_unwritable_delivery_lock_is_reported_not_fatal(store, monkeypatch):
+    """Phase 5 review: a read-only store must not abort the run in delivery."""
+    from mq_agent.follow_up_store import FollowUpStoreError
+
+    clock = Clock(T0)
+    enable_channel(store, MACOS, now=clock.now)
+    _register(store, clock)
+    _cycle(store, clock)
+    real_lease = store.lease
+
+    def lease(key, namespace="task"):
+        if namespace == "delivery":
+            raise FollowUpStoreError("unavailable: cannot write delivery lock: Read-only file system")
+        return real_lease(key, namespace)
+
+    monkeypatch.setattr(store, "lease", lease)
+    summary = _deliver(store, clock, Notifier())
+    assert [r["action"] for r in summary["results"]] == ["unavailable"]
+    assert "Read-only" in summary["results"][0]["error"]

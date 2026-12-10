@@ -279,3 +279,22 @@ def test_heartbeat_failure_does_not_stop_the_run(root, monkeypatch):
     assert result.exit_code == 0, result.output
     assert QueuedObserver.calls == 1
     assert "heartbeat" in result.stderr
+
+
+def test_full_disk_run_exits_1_without_a_traceback(root, monkeypatch):
+    """Phase 5: every write fails (full disk). The run reports it and exits 1;
+    the heartbeat failure is only a warning."""
+    import os as _os
+
+    create()
+
+    def full(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(_os, "replace", full)
+    result = invoke("run", "--json")
+    assert result.exit_code == 1, result.output
+    assert result.exception is None or isinstance(result.exception, SystemExit), result.exception
+    assert "Traceback" not in result.output
+    assert json.loads(result.stdout)["results"][0]["action"] == "unavailable"
+    assert "heartbeat" in result.stderr

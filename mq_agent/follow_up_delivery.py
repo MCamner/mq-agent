@@ -291,4 +291,6 @@ def deliver_pending(
                     results.append(_row(did, "unavailable", error=str(exc)))
         except LeaseBusy:
             results.append(_row(did, "busy"))
+        except FollowUpStoreError as exc:  # e.g. a read-only store: no lock file
+            results.append(_row(did, "unavailable", error=str(exc)))
     return {"kind": "mq-follow-up-delivery", "attempted": attempted, "results": results}
