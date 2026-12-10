@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0 implementerad; bevakare och integrationer återstår. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0–1 implementerade; notifiering, schemaläggning och HAL återstår. **Uppdaterad:** 2026-12-10.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -175,24 +175,29 @@ En PR med gröna kontroller för ett gammalt SHA uppfyller inte slutvillkoret.
 **Syfte:** leverera ett användbart minimum utan automatiska skrivåtgärder.
 Första uppdragstypen är uppföljning av PR/CI; stackverifiering kommer därefter.
 
-* [ ] Skapa, lista, visa, pausa och avbryt uppdrag via en dokumenterad CLI.
+* [x] Skapa, lista, visa, pausa och avbryt uppdrag via en dokumenterad CLI.
   Registrering och andra lokala tillståndsskrivningar ska vara uttryckliga;
   observationsanropen är läsande mot målrepo och externa tjänster.
-* [ ] Spara tillstånd atomärt med schemavalidering och skydd mot samtidiga skrivningar.
-* [ ] Implementera en avgränsad kontrollcykel som kan köras manuellt eller av
+* [x] Spara tillstånd atomärt med schemavalidering och skydd mot samtidiga skrivningar.
+* [x] Implementera en avgränsad kontrollcykel som kan köras manuellt eller av
   en schemaläggare och sedan avslutas; inget krav på en permanent agentprocess.
-* [ ] Återuppta förfallna bevakningar efter process- och datoromstart.
+* [x] Återuppta förfallna bevakningar efter process- och datoromstart.
   Ingen muterande workflow-step får återköras automatiskt.
-* [ ] Använd lås eller tidsbegränsad lease per uppdrag så att två workers inte
+* [x] Använd lås eller tidsbegränsad lease per uppdrag så att två workers inte
   tar samma uppdrag. Återställ övergiven lease efter kontrollerad krasch.
-* [ ] Hantera offline, rate limits och runnerkö med backoff, jitter och övre
+* [x] Hantera offline, rate limits och runnerkö med backoff, jitter och övre
   gränser för väntetid, antal försök och anropsfrekvens.
-* [ ] Stoppa kontroller för avbrutna, utgångna och avslutade uppdrag.
-* [ ] Visa ”kräver operatör” med konkret orsak när fortsatt bevakning saknar
+* [x] Stoppa kontroller för avbrutna, utgångna och avslutade uppdrag.
+* [x] Visa ”kräver operatör” med konkret orsak när fortsatt bevakning saknar
   nödvändig åtkomst; tolka inte detta som ett testfel.
 
 **Acceptans:** skapa ett PR-uppdrag, avsluta processen och starta om den.
 Samma uppdrag fortsätter från sparat läge utan dubbla observationer eller skrivningar.
+
+Implementerat som `mq-agent follow-up` med `follow_up_store.py`, `follow_up_cycle.py`
+och `follow_up_github.py`; se [Phase 1](docs/DURABLE_TASK_FOLLOW_UP.md#phase-1--persistent-read-only-watcher).
+Liveprov 2026-12-10: `main_verified` kan inte uppnås för mq-agent eftersom den
+obligatoriska kontrollen `Contract and release gates (CI mode)` hoppas över vid push till `main`.
 
 ### Etapp 2 — Slutrapport och pålitlig notifiering
 

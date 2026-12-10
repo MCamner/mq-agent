@@ -43,6 +43,7 @@ packages = ["mq_agent"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "schemas/follow_up.schema.json" = "mq_agent/schemas/follow_up.schema.json"
+"schemas/follow_up_event.schema.json" = "mq_agent/schemas/follow_up_event.schema.json"
 "schemas/mq_stack_repo_contract.schema.json" = "mq_agent/schemas/mq_stack_repo_contract.schema.json"
 "schemas/model_route_decision.schema.json" = "mq_agent/schemas/model_route_decision.schema.json"
 "schemas/model_route_outcome.schema.json" = "mq_agent/schemas/model_route_outcome.schema.json"

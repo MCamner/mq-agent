@@ -1,9 +1,11 @@
-# Durable Task Follow-up — phase 0 contract
+# Durable Task Follow-up — contract and read-only watcher
 
-Status: phase 0 only. Owner: `mq-agent`. Contract: `mq.follow-up.v1`.
-The Python module and packaged JSON Schema define a bounded, read-only follow-up
-record. No CLI, persistence, polling, notifier, scheduler or continuation action
-is implemented in this phase. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
+Status: phases 0 and 1. Owner: `mq-agent`. Contracts: `mq.follow-up.v1`
+(record) and `mq.follow-up-event.v1` (journal entry). Phase 0 defines the
+bounded record and pure transitions. Phase 1 adds the store, a GET-only GitHub
+observer, a bounded check cycle and the `mq-agent follow-up` CLI; see
+[Phase 1](#phase-1--persistent-read-only-watcher). No notifier, scheduler or
+continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
 tracks those later phases.
 
 ## Existing boundaries
@@ -143,7 +145,8 @@ source snapshot if available; the transition table is not that driver.
 
 ## Storage, migration and retention contract for phase 1
 
-No files are written in phase 0. Phase 1 must implement these requirements:
+No files are written in phase 0. Phase 1 implements these requirements, except
+retention and purge, which stay disabled until tested:
 
 * Runtime root: `~/.mq/follow-up/v1/`, outside Git and the vault. Allow an
   explicitly configured root for isolated tests. Task snapshots are JSON in
@@ -165,8 +168,134 @@ No files are written in phase 0. Phase 1 must implement these requirements:
   separately opted in; never purge an active task or a pending delivery receipt.
   Phase 1/2 must test retention before enabling it.
 
-The namespace `mq-agent follow-up` is reserved for phase 1 design; no such CLI
-is registered in phase 0. CLI construction and persistence wait for that phase.
+Phase 1 registers the `mq-agent follow-up` namespace; see below.
+
+## Phase 1 — persistent, read-only watcher
+
+### Commands
+
+| Command | Effect |
+| --- | --- |
+| `follow-up create --repo O/R --pr N [--head SHA] [--completion G] [--hours H] [--max-checks C]` | Registers and starts watching. Without `--head` the head SHA is read once from GitHub. Deadline 1–168 h, default 24 h; budget defaults to one check per two minutes of deadline. |
+| `follow-up list` / `show ID` | Read the store. `show` prints the last journal reason and, for `needs_operator`, what to do. |
+| `follow-up pause` / `resume` / `cancel ID [--owner L]` | Operator transitions. The owner label must match; it is a label, not authentication. `resume` resumes observation only, never a workflow. |
+| `follow-up run [--max-observations N]` | One bounded cycle, then exit. Exit 1 if a record was unavailable or could not be advanced. |
+
+`--json` gives machine-readable output on `create`, `list`, `show` and `run`;
+errors go to stderr with exit 2.
+`MQ_FOLLOW_UP_ROOT` replaces `~/.mq/follow-up/v1/` for isolated runs.
+
+### Store and lease
+
+`mq_agent/follow_up_store.py` keeps `tasks/<id>.json`, `events/<id>.jsonl` and
+`locks/<id>.lock`. Directories are 0700 and files 0600; symlinks are refused
+with `O_NOFOLLOW`; records are written to a temporary file, fsynced and moved
+into place. Every read validates the full record, and a file whose name and
+`task_id` disagree is refused. An unreadable record is reported as
+`unavailable` and left untouched.
+
+The lease is an exclusive non-blocking `flock` per task. Every store write
+requires it. The kernel releases it when the holder exits or is killed, so an
+abandoned lease after a crash needs no cleanup and has no timeout to tune.
+A second worker that finds the lease held skips the task (`busy`).
+
+The record is the source of truth. The journal is appended after the record
+is saved; a crash between the two can lose one journal line but never repeats
+an observation, because `checks_used` and `next_check_at` live in the record.
+
+### Cycle
+
+`mq_agent/follow_up_cycle.py` visits every task once per run:
+
+1. Terminal, paused, registered and `needs_operator` tasks are skipped.
+   Any non-terminal task at or past its deadline is expired without a call.
+2. An active task is observed only when `next_check_at` has passed. A task
+   whose budget is spent fails with `budget_exhausted` instead, also when the
+   last budgeted check would have stopped it for the operator, because a
+   resume without budget is refused.
+   A probe that returns after the deadline expires the task; its evidence is
+   discarded.
+3. One probe is counted (`observe()`), then `decide()` picks the next state.
+4. At most 20 probes happen per run by default, failed ones included; the
+   rest are `deferred`.
+   After sleep or downtime each due task is observed once, not caught up.
+5. A clock earlier than the record's last update is reported as
+   `clock_rollback` and nothing is written.
+
+| Source result | Next state | Wait before next check |
+| --- | --- | --- |
+| `running`, awaiting merge | watching | 120 s / 300 s |
+| `queued` | waiting_external | 120 s |
+| `network_error` | waiting_external | 60 s × 2^streak |
+| `rate_limited` | waiting_external | 120 s × 2^streak |
+| `checks_failed`, `ci_cancelled`, `auth_required` | needs_operator | — |
+| completion predicate true | completed | — |
+| `checks_passed` refused by the predicate (stale run, clock skew) | needs_operator | — |
+| head changed, PR closed unmerged, main moved past merge | failed | — |
+
+The streak counts consecutive transient outcomes at the end of the journal;
+any other event, such as an operator resume, ends it. Waits get
+±20 % jitter and are clamped to 30–1800 s and to one second before the
+deadline. An unexpected adapter exception stops the task as `needs_operator`
+with `adapter_error`, uncounted, so a bug cannot spin silently.
+
+### GitHub observer
+
+`mq_agent/follow_up_github.py` runs `gh api <endpoint>` without a method flag
+(GET), with a 30 s timeout:
+
+* `pulls/<n>` for head, base, state and merge revision.
+* `branches/<base>` for the classic protection required checks and the
+  current base SHA; if `protection` is absent, discovery is incomplete.
+* `rules/branches/<base>` for ruleset required checks. Both sources are merged.
+* `commits/<sha>/check-runs?per_page=100&filter=latest` on the head, or on the
+  merge revision for `main_verified`. More runs than returned means discovery
+  is incomplete.
+
+A required context pinned to an app only matches runs from that app. Two
+matching runs, conflicting pins or a name outside the schema's character set
+stop the task for the operator. When a required context has no check run,
+`commits/<sha>/status` is read once: if the context is reported there, it is a
+legacy commit status, which v1 does not evaluate, and the task stops as
+`unsupported_check_identity` instead of waiting. Only required checks are
+stored. A `pr_merged` goal skips check discovery entirely.
+
+Check names follow the record's `CHECK_NAME_PATTERN`, at most 128 characters.
+Commas are allowed because Actions matrix jobs use them, for example
+`test (ubuntu-latest, 3.12)`.
+
+GitHub `success` is passed; `failure`, `timed_out` and `startup_failure` are
+failed; `cancelled`, `skipped`, `neutral`, `stale` and `action_required` did
+not reach a verdict and map to `ci_cancelled`. gh errors are classified into
+network, rate-limited, auth, not-found and gh-missing; the error text is
+discarded. When the observer stops a task for a reason, the snapshot outcome
+is a placeholder and is not written to the journal.
+
+### Stop reasons
+
+The journal's `reason` is a closed enum. `needs_operator` reasons:
+`auth_required`, `target_not_found`, `gh_unavailable`, `requirements_unknown`,
+`no_required_checks`, `unsupported_check_identity`,
+`ambiguous_check_identity`, `checks_failed`, `ci_cancelled`, `evidence_stale`,
+`adapter_error`.
+`failed` reasons: `head_changed`, `pr_closed_unmerged`, `main_moved`,
+`budget_exhausted`. Others: `registered`, `observed`, `awaiting_merge`,
+`completion_verified`, `deadline_reached`, `operator_pause`,
+`operator_resume`, `operator_cancel`.
+
+### Live check, 2026-12-10
+
+Run against `MCamner/mq-agent#491` in an isolated root:
+
+* `pr_checks_passed` and `pr_merged` completed in one observation each; a
+  second process observed nothing more.
+* `main_verified` stopped as `needs_operator` / `ci_cancelled`: the required
+  check `Contract and release gates (CI mode)` is skipped on the push to
+  `main`, and a skipped required check does not pass. With the current
+  workflows `main_verified` cannot complete for this repo.
+* With the network forced offline, the task moved to `waiting_external` with
+  backoff; a restarted process before the due time reported `not_due` and
+  made no call.
 
 ## Integrity and authorization threats
 
@@ -189,14 +318,17 @@ is registered in phase 0. CLI construction and persistence wait for that phase.
 ## Verification
 
 ```sh
-.venv/bin/python -m pytest tests/test_follow_up_contract.py -q
-.venv/bin/ruff check mq_agent/follow_up.py tests/test_follow_up_contract.py
-.venv/bin/mypy mq_agent/follow_up.py tests/test_follow_up_contract.py --ignore-missing-imports
+.venv/bin/python -m pytest tests/test_follow_up_*.py -q
+.venv/bin/ruff check mq_agent tests
+.venv/bin/mypy mq_agent/follow_up*.py tests/test_follow_up_*.py --ignore-missing-imports
 ```
 
 Tests use an explicit clock and fabricated revisions only. They cover all 81
 state pairs, deadline/budget guards, owner/target immutability, missing and stale
 snapshots/checks, future times, wrong SHA/repo/PR, incomplete checks, merge versus
-main verification, schema shape and packaging registration. They do not prove
-provider authenticity, live model access, persistence, notification delivery or
-scheduler availability.
+main verification, schema shape and packaging registration. Phase-1 tests add
+store modes, symlinks, corrupt files, a lease held by a second process and
+released by `SIGKILL`, restart without duplicate observation, backoff, deadline,
+budget, stop states, gh error classification and requirement discovery with a
+fake `gh`. They do not prove provider authenticity, notification delivery or
+scheduler availability; the live check above is a single manual run.

@@ -24,6 +24,7 @@ This page is a projection of it.
 | [`mq-agent execution`](#mq-agent-execution) | group | Inspect observed execution outcomes. |
 | [`mq-agent feedback`](#mq-agent-feedback) | group | Run and inspect evidence-grounded feedback experiments. |
 | [`mq-agent fix-ci`](#mq-agent-fix-ci) | command | Diagnose CI failures and suggest fixes. |
+| [`mq-agent follow-up`](#mq-agent-follow-up) | group | Durable, read-only PR/CI follow-up (local store, bounded check cycle). |
 | [`mq-agent learn`](#mq-agent-learn) | group | Learn commands — extraction, storage and promotion of review patterns. |
 | [`mq-agent mcp`](#mq-agent-mcp) | group | Inspect and manage the local mq-mcp tool server. |
 | [`mq-agent memory`](#mq-agent-memory) | group | Semantic repository memory commands. |
@@ -976,6 +977,126 @@ Diagnose CI failures and suggest fixes.
 | `--dry-run` | No | `true` | — |
 | `--approve` | No | `false` | — |
 | `--json` | No | `false` | — |
+
+## `mq-agent follow-up`
+
+Durable, read-only PR/CI follow-up (local store, bounded check cycle).
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent follow-up cancel`](#mq-agent-follow-up-cancel) | Cancel permanently; the record is kept. |
+| [`mq-agent follow-up create`](#mq-agent-follow-up-create) | Register a PR follow-up and start watching it (explicit local write). |
+| [`mq-agent follow-up list`](#mq-agent-follow-up-list) | List stored follow-ups. Unreadable records are listed as unavailable. |
+| [`mq-agent follow-up pause`](#mq-agent-follow-up-pause) | Stop observing until resumed. The deadline keeps running. |
+| [`mq-agent follow-up resume`](#mq-agent-follow-up-resume) | Resume observation of a paused or operator-blocked task (not a workflow). |
+| [`mq-agent follow-up run`](#mq-agent-follow-up-run) | Run one bounded check cycle over due tasks, then exit. Exit 0 when every task was handled, 1 when a record was unavailable or a task could not be advanced safely. |
+| [`mq-agent follow-up show`](#mq-agent-follow-up-show) | Show one follow-up, its last observation and the latest stop reason. |
+
+## `mq-agent follow-up cancel`
+
+Cancel permanently; the record is kept.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--owner` | No | — | Owner label; defaults to the local user. |
+
+## `mq-agent follow-up create`
+
+Register a PR follow-up and start watching it (explicit local write).
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--repo` | Yes | — | owner/repo |
+| `--pr` | Yes | — | Pull request number |
+| `--head` | No | — | Exact 40-char head SHA; read from GitHub if omitted. |
+| `--completion` | No | `pr_checks_passed` | What counts as done. |
+| `--hours` | No | `24` | Deadline, 1-168 hours. |
+| `--max-checks` | No | — | Check budget; default fits the deadline. |
+| `--task-id` | No | — | — |
+| `--owner` | No | — | Owner label; defaults to the local user. |
+| `--workflow-run` | No | — | Optional workflow run id reference. |
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up list`
+
+List stored follow-ups. Unreadable records are listed as unavailable.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up pause`
+
+Stop observing until resumed. The deadline keeps running.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--owner` | No | — | Owner label; defaults to the local user. |
+
+## `mq-agent follow-up resume`
+
+Resume observation of a paused or operator-blocked task (not a workflow).
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--owner` | No | — | Owner label; defaults to the local user. |
+
+## `mq-agent follow-up run`
+
+Run one bounded check cycle over due tasks, then exit. Exit 0 when every task was handled, 1 when a record was unavailable or a task could not be advanced safely.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--max-observations` | No | `20` | — |
+| `--json` | No | `false` | Machine-readable output. |
+
+## `mq-agent follow-up show`
+
+Show one follow-up, its last observation and the latest stop reason.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | Machine-readable output. |
 
 ## `mq-agent learn`
 

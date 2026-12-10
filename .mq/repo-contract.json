@@ -66,7 +66,8 @@
     "mq.route-outcome-transfer-status.v1",
     "mq.route-readiness.v1",
     "mq.route-divergence.v1",
-    "mq.follow-up.v1"
+    "mq.follow-up.v1",
+    "mq.follow-up-event.v1"
   ],
   "compatibility": {
     "consumes": [
