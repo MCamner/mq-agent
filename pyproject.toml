@@ -46,6 +46,7 @@ packages = ["mq_agent"]
 "schemas/follow_up_event.schema.json" = "mq_agent/schemas/follow_up_event.schema.json"
 "schemas/follow_up_report.schema.json" = "mq_agent/schemas/follow_up_report.schema.json"
 "schemas/follow_up_delivery.schema.json" = "mq_agent/schemas/follow_up_delivery.schema.json"
+"schemas/follow_up_status.schema.json" = "mq_agent/schemas/follow_up_status.schema.json"
 "schemas/mq_stack_repo_contract.schema.json" = "mq_agent/schemas/mq_stack_repo_contract.schema.json"
 "schemas/model_route_decision.schema.json" = "mq_agent/schemas/model_route_decision.schema.json"
 "schemas/model_route_outcome.schema.json" = "mq_agent/schemas/model_route_outcome.schema.json"

@@ -233,3 +233,49 @@ def test_notify_errors_are_reported_not_tracebacks(root):
         result = invoke(*args)
         assert result.exit_code == 2, result.output
         assert "unavailable" in result.stderr
+
+
+def test_scheduler_status_doctor_and_heartbeat(root):
+    disabled = invoke("doctor")
+    assert disabled.exit_code == 0 and "scheduler: disabled" in disabled.output
+    assert invoke("scheduler", "register", "--interval", "300").exit_code == 0
+    create()
+    assert invoke("run").exit_code == 0
+    status = json.loads(invoke("status", "--json").output)
+    assert status["schema"] == "mq.follow-up-status.v1"
+    assert status["scheduler"]["state"] == "ok"
+    assert status["heartbeat"]["observations"] == 1
+    assert [t["task_id"] for t in status["tasks"]] == ["fu-1"]
+    doctor = json.loads(invoke("doctor", "--json").output)
+    assert doctor["overall"] == "ok"
+    assert invoke("scheduler", "unregister").exit_code == 0
+    after = json.loads(invoke("status", "--json").output)
+    assert after["scheduler"]["state"] == "disabled"
+    # Unregistering keeps every task.
+    assert [t["task_id"] for t in after["tasks"]] == ["fu-1"]
+
+
+def test_doctor_exits_nonzero_only_when_broken(root):
+    create()
+    (root / "tasks" / "fu-1.json").write_text("{broken")
+    result = invoke("doctor")
+    assert result.exit_code == 1
+    assert "record_unavailable" in result.output
+
+
+def test_scheduler_interval_is_validated(root):
+    assert invoke("scheduler", "register", "--interval", "5").exit_code == 2
+
+
+def test_heartbeat_failure_does_not_stop_the_run(root, monkeypatch):
+    from mq_agent.follow_up_store import FollowUpStoreError
+
+    def broken(*args, **kwargs):
+        raise FollowUpStoreError("heartbeat is held by another worker")
+
+    monkeypatch.setattr(follow_up_cli, "record_run_start", broken)
+    create()
+    result = invoke("run", "--json")
+    assert result.exit_code == 0, result.output
+    assert QueuedObserver.calls == 1
+    assert "heartbeat" in result.stderr

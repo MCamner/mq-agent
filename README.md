@@ -427,7 +427,9 @@ and [the phased roadmap](ROADMAP.md#planned--durable-task-follow-up).
 - [x] bounded cycle with backoff, jitter, deadline and budget stops
 - [x] immutable report per stopping point (`follow-up report`)
 - [x] opt-in macOS notification with a separate, retried delivery queue
-- [ ] launchd scheduling and HAL integration
+- [x] `follow-up status --json` (`mq.follow-up-status.v1`), `doctor`, heartbeat
+- [x] `follow-up scheduler register|unregister` for an external installer
+- [ ] launchd agent (macos-scripts) and HAL view (mq-hal)
 
 ## State Recovery v2 status
 

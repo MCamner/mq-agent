@@ -22,7 +22,7 @@ import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import Annotated, Literal, TypeVar
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 
@@ -33,7 +33,7 @@ ENV_ROOT = "MQ_FOLLOW_UP_ROOT"
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 _DIRS = ("tasks", "events", "locks", "reports", "deliveries")
 SETTINGS_LEASE = "settings"
-_NAMESPACES = frozenset({"task", "delivery", "settings"})
+_NAMESPACES = frozenset({"task", "delivery", "settings", "heartbeat"})
 _M = TypeVar("_M", bound=BaseModel)
 
 
@@ -46,6 +46,32 @@ class Settings(BaseModel):
     )
     # Channel -> time it was enabled. Reports older than that are not sent.
     channels: dict[Channel, AwareDatetime] = Field(default_factory=dict)
+    # Set by the external scheduler's installer; absent means "not scheduled".
+    scheduler: SchedulerRegistration | None = None
+
+
+class SchedulerRegistration(BaseModel):
+    """An external scheduler's promise to call `follow-up run` this often."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    interval_seconds: Annotated[int, Field(strict=True, ge=60, le=3600)]
+    registered_at: AwareDatetime
+
+
+class Heartbeat(BaseModel):
+    """Start and end of the latest `follow-up run`; counts only, no content."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    # Lets a run finish only its own heartbeat when runs overlap.
+    run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")]
+    started_at: AwareDatetime
+    finished_at: AwareDatetime | None = None
+    observations: Annotated[int, Field(strict=True, ge=0)] | None = None
+    deliveries_attempted: Annotated[int, Field(strict=True, ge=0)] | None = None
+    problems: Annotated[int, Field(strict=True, ge=0)] | None = None
+
+
+Settings.model_rebuild()
 
 
 class FollowUpStoreError(RuntimeError):
@@ -322,6 +348,19 @@ class FollowUpStore:
         if not path.exists() and not path.is_symlink():
             return Settings()
         return self._load_model(path, Settings, "settings")
+
+    def load_heartbeat(self) -> Heartbeat | None:
+        self._ensure()
+        path = self.root / "heartbeat.json"
+        if not path.exists() and not path.is_symlink():
+            return None
+        return self._load_model(path, Heartbeat, "heartbeat")
+
+    def save_heartbeat(self, heartbeat: Heartbeat) -> None:
+        self._require_lease("heartbeat", "heartbeat")
+        text = heartbeat.model_dump_json(indent=2) + "\n"
+        Heartbeat.model_validate_json(text)
+        self._atomic_write(self.root / "heartbeat.json", text)
 
     def save_settings(self, settings: Settings) -> None:
         self._require_lease(SETTINGS_LEASE, "settings")

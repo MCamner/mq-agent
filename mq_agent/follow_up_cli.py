@@ -25,6 +25,14 @@ from .follow_up_delivery import (
     enable_channel,
     enabled_channels,
 )
+from .follow_up_ops import (
+    FollowUpStatus,
+    build_status,
+    record_run_finish,
+    record_run_start,
+    register_scheduler,
+    unregister_scheduler,
+)
 from .follow_up_report import Channel, FollowUpReport
 from .follow_up_store import FollowUpStore, FollowUpStoreError
 
@@ -260,11 +268,24 @@ def run_cmd(
     of the run; see `follow-up deliveries`.
     """
     store = _store()
+    # The heartbeat is best effort: failing to write it must not stop the work.
+    run_id: str | None = None
+    try:
+        run_id = record_run_start(store, now=_now())
+    except FollowUpStoreError as exc:
+        typer.echo(f"warning: heartbeat not started: {exc}", err=True)
     try:
         summary = run_cycle(store, _observer(), max_observations=max_observations)
         delivered = deliver_pending(store, default_notifiers(store)) if deliver else None
     except FollowUpStoreError as exc:
         raise _fail(str(exc)) from exc
+    if run_id is not None:
+        try:
+            record_run_finish(
+                store, run_id=run_id, now=_now(), cycle=summary, deliveries=delivered
+            )
+        except FollowUpStoreError as exc:
+            typer.echo(f"warning: heartbeat not finished: {exc}", err=True)
     summary["deliveries"] = delivered
     if as_json:
         typer.echo(_dump(summary))
@@ -392,3 +413,100 @@ def notify_disable_cmd(channel: Channel) -> None:
     except FollowUpStoreError as exc:
         raise _fail(str(exc)) from exc
     typer.echo(f"{channel.value}: disabled")
+
+
+def _status() -> FollowUpStatus:
+    try:
+        return build_status(_store(), now=_now())
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+
+
+@follow_up_app.command("status")
+def status_cmd(as_json: JsonOpt = False) -> None:
+    """Structured overview for HAL and scripts (mq.follow-up-status.v1)."""
+    status = _status()
+    if as_json:
+        typer.echo(_dump(status.model_dump(mode="json", by_alias=True)))
+        return
+    typer.echo(f"overall: {status.overall}  scheduler: {status.scheduler.state}")
+    for task in status.tasks:
+        nxt = task.next_check_at.isoformat() if task.next_check_at else "-"
+        typer.echo(
+            f"  {task.task_id}  {task.state.value:<16} {task.repo}#{task.pull_request}"
+            f"  reason={task.last_reason.value if task.last_reason else '-'}  next={nxt}"
+            f"  deliveries={','.join(f'{c.value}={v.value}' for c, v in task.deliveries.items()) or '-'}"
+        )
+
+
+@follow_up_app.command("doctor")
+def doctor_cmd(as_json: JsonOpt = False) -> None:
+    """Check scheduler heartbeat, records, operator requests and deliveries.
+
+    A scheduler that was never registered is reported as disabled, not broken.
+    Exit 1 only when something is broken.
+    """
+    status = _status()
+    if as_json:
+        typer.echo(
+            _dump(
+                {
+                    "overall": status.overall,
+                    "scheduler": status.scheduler.model_dump(mode="json"),
+                    "heartbeat": status.heartbeat.model_dump(mode="json")
+                    if status.heartbeat
+                    else None,
+                    "findings": [f.model_dump(mode="json") for f in status.findings],
+                }
+            )
+        )
+    else:
+        sched = status.scheduler
+        interval = f" every {sched.interval_seconds}s" if sched.interval_seconds else ""
+        typer.echo(f"follow-up: {status.overall}")
+        typer.echo(f"scheduler: {sched.state}{interval}")
+        beat = status.heartbeat
+        if beat:
+            finished = beat.finished_at.isoformat() if beat.finished_at else "not finished"
+            typer.echo(f"last run: started {beat.started_at.isoformat()}, {finished}")
+        else:
+            typer.echo("last run: never")
+        for finding in status.findings:
+            scope = f" {finding.task_id}" if finding.task_id else ""
+            count = f" x{finding.count}" if finding.count else ""
+            typer.echo(f"  [{finding.severity}] {finding.code}{scope}{count}")
+    if status.overall == "broken":
+        raise typer.Exit(1)
+
+
+scheduler_app = typer.Typer(
+    help="Record whether an external scheduler (e.g. launchd via mqlaunch) calls `run`.",
+    no_args_is_help=True,
+)
+follow_up_app.add_typer(scheduler_app, name="scheduler")
+
+
+@scheduler_app.command("register")
+def scheduler_register_cmd(
+    interval: Annotated[
+        int, typer.Option("--interval", help="Seconds between runs, 60-3600.")
+    ],
+) -> None:
+    """Called by a scheduler installer. Does not install anything itself."""
+    if not 60 <= interval <= 3600:
+        raise _fail("--interval must be between 60 and 3600 seconds")
+    try:
+        register_scheduler(_store(), interval_seconds=interval, now=_now())
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"scheduler registered: every {interval}s")
+
+
+@scheduler_app.command("unregister")
+def scheduler_unregister_cmd() -> None:
+    """Called when the scheduler is disabled. Tasks and reports are kept."""
+    try:
+        unregister_scheduler(_store())
+    except FollowUpStoreError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo("scheduler unregistered; tasks and reports are kept")
