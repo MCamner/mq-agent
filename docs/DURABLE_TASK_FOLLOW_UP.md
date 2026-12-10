@@ -502,6 +502,90 @@ automated: nothing is purged. To remove the data, stop the scheduler, check
 that no task is active and that no delivery is pending, and delete the
 directory yourself.
 
+## Pilot (phase 5)
+
+The pilot proves the read-only MVP with the installed scheduler, against
+limits set here before it runs. A metric outside its limit is reported as
+such, not re-tuned afterwards. Plan:
+[2026-12-10-durable-task-follow-up-phase5](plans/2026-12-10-durable-task-follow-up-phase5.md).
+
+### Limits (interval 300 s)
+
+| Metric | Limit | Measured from |
+| --- | --- | --- |
+| Stop latency, Mac awake: last required check's `completed_at` (or the PR's `merged_at`) to the report's `result_at` | ≤ 360 s | `follow-up report ID --json`, `gh api repos/O/R/check-runs/RUN_ID` |
+| GitHub calls per observation | ≤ 6, all `GET` | gh shim log |
+| Observations per task | ≤ `max_checks`; none before `next_check_at` | `follow-up show ID --json` |
+| Duplicate observations after restart or login | 0 | journal |
+| Reports per stopping point | exactly 1 | `follow-up report ID` |
+| Notifications per report | 1; one extra only after a crash between send and receipt | `follow-up deliveries --json` |
+| Recovery after restart or login | the task continues at the first run after login, with no manual step | heartbeat, journal |
+| Writes to GitHub by the watcher | 0 | gh shim log: no method other than `GET`, no `CMD` row |
+
+While checks are queued or running, and while a `pr_merged` task waits for
+the merge, the next check is due after at most 144 s (120 s plus 20 %
+jitter), which is shorter than the 300 s interval. So every scheduler run
+observes the task, and the result is seen at the first run after it appears:
+at most one interval, 300 s, plus 60 s for the run itself and launchd's
+timing. Time asleep is excluded: launchd skips intervals during sleep.
+
+Baseline, 2026-12-10, against `MCamner/mq-agent#495`: a `pr_checks_passed`
+observation made 4 `GET` calls (pull request, branch, rulesets, check runs)
+and a `pr_merged` observation 1. A fifth call (legacy commit statuses) is made
+only when a required check is missing from the check runs.
+
+### Counting GitHub calls
+
+`scripts/follow-up-gh-shim.sh` is copied as `gh` into a directory placed
+first on PATH when the scheduler is installed. Before each call it logs one
+tab-separated line: time, caller pid, method (or `CMD` for a non-`api`
+command), API path (or subcommand). Then it execs the real `gh`, so output and
+exit code are unchanged and a call killed by mq-agent's 30 s timeout is still
+logged. The caller pid is the `mq-agent follow-up run` process: it groups the
+calls of one run, and within a run each observation starts with
+`repos/O/R/pulls/N`. The log
+defaults to `~/Library/Logs/mq/follow-up-gh-calls.log`
+(`MQ_FOLLOW_UP_GH_LOG`); the real `gh` is found on PATH outside the shim's
+directory, then in `/opt/homebrew/bin` and `/usr/local/bin` (`MQ_REAL_GH`).
+It is a pilot tool only; nothing installs it.
+
+```sh
+mkdir -p ~/.mq/pilot-bin
+install -m 755 scripts/follow-up-gh-shim.sh ~/.mq/pilot-bin/gh
+PATH="$HOME/.mq/pilot-bin:$PATH" mqlaunch follow-up install --interval 300
+```
+
+A copy, not a link: switching branches in the checkout during the pilot must
+not remove the shim. The LaunchAgent's PATH is fixed at install time and
+starts with the directory of the `gh` found then, so the scheduler calls the
+shim, and the real `gh` is not on that PATH.
+
+### Runbook
+
+1. **Local negative cases**, in an isolated `MQ_FOLLOW_UP_ROOT`, no GitHub
+   writes: lost access (`GH_CONFIG_DIR` set to an empty directory, expect
+   `auth_required`), offline (expect `waiting_external` with backoff), a
+   read-only store (expect `unavailable` and exit 1), and no `osascript` on
+   PATH (expect a failed delivery, the task unaffected). For each, compare
+   `follow-up status --json` with `mq-hal follow-up`.
+2. **Positive pilot**, operator approval required: install the scheduler with
+   the shim, open a docs-only pilot PR, `follow-up create` one task with
+   `pr_checks_passed` and one with `pr_merged`. While CI runs, the operator
+   restarts the Mac or logs out and in. Afterwards check recovery, latency,
+   one report, one notification, and that `mq-hal follow-up` matches
+   `mq-agent follow-up status`.
+3. **GitHub-side negative cases**, operator approval required: push a second
+   commit to the pilot PR (expect `head_changed`), a throwaway PR with a
+   failing required check (expect `checks_failed`), and `gh run cancel` on a
+   pilot run (expect `ci_cancelled`). Close throwaway PRs and delete their
+   branches afterwards.
+4. **Record** each metric against its limit in this section. Then either
+   `mqlaunch follow-up uninstall`, or keep the scheduler by running
+   `mqlaunch follow-up uninstall` and `mqlaunch follow-up install` again
+   without `~/.mq/pilot-bin` on PATH. Only after that remove
+   `~/.mq/pilot-bin/gh`: the installed PATH points there, so removing it
+   first would stop every task with `gh_unavailable`.
+
 ## Integrity and authorization threats
 
 * Untrusted repo content and model text are data, never transition instructions.

@@ -69,7 +69,7 @@ mq-agent
 
 | Metric | Limit | Source |
 | --- | --- | --- |
-| Stop latency: GitHub `completed_at` (or merge time) → stopping observation, Mac awake | ≤ 660 s (one interval + one 300 s wait + 20 % jitter) | journal event time vs check-run `completed_at` |
+| Stop latency: GitHub `completed_at` (or merge time) → stopping observation, Mac awake | ≤ 360 s (one 300 s interval + 60 s; the 144 s maximum wait while checks run is shorter than the interval) | report `result_at` vs check-run `completed_at` |
 | GitHub calls per observation | ≤ 6, all GET | counting `gh` shim on PATH |
 | Observations per task | ≤ `max_checks`; none while not due | journal |
 | Duplicate observations after restart | 0 | journal |
@@ -126,8 +126,9 @@ pilot repeatable.
 **Files:**
 
 - Modify: `docs/DURABLE_TASK_FOLLOW_UP.md` (new section "Pilot (phase 5)")
-- Create: `scripts/follow_up_gh_shim.sh` (logs method and path of each `gh`
+- Create: `scripts/follow-up-gh-shim.sh` (logs method and path of each `gh`
   call, then execs the real `gh`; pilot only, not installed)
+- Create: `tests/test_follow_up_gh_shim.py`
 
 **Steps:**
 
