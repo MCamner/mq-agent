@@ -409,3 +409,57 @@ def test_adapter_errors_count_toward_the_cycle_cap(store):
 
     _run(store, Broken(), clock, max_observations=2)
     assert Broken.calls == 2
+
+
+def test_full_disk_on_one_task_does_not_stop_the_run(store, monkeypatch):
+    """Phase 5: a write error is reported for that task; the others proceed,
+    and once the disk recovers the task is observed again exactly once."""
+    import os
+
+    clock = Clock(T0)
+    _register(store, clock)
+    _register(store, clock, task_id="fu-2")
+    real = os.replace
+
+    def full_for_fu1(src, dst, *args, **kwargs):
+        if str(dst).endswith("fu-1.json"):
+            raise OSError(28, "No space left on device")
+        return real(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(os, "replace", full_for_fu1)
+    observer = FakeObserver(Outcome.QUEUED)
+    summary = _run(store, observer, clock)
+    rows = {row["task_id"]: row for row in summary["results"]}
+    assert rows["fu-1"]["action"] == "unavailable"
+    assert "No space left on device" in rows["fu-1"]["error"]
+    assert rows["fu-2"]["action"] == "observed"
+    assert store.load("fu-1").checks_used == 0
+    assert store.load("fu-2").checks_used == 1
+
+    monkeypatch.setattr(os, "replace", real)
+    observer.calls.clear()
+    _run(store, observer, clock)
+    assert observer.calls == ["fu-1"]
+    assert store.load("fu-1").checks_used == 1
+
+
+def test_full_disk_still_counts_every_probe_against_the_run_budget(store, monkeypatch):
+    """Phase 5 review: a probe whose save fails still used a provider call, so
+    a full disk must not turn into unbounded GitHub calls per run."""
+    import os
+
+    clock = Clock(T0)
+    for n in range(4):
+        _register(store, clock, task_id=f"fu-{n}")
+    real = os.replace
+
+    def full_for_tasks(src, dst, *args, **kwargs):
+        if "/tasks/" in str(dst):
+            raise OSError(28, "No space left on device")
+        return real(src, dst, *args, **kwargs)
+
+    monkeypatch.setattr(os, "replace", full_for_tasks)
+    observer = FakeObserver(Outcome.QUEUED)
+    summary = _run(store, observer, clock, max_observations=2)
+    assert len(observer.calls) == 2
+    assert summary["observations"] == 2

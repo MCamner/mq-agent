@@ -209,6 +209,18 @@ The record is the source of truth. The journal is appended after the record
 is saved; a crash between the two can lose one journal line but never repeats
 an observation, because `checks_used` and `next_check_at` live in the record.
 
+A failed write (full disk, read-only volume, permission) is a store error for
+that file: the run reports the task or delivery as `unavailable` and goes on
+with the others, and `follow-up run` exits 1. A probe whose result could not be
+saved still counts against the run's probe limit. If the record write fails,
+the old record stays in place and the temp file is removed; the task is
+observed again once the disk recovers, not twice. If the record was saved but
+the journal append failed, the record has advanced without its journal line,
+as after a crash between the two. A half-written journal line is cut off
+again; if that also fails, the error says so, and later appends are refused
+until the line is repaired by hand, so the journal is never silently
+corrupted.
+
 ### Cycle
 
 `mq_agent/follow_up_cycle.py` visits every task once per run:
@@ -527,5 +539,8 @@ fake `gh`. Phase-2 tests add report identity and bounds, opt-in, retry and
 failure budgets, a crash after sending, proof that delivery leaves the task
 record untouched, and argument passing to `osascript`. Phase-3 tests cover
 every scheduler state, heartbeat counts, findings and their severities, the
-status schema and the absence of store paths in it. They do not prove provider authenticity, notification delivery or
+status schema and the absence of store paths in it. Phase-5 tests add
+full-disk and read-only-store writes: per-task and per-delivery errors, no
+temp files, a readable journal, a probe limit that still holds, and no double
+observation after recovery. They do not prove provider authenticity, notification delivery or
 scheduler availability; the live check above is a single manual run.

@@ -356,6 +356,19 @@ def _visit(
         return _result(task_id, "error", error=str(exc))
 
 
+class _CountingObserver:
+    """Counts provider calls where they happen, so a probe whose result could
+    not be saved (full disk) still uses the run's probe budget."""
+
+    def __init__(self, inner: Observer) -> None:
+        self.inner = inner
+        self.probes = 0
+
+    def probe(self, job: FollowUp, now: datetime) -> Probe:
+        self.probes += 1
+        return self.inner.probe(job, now)
+
+
 def run_cycle(
     store: FollowUpStore,
     observer: Observer,
@@ -368,7 +381,7 @@ def run_cycle(
     rng = rng or random.SystemRandom()
     started = clock()
     results: list[dict[str, Any]] = []
-    observations = 0
+    counted = _CountingObserver(observer)
     for task_id in store.task_ids():
         try:
             with store.lease(task_id):
@@ -377,12 +390,8 @@ def run_cycle(
                 except FollowUpStoreError as exc:
                     results.append(_result(task_id, "unavailable", error=str(exc)))
                     continue
-                result = _visit(store, observer, job, clock=clock, rng=rng,
-                                budget_left=observations < max_observations)
-                if result["action"] == "observed" or result.get("probed") or (
-                    result.get("reason") == Reason.ADAPTER_ERROR
-                ):
-                    observations += 1
+                result = _visit(store, counted, job, clock=clock, rng=rng,
+                                budget_left=counted.probes < max_observations)
                 if result["action"] not in {"error", "clock_rollback"}:
                     current = store.load(task_id) if "to" in result else job
                     if current.state in _REPORTED:
@@ -399,6 +408,6 @@ def run_cycle(
     return {
         "kind": "mq-follow-up-cycle",
         "started_at": started,
-        "observations": observations,
+        "observations": counted.probes,
         "results": results,
     }

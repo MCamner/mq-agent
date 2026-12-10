@@ -89,6 +89,14 @@ def default_root() -> Path:
     return Path.home() / ".mq" / "follow-up" / "v1"
 
 
+def _write_error(path: Path, exc: OSError, verb: str = "write") -> FollowUpStoreError:
+    """A failed write (full disk, read-only volume) is a store error for this
+    file, never an exception that aborts a whole run."""
+    return FollowUpStoreError(
+        f"unavailable: cannot {verb} {path.name}: {exc.strerror or exc}"
+    )
+
+
 def _check_id(task_id: str) -> str:
     if not _ID.fullmatch(task_id or ""):
         raise FollowUpStoreError(f"invalid task id: {task_id!r}")
@@ -121,12 +129,17 @@ class FollowUpStore:
         for path in (self.root, *(self.root / name for name in _DIRS)):
             if path.is_symlink():
                 raise FollowUpStoreError(f"refusing symlink in store path: {path.name}")
-            path.mkdir(mode=0o700, parents=True, exist_ok=True)
-            info = path.stat()
-            if info.st_uid != os.getuid():
-                raise FollowUpStoreError(f"store directory not owned by this user: {path.name}")
-            if info.st_mode & 0o077:
-                os.chmod(path, 0o700)
+            try:
+                path.mkdir(mode=0o700, parents=True, exist_ok=True)
+                info = path.stat()
+                if info.st_uid != os.getuid():
+                    raise FollowUpStoreError(
+                        f"store directory not owned by this user: {path.name}"
+                    )
+                if info.st_mode & 0o077:
+                    os.chmod(path, 0o700)
+            except OSError as exc:
+                raise _write_error(path, exc, "access") from exc
 
     def _task_path(self, task_id: str) -> Path:
         return self.root / "tasks" / f"{_check_id(task_id)}.json"
@@ -151,7 +164,11 @@ class FollowUpStore:
         if held in self._held:
             raise LeaseBusy(f"lease already held in this process: {held}")
         name = f"{key}.lock" if namespace == "task" else f"{namespace}@{key}.lock"
-        fd = os.open(self.root / "locks" / name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        lock_path = self.root / "locks" / name
+        try:
+            fd = os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        except OSError as exc:
+            raise _write_error(lock_path, exc) from exc
         try:
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -217,7 +234,12 @@ class FollowUpStore:
         self._atomic_write(self._task_path(job.task_id), text)
 
     def _atomic_write(self, path: Path, text: str) -> None:
-        fd, temp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+        try:
+            fd, temp_name = tempfile.mkstemp(
+                dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+            )
+        except OSError as exc:
+            raise _write_error(path, exc) from exc
         try:
             os.fchmod(fd, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -225,17 +247,25 @@ class FollowUpStore:
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temp_name, path)
-        except BaseException:
+        except BaseException as exc:
             try:
                 os.unlink(temp_name)
             except OSError:
                 pass
+            if isinstance(exc, OSError):
+                raise _write_error(path, exc) from exc
             raise
-        dir_fd = os.open(path.parent, os.O_RDONLY)
+        # The new file is in place and is what every reader now sees. A failed
+        # directory fsync only weakens durability across power loss; reporting
+        # it as "cannot write" would claim an unsaved record that was saved.
         try:
-            os.fsync(dir_fd)
-        finally:
-            os.close(dir_fd)
+            dir_fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
 
     def _load_model(self, path: Path, model: type[_M], label: str) -> _M:
         try:
@@ -372,11 +402,37 @@ class FollowUpStore:
     def append_event(self, event: FollowUpEvent) -> None:
         self._require_lease(event.task_id)
         path = self.root / "events" / f"{_check_id(event.task_id)}.jsonl"
-        line = event.model_dump_json(by_alias=True) + "\n"
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        data = (event.model_dump_json(by_alias=True) + "\n").encode("utf-8")
         try:
-            os.write(fd, line.encode("utf-8"))
-            os.fsync(fd)
+            fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        except OSError as exc:
+            raise _write_error(path, exc) from exc
+        try:
+            try:
+                size = os.fstat(fd).st_size
+                if size and os.pread(fd, 1, size - 1) != b"\n":
+                    # A partial line from an earlier failure is still there;
+                    # appending after it would corrupt the journal for good.
+                    raise FollowUpStoreError(
+                        f"unavailable: {path.name} ends in a partial line; repair it by hand"
+                    )
+            except OSError as exc:
+                raise _write_error(path, exc) from exc
+            try:
+                written = 0
+                while written < len(data):
+                    written += os.write(fd, data[written:])
+                os.fsync(fd)
+            except OSError as exc:
+                # Cut a half-written line off again, so the journal stays readable.
+                try:
+                    os.ftruncate(fd, size)
+                except OSError:
+                    raise FollowUpStoreError(
+                        f"unavailable: cannot write {path.name}: {exc.strerror or exc}; "
+                        "a partial line may remain"
+                    ) from exc
+                raise _write_error(path, exc) from exc
         finally:
             os.close(fd)
 
