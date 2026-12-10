@@ -659,3 +659,5 @@ full-disk and read-only-store writes: per-task and per-delivery errors, no
 temp files, a readable journal, a probe limit that still holds, and no double
 observation after recovery. They do not prove provider authenticity, notification delivery or
 scheduler availability; the live check above is a single manual run.
+
+<!-- pilot head-change 1 -->
