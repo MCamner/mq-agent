@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0–3 implementerade; etapp 3:s acceptans (uppdrag genom omstart) är inte verifierad live. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0–3 implementerade; etapp 5 pågår (deterministiska tester, pilotgränser och lokala negativa fall klara). Etapp 3:s acceptans (uppdrag genom omstart) är inte verifierad live. **Uppdaterad:** 2026-12-10.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -276,7 +276,7 @@ okontrollerat upprepad skrivning sker.
 
 ### Etapp 5 — Verifiering, pilot och leveransgräns
 
-* [ ] Kör deterministiska tester med falsk klocka och testadaptrar för
+* [x] Kör deterministiska tester med falsk klocka och testadaptrar för
   tillstånd, backoff, samtidighet, deadlines och notifieringar.
 * [ ] Kör ett kontrollerat liveprov: PR väntar på runner → kontroller passerar
   → bevakningen återupptas efter omstart → operatören får verifierad slutrapport.
@@ -284,10 +284,18 @@ okontrollerat upprepad skrivning sker.
   misslyckad/avbruten CI, diskfel och otillgänglig notifieringskanal.
 * [ ] Dokumentera uppmätt kontrollfördröjning, anropsmängd, återhämtningsutfall
   och eventuella leveransdubletter; sätt gränser före piloten och redovisa utfallet.
-* [ ] Registrera nya kontrakt och konsumenter i berörda repomanifest, med
+* [x] Registrera nya kontrakt och konsumenter i berörda repomanifest, med
   kontraktstester, CLI-hjälp och dokumentation innan funktionen deklareras klar.
 * [ ] Leverera MVP efter etapp 0–3 och deras pilotprov. Etapp 4 kräver en egen
   granskning och får inte blockera en användbar läsande första version.
+
+Läge 2026-12-10 ([plan](docs/plans/2026-12-10-durable-task-follow-up-phase5.md),
+[pilot](docs/DURABLE_TASK_FOLLOW_UP.md#pilot-phase-5)): diskfel rapporteras per
+uppdrag (#496); gränserna är satta före piloten och anropen räknas med en
+gh-shim (#497); offline, förlorad åtkomst, diskfel och otillgänglig
+notifieringskanal är provade lokalt (#498). Kvar: liveprov genom omstart med
+installerad schemaläggare, ändrad revision och misslyckad/avbruten CI mot
+GitHub, uppmätt fördröjning och dubletter, samt leverans av MVP.
 
 **Slutkriterium för MVP:** ett uttryckligen registrerat PR/CI-uppdrag överlever
 omstart, når sitt evidensbundna slutvillkor eller ett tydligt stopptillstånd,
