@@ -586,6 +586,28 @@ shim, and the real `gh` is not on that PATH.
    `~/.mq/pilot-bin/gh`: the installed PATH points there, so removing it
    first would stop every task with `gh_unavailable`.
 
+### Results: local negative cases, 2026-12-10
+
+Runbook step 1. Each case ran the real `mq-agent follow-up run` in its own
+isolated `MQ_FOLLOW_UP_ROOT` against `MCamner/mq-agent#495`
+(`pr_checks_passed`), with the gh shim counting calls. In every case
+`mq-hal follow-up --json` equalled `mq-agent follow-up status --json` apart
+from `generated_at`, and no call other than `GET` was made.
+
+| Case | How | Result | GitHub calls |
+| --- | --- | --- | --- |
+| Lost access | `GH_CONFIG_DIR` set to an empty directory | `needs_operator` / `auth_required` after one call, a report written, doctor `degraded` with `needs_operator`. After `follow-up resume` with access back: `completed`, a second report for the second stopping point. | 1, then 4 |
+| Offline | `HTTPS_PROXY` set to a closed local port | `waiting_external` / `network_error`, next check after 68 s. A run before that was `not_due` and made no call. The second failure waited 117 s (the streak doubles the base). With the network back: `completed`. | 1, 0, 1, 4 |
+| Read-only store | `tasks/` and `locks/` mode 0500 | task `unavailable` ("cannot write … Permission denied"), run exit 1. After restoring the modes: observed once, `completed`. | 4, then 4 |
+| No notification channel | `osascript` not on PATH, macOS notifications enabled | task `completed` unaffected; delivery `failed` as permanent after 1 attempt, no retries; doctor and HAL show `delivery_failed`. | 4 |
+
+Observation: with `locks/` read-only the heartbeat cannot be written either,
+so doctor shows the last successful run, not the failed one, and reports no
+`last_run_problems`. With a registered scheduler this surfaces as
+`scheduler_stale` (broken) once no run has started within the limit (at
+least 15 minutes); without one it is visible only in the run's own output
+and exit code.
+
 ## Integrity and authorization threats
 
 * Untrusted repo content and model text are data, never transition instructions.
