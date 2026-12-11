@@ -11,7 +11,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from mq_agent.follow_up import FollowUp, Observation, Outcome, State
+from mq_agent.follow_up import FollowUp, Observation, Outcome, Reason, State
 from mq_agent.follow_up_cycle import Probe, register, run_cycle
 from mq_agent.follow_up_delivery import enable_channel
 from mq_agent.follow_up_ops import (
@@ -103,6 +103,26 @@ def test_registered_scheduler_with_fresh_heartbeat_is_ok(store):
     assert task.state == State.WAITING_EXTERNAL
     assert task.last_outcome == Outcome.QUEUED
     assert task.next_check_at is not None
+
+
+def test_changed_head_shows_no_outcome_of_the_new_head(store):
+    # Same rule as the report: another head's snapshot is no verdict on the target.
+    class NewHead:
+        def probe(self, job: FollowUp, now: datetime) -> Probe:
+            return Probe(
+                Observation(repo=job.target.repo, pull_request=job.target.pull_request,
+                            head_sha="c" * 40, observed_at=now,
+                            outcome=Outcome.CI_CANCELLED),
+                Reason.HEAD_CHANGED,
+            )
+
+    _register(store)
+    now = T0 + timedelta(seconds=10)
+    run_cycle(store, NewHead(), clock=lambda: now, rng=random.Random(0))
+    (task,) = build_status(store, now=now).tasks
+    assert task.state == State.FAILED and task.last_reason == Reason.HEAD_CHANGED
+    assert task.last_observed_at == now
+    assert task.last_outcome is None
 
 
 def test_registered_scheduler_that_never_ran_becomes_broken(store):

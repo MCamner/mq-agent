@@ -108,6 +108,30 @@ def test_operator_report_lists_remaining_obstacles_and_no_verified_revision():
     assert should_notify(report)
 
 
+def test_changed_head_report_carries_no_verdict_about_another_revision():
+    # A snapshot of a different head is not evidence about the target.
+    new = "c" * 40
+    replaced = job(
+        state="failed",
+        last_observation=observation(
+            head_sha=new,
+            outcome="ci_cancelled",
+            checks=[{"name": "test", "sha": new, "result": "cancelled", "run_id": 12,
+                     "completed_at": NOW.isoformat()}],
+        ),
+    )
+    report = build_report(replaced, reason=Reason.HEAD_CHANGED, generated_at=NOW)
+    assert report.reason == Reason.HEAD_CHANGED
+    assert report.outcome is None
+    assert report.checks == () and report.blocking_checks == ()
+    assert report.observed_at == NOW
+    urls = [item.url for item in report.evidence]
+    assert urls == [
+        "https://github.com/MCamner/mq-agent/pull/7",
+        f"https://github.com/MCamner/mq-agent/commit/{HEAD}",
+    ]
+
+
 def test_operator_cancel_gets_a_report_but_no_notification():
     cancelled = job(state="cancelled", last_observation=None)
     report = build_report(cancelled, reason=Reason.OPERATOR_CANCEL, generated_at=NOW)

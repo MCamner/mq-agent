@@ -169,6 +169,9 @@ class GitHubObserver:
             # A merge goal is not a CI claim; requirement discovery is not needed.
             outcome = Outcome.PR_MERGED if merged else Outcome.RUNNING
             return Probe(observation(outcome), stop)
+        if stop == Reason.HEAD_CHANGED:
+            # The new head's CI is no evidence about the target; do not read it.
+            return Probe(observation(Outcome.RUNNING), stop)
 
         try:
             required, base_sha = self._required(repo, base)

@@ -205,6 +205,21 @@ def test_changed_head_and_closed_pr_are_reported():
     assert result.reason == Reason.PR_CLOSED_UNMERGED
 
 
+@pytest.mark.parametrize("completion", ["pr_checks_passed", "main_verified"])
+def test_changed_head_stops_without_reading_the_new_heads_checks(completion):
+    # The new head's CI says nothing about the target; do not fetch or keep it.
+    new = "c" * 40
+    responses = world(head=new, check_sha=new,
+                      runs=[run("test", sha=new, conclusion="cancelled")])
+    result, gh = probe(responses, completion)
+    assert result.reason == Reason.HEAD_CHANGED
+    assert gh.calls == [f"repos/{REPO}/pulls/7"]
+    obs = result.observation
+    assert obs.head_sha == new
+    assert obs.checks == () and obs.required_checks == ()
+    assert obs.outcome == Outcome.RUNNING
+
+
 @pytest.mark.parametrize(
     "kind,outcome,reason",
     [
