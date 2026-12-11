@@ -132,6 +132,53 @@ def test_changed_head_report_carries_no_verdict_about_another_revision():
     ]
 
 
+@pytest.mark.parametrize(
+    "reason",
+    [
+        Reason.REQUIREMENTS_UNKNOWN,
+        Reason.NO_REQUIRED_CHECKS,
+        Reason.UNSUPPORTED_CHECK_IDENTITY,
+        Reason.AMBIGUOUS_CHECK_IDENTITY,
+    ],
+)
+def test_unread_requirements_report_no_ci_outcome(reason):
+    # The adapter stopped before it could read CI; its "running" is a placeholder.
+    stopped = job(
+        state="needs_operator",
+        last_observation=observation(
+            outcome="running", requirements_complete=False, required_checks=[], checks=[]
+        ),
+    )
+    report = build_report(stopped, reason=reason, generated_at=NOW)
+    assert report.outcome is None
+    assert report.observed_at == NOW
+
+
+def test_a_read_error_outcome_is_still_reported():
+    # Not a CI verdict, but a true statement about the read: keep it.
+    stopped = job(
+        state="needs_operator",
+        last_observation=observation(
+            outcome="auth_required", requirements_complete=False, required_checks=[], checks=[]
+        ),
+    )
+    report = build_report(stopped, reason=Reason.AUTH_REQUIRED, generated_at=NOW)
+    assert report.outcome == "auth_required"
+
+
+def test_a_merge_goal_keeps_its_not_merged_outcome():
+    # pr_merged reads no CI, so its "running" means "not merged", not a placeholder.
+    closed = job(
+        state="failed",
+        completion="pr_merged",
+        last_observation=observation(
+            outcome="running", requirements_complete=False, required_checks=[], checks=[]
+        ),
+    )
+    report = build_report(closed, reason=Reason.PR_CLOSED_UNMERGED, generated_at=NOW)
+    assert report.outcome == "running"
+
+
 def test_operator_cancel_gets_a_report_but_no_notification():
     cancelled = job(state="cancelled", last_observation=None)
     report = build_report(cancelled, reason=Reason.OPERATOR_CANCEL, generated_at=NOW)

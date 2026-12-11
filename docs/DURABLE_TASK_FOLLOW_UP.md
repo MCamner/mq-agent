@@ -332,6 +332,10 @@ match `https://github.com/<owner>/<repo>/(pull|commit|runs)/...`.
 When the PR's head is no longer the target (`head_changed`), the report has
 no outcome, checks or check links: the new head's CI says nothing about the
 target, and the observer stops after reading the pull request.
+When the observer stops before it has read CI (`requirements_unknown`,
+`no_required_checks`, `unsupported_check_identity`,
+`ambiguous_check_identity`), the report and `follow-up status` show no
+outcome either: the snapshot's `running` is the observer's placeholder.
 
 The report id is a hash of task id, state and the time of that state change.
 The same stopping point always gives the same id, and a report file is

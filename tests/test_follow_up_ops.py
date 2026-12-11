@@ -125,6 +125,26 @@ def test_changed_head_shows_no_outcome_of_the_new_head(store):
     assert task.last_outcome is None
 
 
+def test_unread_requirements_show_no_placeholder_outcome(store):
+    # Same rule as the report: an adapter that never read CI gives no outcome.
+    class NoRequired:
+        def probe(self, job: FollowUp, now: datetime) -> Probe:
+            return Probe(
+                Observation(repo=job.target.repo, pull_request=job.target.pull_request,
+                            head_sha=job.target.head_sha, observed_at=now,
+                            outcome=Outcome.RUNNING),
+                Reason.NO_REQUIRED_CHECKS,
+            )
+
+    _register(store)
+    now = T0 + timedelta(seconds=10)
+    run_cycle(store, NoRequired(), clock=lambda: now, rng=random.Random(0))
+    (task,) = build_status(store, now=now).tasks
+    assert task.state == State.NEEDS_OPERATOR
+    assert task.last_reason == Reason.NO_REQUIRED_CHECKS
+    assert task.last_outcome is None
+
+
 def test_registered_scheduler_that_never_ran_becomes_broken(store):
     register_scheduler(store, interval_seconds=300, now=T0)
     assert build_status(store, now=T0 + timedelta(minutes=5)).scheduler.state == "never_ran"
