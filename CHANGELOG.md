@@ -15,6 +15,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   push to `main`. It was skipped there, so a merge commit never got a result
   for it and `mq-agent follow-up --completion main_verified` always stopped
   as `needs_operator` / `ci_cancelled` for mq-agent.
+- A follow-up report and `follow-up status` no longer show `running` as the
+  outcome when the observer stopped before reading CI
+  (`requirements_unknown`, `no_required_checks`,
+  `unsupported_check_identity`, `ambiguous_check_identity`). That `running`
+  was a placeholder, not an observation; these stops now show no outcome.
 
 ## [v1.42.0] — 2026-12-11
 

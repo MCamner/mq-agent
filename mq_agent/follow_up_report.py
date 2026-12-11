@@ -156,6 +156,22 @@ def _verified_revision(job: FollowUp) -> str | None:
     return observation.merge_sha if observation else None
 
 
+def reported_outcome(job: FollowUp) -> Outcome | None:
+    """The last outcome as a claim about the target, or None if it is none."""
+    observation = job.last_observation
+    if observation is None or observation.head_sha != job.target.head_sha:
+        # A snapshot of another head says nothing about the target.
+        return None
+    if (
+        observation.outcome == Outcome.RUNNING
+        and not observation.requirements_complete
+        and job.completion != Completion.PR_MERGED
+    ):
+        # The adapter stopped before it read CI; "running" is its placeholder.
+        return None
+    return observation.outcome
+
+
 def build_report(
     job: FollowUp, *, reason: Reason | None, generated_at: datetime
 ) -> FollowUpReport:
@@ -200,7 +216,7 @@ def build_report(
             "verified_revision": revision,
             "result_at": job.updated_at,
             "observed_at": observation.observed_at if observation else None,
-            "outcome": observation.outcome if observation and about_target else None,
+            "outcome": reported_outcome(job),
             "checks": checks,
             "blocking_checks": blocking,
             "evidence": evidence,
