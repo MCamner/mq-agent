@@ -171,7 +171,9 @@ def build_report(
     ]
     checks: list[dict[str, object]] = []
     blocking: list[str] = []
-    if observation is not None:
+    # A snapshot of another head says nothing about the target: no verdict.
+    about_target = observation is not None and observation.head_sha == job.target.head_sha
+    if observation is not None and about_target:  # narrows the type for mypy
         by_name = {check.name: check for check in observation.checks}
         for name in observation.required_checks:
             check = by_name.get(name)
@@ -198,7 +200,7 @@ def build_report(
             "verified_revision": revision,
             "result_at": job.updated_at,
             "observed_at": observation.observed_at if observation else None,
-            "outcome": observation.outcome if observation else None,
+            "outcome": observation.outcome if observation and about_target else None,
             "checks": checks,
             "blocking_checks": blocking,
             "evidence": evidence,

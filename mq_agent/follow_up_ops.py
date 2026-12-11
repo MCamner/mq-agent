@@ -249,7 +249,10 @@ def _task_view(
         next_check_at=job.next_check_at,
         deadline=job.deadline,
         last_observed_at=observation.observed_at if observation else None,
-        last_outcome=observation.outcome if observation else None,
+        # Another head's snapshot is no verdict on the target (as in the report).
+        last_outcome=observation.outcome
+        if observation and observation.head_sha == job.target.head_sha
+        else None,
         last_reason=reason,
         report_id=report.report_id if report else None,
         deliveries=channels,

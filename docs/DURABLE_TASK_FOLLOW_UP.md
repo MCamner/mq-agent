@@ -328,6 +328,9 @@ observed, the required checks with results, the required checks that did not
 pass (`blocking_checks`), links to the PR, commit and check runs, the budget
 used and the deadline. Links are derived from validated identifiers and must
 match `https://github.com/<owner>/<repo>/(pull|commit|runs)/...`.
+When the PR's head is no longer the target (`head_changed`), the report has
+no outcome, checks or check links: the new head's CI says nothing about the
+target, and the observer stops after reading the pull request.
 
 The report id is a hash of task id, state and the time of that state change.
 The same stopping point always gives the same id, and a report file is
