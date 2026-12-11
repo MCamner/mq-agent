@@ -319,10 +319,11 @@ okontrollerat upprepad skrivning sker.
   `PUT /repos/O/R/pulls/N/merge` med `sha` nekas om headen har ändrats.
   Inbyggd auto-merge
   (`gh pr merge N --squash --auto --match-head-commit SHA`) täcker
-  head-bindning, branchskydd och obligatoriska checks utan admin-bypass,
-  återkallelse (`--disable-auto`) och exakt en skrivning. Lokal
-  krasch-och-retry uppstår inte, eftersom GitHub utför skrivningen.
-  Auto-merge saknar giltighetstid och lokal journal.
+  branchskydd och obligatoriska checks utan admin-bypass, återkallelse
+  (`--disable-auto`) och exakt en skrivning. Lokal krasch-och-retry uppstår
+  inte, eftersom GitHub utför skrivningen. Auto-merge binder däremot bara
+  headen när den slås på (se provet nedan), och saknar giltighetstid och
+  lokal journal.
 * MVP:ns invariant står kvar: bevakaren (`follow-up run`) skriver aldrig. Om
   en egen skrivväg byggs blir den ett separat kommando med en egen
   godkännandepost, inte en del av bevakningscykeln.
@@ -330,12 +331,26 @@ okontrollerat upprepad skrivning sker.
   nå klart för mq-agent så länge `Contract and release gates (CI mode)`
   hoppas över vid push till `main`. Det behöver rättas först.
 
-Nästa steg: auto-merge är påslaget i mq-agent sedan 2026-12-11 (`allow_auto_merge`)
-för ett prov på några PR:er. Provet ska visa om merge väntar på alla
-obligatoriska checks, om en ny commit efter `--auto` stoppar den och om
-`--disable-auto` fungerar som återkallelse. En egen godkännande- och
-skrivväg i mq-mcp och mq-agent byggs bara om provet lämnar ett konkret
-behov som auto-merge inte täcker.
+**Prov med auto-merge 2026-12-11** (`allow_auto_merge` påslaget i mq-agent):
+
+| Fråga | Utfall |
+| --- | --- |
+| Väntar merge på alla obligatoriska checks? | Ja. #507 mergades 8 s efter den sista, macOS-grinden, och inte när `smoke` och `test` blev gröna 18–22 min tidigare. |
+| Stoppar en ny commit efter `--auto` mergen? | **Nej.** På slit-PR:en #508 slogs auto-merge på för commit 1; en ny commit pushad 2 s senare lämnade auto-merge påslagen, utan `AutoMergeDisabledEvent`. GitHub hade mergat den nya headen när den blev grön. |
+| Nekas `--match-head-commit` med en gammal SHA? | Ja, när auto-merge slås på: `expected head oid does not match the current head oid`. |
+| Fungerar `--disable-auto` som återkallelse? | Ja, omedelbart. |
+
+Slutsats: auto-merge räcker för ”merga när kontrollerna passerat” bara om
+ingen ny commit pushas efter att den slagits på. `--match-head-commit`
+kontrolleras när auto-merge slås på, inte vid själva mergen, så kravet
+”ny PR-head kräver ny prövning” uppfylls inte. Den som pushar till en PR
+med auto-merge påslagen måste först stänga av den med `--disable-auto`.
+
+Nästa steg: en head-bunden merge kräver `PUT /repos/O/R/pulls/N/merge` med
+`sha` i skrivögonblicket. Det är den skrivväg en egen godkänd
+fortsättningsåtgärd skulle bygga på: ett verktyg i mq-mcp och en separat
+godkännandepost i mq-agent enligt punkterna ovan. Fram till dess gäller
+auto-merge med regeln ovan.
 
 ### Etapp 5 — Verifiering, pilot och leveransgräns
 
