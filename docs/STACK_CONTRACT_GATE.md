@@ -344,9 +344,11 @@ In CI mode:
 
 The repo ships `.github/workflows/mq-stack-gate.yml` with two jobs:
 
-* **`pr-gate`** (pull requests) — fast, isolated: runs both gates with `--ci`
-  so the PR is judged only on the mq-agent checkout. Unrelated drift in a
-  sibling repo cannot fail an mq-agent PR.
+* **`pr-gate`** (pull requests and push to `main`) — fast, isolated: runs
+  both gates with `--ci` so the PR is judged only on the mq-agent checkout.
+  Unrelated drift in a sibling repo cannot fail an mq-agent PR. It is a
+  required check, so it also runs on the merge commit; without it a merge
+  commit cannot be verified (`mq-agent follow-up --completion main_verified`).
 * **`full-stack-gate`** (push to `main`, nightly cron, manual dispatch) —
   checks out every MQ stack repo, links them into the expected home layout,
   and runs both gates without `--ci`, validating the whole stack.

@@ -226,8 +226,9 @@ Samma uppdrag fortsätter från sparat läge utan dubbla observationer eller skr
 
 Implementerat som `mq-agent follow-up` med `follow_up_store.py`, `follow_up_cycle.py`
 och `follow_up_github.py`; se [Phase 1](docs/DURABLE_TASK_FOLLOW_UP.md#phase-1--persistent-read-only-watcher).
-Liveprov 2026-12-10: `main_verified` kan inte uppnås för mq-agent eftersom den
-obligatoriska kontrollen `Contract and release gates (CI mode)` hoppas över vid push till `main`.
+Liveprov 2026-12-10: `main_verified` kunde inte uppnås för mq-agent eftersom den
+obligatoriska kontrollen `Contract and release gates (CI mode)` hoppades över vid push till `main`.
+Rättat 2026-12-11: jobbet körs nu även vid push till `main`.
 
 ### Etapp 2 — Slutrapport och pålitlig notifiering
 
@@ -327,9 +328,9 @@ okontrollerat upprepad skrivning sker.
 * MVP:ns invariant står kvar: bevakaren (`follow-up run`) skriver aldrig. Om
   en egen skrivväg byggs blir den ett separat kommando med en egen
   godkännandepost, inte en del av bevakningscykeln.
-* Verifiering av `main` efter merge vilar på `main_verified`, som inte kan
-  nå klart för mq-agent så länge `Contract and release gates (CI mode)`
-  hoppas över vid push till `main`. Det behöver rättas först.
+* Verifiering av `main` efter merge vilar på `main_verified`. För mq-agent
+  krävde det att `Contract and release gates (CI mode)` även kör vid push
+  till `main`; rättat 2026-12-11.
 
 **Prov med auto-merge 2026-12-11** (`allow_auto_merge` påslaget i mq-agent):
 
