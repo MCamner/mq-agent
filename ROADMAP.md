@@ -95,6 +95,36 @@ reconsideration record is in
 | v1.32.0 | Canary v2 | Released v1.32.0 |
 | v1.33.0 | Policy Registry v2 | Released v1.33.0 |
 
+## Proposed — mq-eval: oberoende testbänk för agentresultat
+
+**Status:** roadmap klar; implementation inte påbörjad. **Uppdaterad:** 2026-12-10.
+**Ägare:** `mq-agent` under inkubation; föreslaget eget repo `mq-eval` efter
+verifierad prototyp. Ingen release eller leveransdag är beslutad.
+
+**Mål:** jämför modell-, prompt- och retrievalkonfigurationer på samma
+versionsbundna uppgifter med exekverbara facit. Befintlig feedback-F3 behåller
+metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
+
+* [ ] Etapp 0: förankra ansvar, proveniens och gemensamma eval-kontrakt hos
+  kanonisk ägare före konsumentimplementation.
+* [ ] Etapp 1: bygg kodgranskning, CI-felsökning och dokumentationskontroll med
+  facit, negativa kontrollfall och testade verifierare.
+* [ ] Etapp 2: kör två lokala deterministiska adaptrar på identiska underlag;
+  bevisa att planterad regression upptäcks och fatta beslut om eget repo.
+* [ ] Etapp 3: paketera fristående `mq-eval`, offline-CI, JSON-resultat och
+  releasegate; föreslagen första version är v0.1.0 efter godkända kriterier.
+* [ ] Etapp 4: genomför en separat beställd modellpilot med fast budget,
+  samtliga försök redovisade och avgränsade slutsatser.
+* [ ] Etapp 5: inför läsande resultatkonsumtion i `mq-agent`; syntetiska
+  benchmarkresultat får aldrig räknas som produktionsutfall eller aktivera policy.
+
+**Klart när:** samma uppgiftsunderlag ger reproducerbar verifiering som upptäcker
+avsiktlig försämring; saknad eller ojämförbar evidens blir aldrig en förbättring.
+**Start:** etapp 0, därefter tre lokala uppgifter; inget nytt fjärrrepo behövs först.
+
+Detaljer, föreslagna filer, testgates och rollback:
+[MQ-eval implementation plan](docs/plans/2026-12-10-mq-eval-roadmap.md).
+
 ## Planned — Durable Task Follow-up
 
 **Status:** MVP släppt i v1.42.0 (etapp 0–3 och etapp 5:s pilot). Etapp 4, godkända fortsättningsåtgärder, är planerad utan version. **Uppdaterad:** 2026-12-11.
