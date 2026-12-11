@@ -28,6 +28,13 @@ def approval_context(positive_proposals):  # noqa: F811 - imported pytest fixtur
     )
 
 
+# The real keyword worker starts a Python process that imports mq_agent;
+# ~0.3 s locally, but several seconds on a loaded CI runner. Tests that
+# expect HYBRID give it a budget no runner load reaches; the fallback on a
+# missed budget is tested separately with a stubbed or sleeping worker.
+WORKER_BUDGET_MS = 60_000
+
+
 def _approve(context, **changes):
     from mq_agent.memory.hybrid_runtime import approve_hybrid_policy
 
@@ -333,7 +340,7 @@ def test_consumer_default_is_active_only_and_preserves_active_result(
 
 
 def test_consumer_uses_approved_keyword_refs_without_writing_state(approval_context):
-    receipt = _approve(approval_context, optional_timeout_ms=5000)
+    receipt = _approve(approval_context, optional_timeout_ms=WORKER_BUDGET_MS)
     root = approval_context["state_root"]
     before = {p: p.read_bytes() for p in root.rglob("*.json")}
     result = _retrieve(approval_context, receipt)
@@ -438,7 +445,7 @@ def test_consumer_keyword_worker_has_real_deadline(approval_context, monkeypatch
 
     def delayed(*args, **kwargs):
         return original(
-            [sys.executable, "-c", "import time; time.sleep(5)"],
+            [sys.executable, "-c", "import time; time.sleep(60)"],
             capture_output=True,
             text=True,
             timeout=kwargs["timeout"],
@@ -447,7 +454,9 @@ def test_consumer_keyword_worker_has_real_deadline(approval_context, monkeypatch
     monkeypatch.setattr(hybrid_runtime.subprocess, "run", delayed)
     start = time.monotonic()
     result = _retrieve(approval_context, receipt)
-    assert time.monotonic() - start < 2
+    # Without a real deadline this takes the child's 60 s; the margin absorbs
+    # a loaded runner's process start and approval checks.
+    assert time.monotonic() - start < 30
     assert result["trace"]["fallback_reason"] == "optional-timeout"
     assert result["mode"] == "ACTIVE_ONLY"
 
@@ -461,7 +470,7 @@ def test_consumer_cli_default_opt_in_fallback_and_active_failure(
     from mq_agent.memory import hybrid_runtime
 
     monkeypatch.setattr(hybrid_runtime, "_now", lambda value: value or NOW)
-    receipt = _approve(approval_context, optional_timeout_ms=5000)
+    receipt = _approve(approval_context, optional_timeout_ms=WORKER_BUDGET_MS)
     monkeypatch.setattr(
         "mq_agent.memory.hybrid_retrieval._default_active_search",
         lambda query: {"results": [{"id": "active-1"}]},
