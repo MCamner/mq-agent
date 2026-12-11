@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/MCamner/mq-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/MCamner/mq-agent/actions)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-v1.41.0-brightgreen)](https://mcamner.github.io/mq-agent/)
+[![Status](https://img.shields.io/badge/status-v1.42.0-brightgreen)](https://mcamner.github.io/mq-agent/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://mcamner.github.io/mq-agent/)
 
 Terminal-native AI agent orchestrator for the mq ecosystem.
@@ -411,9 +411,12 @@ workflow run state instead of capturing conversations or cloning runtime state.
 
 ## Durable Task Follow-up status
 
-Phases 0–2 are implemented: the contract, a persistent, read-only PR/CI
-watcher, and reports with opt-in macOS notification. `mq-agent follow-up run`
-performs one bounded cycle and exits; nothing schedules it yet. See [the contract](docs/DURABLE_TASK_FOLLOW_UP.md)
+Released as a read-only MVP in v1.42.0. Phases 0–3 are implemented: the
+contract, a persistent, read-only PR/CI watcher, reports with opt-in macOS
+notification, and status, doctor and launchd scheduling. `mq-agent follow-up
+run` performs one bounded cycle and exits; `mqlaunch follow-up install`
+(macos-scripts) schedules it, and `mq-hal follow-up` shows it. The phase 5
+pilot ran through a restart within all limits. See [the contract](docs/DURABLE_TASK_FOLLOW_UP.md)
 and [the phased roadmap](ROADMAP.md#planned--durable-task-follow-up).
 
 - [x] packaged `mq.follow-up.v1` schema and immutable bounded Python records
@@ -466,6 +469,25 @@ perception extraction.
 - [x] Codex and Claude consume the same mq-mcp `review_perception` tool
 - [x] receipts contain references only — no image bytes, OCR body, regions or
   local image paths
+
+## v1.42.0 status
+
+v1.42.0 adds Durable Task Follow-up as a read-only MVP and makes
+`release-check` run each repository's own gate.
+
+- [x] `mq-agent follow-up create` registers a PR once; a scheduler runs
+  `follow-up run`, so the task survives closed chats and restarts (#491, #492)
+- [x] completion is bound to the exact head SHA; every GitHub call is a `GET`,
+  and the watcher never writes (#491, #492)
+- [x] one report per stop and an opt-in macOS notification with its own
+  retry queue (#493)
+- [x] `follow-up status --json` and `doctor` for mq-hal and launchd
+  scheduling via `mqlaunch follow-up install` (#494)
+- [x] pilot through a restart within all limits set beforehand: stop latency
+  15–259 s against 360 s, at most 4 `GET` per observation, no duplicate
+  observations (#496–#503)
+- [x] `release-check` runs `release-check.sh` when the repo has one, and
+  never reports ready for a plan that did not execute (#470–#487)
 
 ## v1.41.0 status
 
