@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0–3 implementerade; etapp 5 pågår (deterministiska tester, pilotgränser och lokala negativa fall klara). Etapp 3:s acceptans (uppdrag genom omstart) är inte verifierad live. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0–3 implementerade och etapp 3:s acceptans verifierad live; etapp 5:s pilot klar inom alla gränser. Kvar: leverans av MVP. **Uppdaterad:** 2026-12-11.
 **Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
 
 ### Problem och mål
@@ -250,8 +250,9 @@ Implementerat i tre repon: mq-agent (#494) ger `follow-up status --json`
 `mqlaunch follow-up install|enable|disable|uninstall` för LaunchAgenten
 `se.mq.follow-up`; `mq-hal` (#79) ger den läsande vyn `mq-hal follow-up`. Se
 [Operations](docs/DURABLE_TASK_FOLLOW_UP.md#operations-phase-3) för vila,
-felsökning och bortkoppling. Kvar för acceptans: en live-körning där ett uppdrag
-följs genom omstart med installerad agent och HAL jämförs med mq-agent.
+felsökning och bortkoppling. Acceptansen verifierades live 2026-12-10 (#499):
+två uppdrag följdes genom omstart med installerad agent, utan manuellt steg,
+och HAL visade samma tillstånd som mq-agent.
 
 ### Etapp 4 — Godkända fortsättningsåtgärder
 
@@ -278,11 +279,11 @@ okontrollerat upprepad skrivning sker.
 
 * [x] Kör deterministiska tester med falsk klocka och testadaptrar för
   tillstånd, backoff, samtidighet, deadlines och notifieringar.
-* [ ] Kör ett kontrollerat liveprov: PR väntar på runner → kontroller passerar
+* [x] Kör ett kontrollerat liveprov: PR väntar på runner → kontroller passerar
   → bevakningen återupptas efter omstart → operatören får verifierad slutrapport.
-* [ ] Prova negativa fall: offline, förlorad åtkomst, ändrad revision,
+* [x] Prova negativa fall: offline, förlorad åtkomst, ändrad revision,
   misslyckad/avbruten CI, diskfel och otillgänglig notifieringskanal.
-* [ ] Dokumentera uppmätt kontrollfördröjning, anropsmängd, återhämtningsutfall
+* [x] Dokumentera uppmätt kontrollfördröjning, anropsmängd, återhämtningsutfall
   och eventuella leveransdubletter; sätt gränser före piloten och redovisa utfallet.
 * [x] Registrera nya kontrakt och konsumenter i berörda repomanifest, med
   kontraktstester, CLI-hjälp och dokumentation innan funktionen deklareras klar.
@@ -293,9 +294,13 @@ Läge 2026-12-10 ([plan](docs/plans/2026-12-10-durable-task-follow-up-phase5.md)
 [pilot](docs/DURABLE_TASK_FOLLOW_UP.md#pilot-phase-5)): diskfel rapporteras per
 uppdrag (#496); gränserna är satta före piloten och anropen räknas med en
 gh-shim (#497); offline, förlorad åtkomst, diskfel och otillgänglig
-notifieringskanal är provade lokalt (#498). Kvar: liveprov genom omstart med
-installerad schemaläggare, ändrad revision och misslyckad/avbruten CI mot
-GitHub, uppmätt fördröjning och dubletter, samt leverans av MVP.
+notifieringskanal är provade lokalt (#498). Liveprovet 2026-12-10 (#499)
+klarade omstart med installerad schemaläggare. Ändrad revision samt
+misslyckad och avbruten CI provades mot GitHub (#500, #501). Alla gränser
+hölls: stoppfördröjning 15–259 s (gräns 360 s), högst 4 `GET` per
+observation, inga dubbla observationer, en rapport per stopp och en notis per
+rapport. Piloten hittade att `head_changed`-rapporten bar den nya headens
+CI-utfall; rättat i #502. Kvar: leverans av MVP.
 
 **Slutkriterium för MVP:** ett uttryckligen registrerat PR/CI-uppdrag överlever
 omstart, når sitt evidensbundna slutvillkor eller ett tydligt stopptillstånd,

@@ -613,12 +613,58 @@ and exit code.
 
 ### Results: positive pilot, 2026-12-10
 
-Runbook step 2. Setup: the scheduler installed with
+Runbook steps 2 and 3. Setup: the scheduler installed with
 `mqlaunch follow-up install --interval 300`, the gh shim first on the
-LaunchAgent's PATH, `macos_notification` enabled, the real store. The pilot
-PR is the pull request that adds this section; it carries one
-`pr_checks_passed` task and one `pr_merged` task. The operator restarts the
-Mac while CI runs. Measured results are added when the pilot ends.
+LaunchAgent's PATH, `macos_notification` enabled, the real store.
+
+Install from a non-interactive shell and check the result with
+`plutil -p ~/Library/LaunchAgents/se.mq.follow-up.plist`. A first install
+through `zsh -ic` let `.zshrc` rebuild PATH, so the plist got
+`/opt/homebrew/bin` instead of the shim directory.
+
+**Positive pilot**, `MCamner/mq-agent#499` (docs only, head `f5a250c`): one
+`pr_checks_passed` task and one `pr_merged` task, created at 21:16:39Z. The
+Mac booted again at 21:18:32Z, while `test` and the macOS gate were still
+running. The first scheduler run after login was at 21:24:08Z, with no manual
+step. Both tasks went on from their saved state.
+
+| Task | Observations | Stop | Latency |
+| --- | --- | --- | --- |
+| `pr_checks_passed` | 3 (21:24, 21:29, 21:34) | `completed` / `completion_verified` | 236 s: last required check done 21:30:28Z, result 21:34:24Z |
+| `pr_merged` | 9, every 5 minutes through the restart | `completed` / `completion_verified` | 165 s: `merged_at` 22:02:01Z, result 22:04:46Z |
+
+**GitHub-side negative cases**, throwaway draft PRs `#500` and `#501`,
+closed unmerged and their branches deleted afterwards:
+
+| Case | How | Stop | Latency |
+| --- | --- | --- | --- |
+| Changed revision | second commit pushed to `#500` at 23:11:07Z | `failed` / `head_changed` | 259 s from the push |
+| Cancelled CI | `gh run cancel` on `#500`'s second head; required checks cancelled by 23:11:38Z | `needs_operator` / `ci_cancelled` | 225 s |
+| Failing required check | `#501` with a deliberately failing test; `test` failed 23:15:14Z | `needs_operator` / `checks_failed` | 15 s |
+
+Each negative case stopped at its first observation. The `head_changed`
+report carried the new head's cancelled checks as its outcome; fixed in `#502`
+(the observer now stops after the pull request call, and the report and status
+show no outcome for another head). The two `needs_operator` tasks were then
+cancelled by the operator; their reports (`operator_cancel`) were written at
+the next run, without notifications.
+
+**Against the limits:**
+
+| Metric | Limit | Measured |
+| --- | --- | --- |
+| Stop latency, Mac awake | ≤ 360 s | 15–259 s over five stops |
+| GitHub calls per observation | ≤ 6, all `GET` | 4 for `pr_checks_passed`, 1 for `pr_merged`; after `#502`, 1 for `head_changed` |
+| Observations per task | ≤ `max_checks` | at most 9 of 1440 |
+| Duplicate observations after restart | 0 | 0; `checks_used` rose by one per observation in every journal |
+| Reports per stopping point | exactly 1 | 7 reports for 7 stopping points |
+| Notifications per report | 1 | 5 for the 5 notifying reports, each delivered at the first attempt; none for cancellations |
+| Recovery after restart | first run after login, no manual step | yes, 5.6 minutes after boot |
+| Writes to GitHub by the watcher | 0 | 0; 33 calls in the shim log, all `GET`, no `CMD` row |
+
+After each stop and after the cleanup, `mq-hal follow-up --json` equalled
+`mq-agent follow-up status --json` apart from `generated_at`. The scheduler's
+error log stayed empty. No limit was exceeded.
 
 ## Integrity and authorization threats
 
