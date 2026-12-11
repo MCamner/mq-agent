@@ -97,8 +97,8 @@ reconsideration record is in
 
 ## Planned — Durable Task Follow-up
 
-**Status:** etapp 0–3 implementerade och etapp 3:s acceptans verifierad live; etapp 5:s pilot klar inom alla gränser. Kvar: leverans av MVP. **Uppdaterad:** 2026-12-11.
-**Ägare:** `mq-agent`. Ingen version eller leveransdag är tilldelad.
+**Status:** MVP släppt i v1.42.0 (etapp 0–3 och etapp 5:s pilot). Etapp 4, godkända fortsättningsåtgärder, är planerad utan version. **Uppdaterad:** 2026-12-11.
+**Ägare:** `mq-agent`.
 
 ### Problem och mål
 
@@ -287,7 +287,7 @@ okontrollerat upprepad skrivning sker.
   och eventuella leveransdubletter; sätt gränser före piloten och redovisa utfallet.
 * [x] Registrera nya kontrakt och konsumenter i berörda repomanifest, med
   kontraktstester, CLI-hjälp och dokumentation innan funktionen deklareras klar.
-* [ ] Leverera MVP efter etapp 0–3 och deras pilotprov. Etapp 4 kräver en egen
+* [x] Leverera MVP efter etapp 0–3 och deras pilotprov. Etapp 4 kräver en egen
   granskning och får inte blockera en användbar läsande första version.
 
 Läge 2026-12-10 ([plan](docs/plans/2026-12-10-durable-task-follow-up-phase5.md),
@@ -300,7 +300,7 @@ misslyckad och avbruten CI provades mot GitHub (#500, #501). Alla gränser
 hölls: stoppfördröjning 15–259 s (gräns 360 s), högst 4 `GET` per
 observation, inga dubbla observationer, en rapport per stopp och en notis per
 rapport. Piloten hittade att `head_changed`-rapporten bar den nya headens
-CI-utfall; rättat i #502. Kvar: leverans av MVP.
+CI-utfall; rättat i #502. MVP:n släpptes i v1.42.0.
 
 **Slutkriterium för MVP:** ett uttryckligen registrerat PR/CI-uppdrag överlever
 omstart, når sitt evidensbundna slutvillkor eller ett tydligt stopptillstånd,

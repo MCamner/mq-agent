@@ -9,8 +9,40 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v1.42.0] — 2026-12-11
+
 ### Added
 
+- `mq-agent follow-up`: Durable Task Follow-up, read-only MVP (#491–#494).
+  An operator registers a pull request once (`follow-up create`) with a goal:
+  `pr_checks_passed`, `pr_merged` or `main_verified`. The goal is bound to the
+  repo, the PR and its exact head SHA. `follow-up run` makes one bounded check
+  cycle over due tasks and exits; a scheduler calls it, so the task survives
+  closed chats, process exits and restarts. Every GitHub call is a `GET`. Green
+  checks on another SHA, missing or stale evidence, or incomplete required
+  checks never count as done. Transient errors back off with jitter, and an
+  obstacle the watcher cannot solve stops as `needs_operator` with a reason.
+  Also `list`, `show`, `pause`, `resume` and `cancel`. Store:
+  `~/.mq/follow-up/v1` (`MQ_FOLLOW_UP_ROOT`), atomic writes, per-task leases.
+  Contracts: `mq.follow-up.v1` and `mq.follow-up-event.v1`. Known limit:
+  `main_verified` cannot complete for mq-agent itself, because its required
+  check `Contract and release gates (CI mode)` is skipped on push to `main`.
+- Follow-up reports and notifications (#493): every stop gets one immutable
+  report (`follow-up report`, `mq.follow-up-report.v1`) with the goal, the
+  verified revision, result time, checks and evidence links. An opt-in macOS
+  notification (`follow-up notify enable macos_notification`) is queued
+  separately (`follow-up deliveries`, `mq.follow-up-delivery.v1`) with its own
+  retry budget; delivery is at least once.
+- `follow-up status --json` (`mq.follow-up-status.v1`) for mq-hal and scripts,
+  `follow-up doctor`, a run heartbeat, and `follow-up scheduler
+  register|unregister` for the launchd installer in macos-scripts (#494).
+  A disabled scheduler is reported as disabled, not broken.
+- `scripts/follow-up-gh-shim.sh`: a pilot-only `gh` wrapper that logs each
+  call's method and path before running the real `gh` (#497).
+- `release-check --dry-run/--no-dry-run`; steps execute only with
+  `--no-dry-run --approve` (#472).
+- `release-check` runs the repository's own `release-check.sh` when it has
+  one, with no planner, verifier or model call (#480, #486, #487).
 - `mq-agent route outcomes transfer [--confirm] [--json]` and
   `mq-agent route outcomes status [--json]`. The runtime outcome store is
   passed as the source to mqobsidian's write gate
@@ -42,6 +74,33 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   `export --apply` publishes the rescored bundle, a dry run only checks, and
   failed scoring skips it so published truth is never rebuilt from a failed
   run. A failed export fails the pipeline.
+
+### Fixed
+
+- Follow-up: a full disk or an unwritable store stops only the affected task
+  as `unavailable`, and the run exits 1 without a traceback. A journal write
+  that fails is rolled back to the last full line (#496).
+- Follow-up: when a PR's head changes, the report and status no longer show
+  the new head's CI as the target's outcome. The observer stops after the
+  pull request call (#502).
+- `release-check` never reports ready for a plan that did not execute (#471).
+  Release commands get a suite-length timeout (#474), every check runs
+  instead of stopping at the first failure (#482), and file discovery no
+  longer returns silent empty results (#476).
+- Planner: dependencies are referenced by step id, not position (#473); an
+  empty `for_each` means no dependency (#475); a `for_each` the tool cannot
+  bind is dropped from an otherwise complete call (#481).
+- Tools: `find_files` returns files, not directories (#478), supports `|`,
+  `{a,b}` and case-insensitive patterns (#479), and skips `.pytest_cache`
+  (#484). Tool paths resolve against the agent's working directory, not the
+  process cwd (#483).
+- The verifier sees the end of long results instead of a truncation flag
+  (#477).
+- Planner commands fail fast with a clear message when the local model is
+  unreachable, before an execution record is opened (#470).
+- Workflows judge step results by status, not by "fail" or "error" in the
+  output, and use the canonical mq-mcp endpoint (#489).
+- Contracts: routing producers are declared, and macOS CI is restored (#488).
 
 ## [v1.41.0] — 2026-11-16
 

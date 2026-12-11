@@ -18,11 +18,11 @@ Released: v1.35.0 — MCP tool contracts and evidence-gate hardening
 Next:     collect docs-review route evidence in the new era (10/route, 14 days)
 ```
 
-Planerat spår utan tilldelad version: [Durable Task Follow-up](../ROADMAP.md#planned--durable-task-follow-up).
-Etapp 0 är implementerad: [kontrakt, tillstånd och evidensregler](DURABLE_TASK_FOLLOW_UP.md).
-Beständig PR/CI-bevakning över omstart och notifiering återstår.
-Huvudroadmapen äger etapper, ansvar och checkboxar; den första versionen är
-läsande mot målrepo och externa tjänster. Godkända skrivåtgärder är en separat senare etapp.
+[Durable Task Follow-up](../ROADMAP.md#planned--durable-task-follow-up): läsande
+MVP släppt i v1.42.0, med beständig PR/CI-bevakning över omstart, rapporter och
+notifiering ([kontrakt och pilot](DURABLE_TASK_FOLLOW_UP.md)). Huvudroadmapen
+äger etapper, ansvar och checkboxar. Godkända skrivåtgärder (etapp 4) är en
+separat senare etapp utan version.
 
 Completed foundation:
 
