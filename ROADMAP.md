@@ -305,6 +305,38 @@ uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MV
 branchskydd och krasch efter extern effekt visar att ingen otillåten eller
 okontrollerat upprepad skrivning sker.
 
+**Bedömning 2026-12-11:** påbörja inte etappen som den är skriven.
+
+* Det finns ingen befintlig skrivgräns att återanvända för GitHub. Workflow-
+  runnern kör alltid läsande och nekar verktyg med `write` eller stegvis
+  godkännande (`mq_agent/workflows/policy.py`). Inget av mq-mcp:s 144 verktyg
+  mergar en PR. Ett mergeverktyg vore ny kod, och enligt ansvarsgränserna
+  hör det hemma i mq-mcp.
+* Det som går att återanvända är godkännandemönstret:
+  `hybrid_retrieval_approval` och `feedback_approval_v2` binder redan ett
+  godkännande till revision, fingeravtryck och giltighetstid, med återkallelse.
+* GitHub binder en merge till en exakt head på serversidan:
+  `PUT /repos/O/R/pulls/N/merge` med `sha` nekas om headen har ändrats.
+  Inbyggd auto-merge
+  (`gh pr merge N --squash --auto --match-head-commit SHA`) täcker
+  head-bindning, branchskydd och obligatoriska checks utan admin-bypass,
+  återkallelse (`--disable-auto`) och exakt en skrivning. Lokal
+  krasch-och-retry uppstår inte, eftersom GitHub utför skrivningen.
+  Auto-merge saknar giltighetstid och lokal journal.
+* MVP:ns invariant står kvar: bevakaren (`follow-up run`) skriver aldrig. Om
+  en egen skrivväg byggs blir den ett separat kommando med en egen
+  godkännandepost, inte en del av bevakningscykeln.
+* Verifiering av `main` efter merge vilar på `main_verified`, som inte kan
+  nå klart för mq-agent så länge `Contract and release gates (CI mode)`
+  hoppas över vid push till `main`. Det behöver rättas först.
+
+Nästa steg: auto-merge är påslaget i mq-agent sedan 2026-12-11 (`allow_auto_merge`)
+för ett prov på några PR:er. Provet ska visa om merge väntar på alla
+obligatoriska checks, om en ny commit efter `--auto` stoppar den och om
+`--disable-auto` fungerar som återkallelse. En egen godkännande- och
+skrivväg i mq-mcp och mq-agent byggs bara om provet lämnar ett konkret
+behov som auto-merge inte täcker.
+
 ### Etapp 5 — Verifiering, pilot och leveransgräns
 
 * [x] Kör deterministiska tester med falsk klocka och testadaptrar för
