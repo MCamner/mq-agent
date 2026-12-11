@@ -9,6 +9,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The required check `Contract and release gates (CI mode)` also runs on
+  push to `main`. It was skipped there, so a merge commit never got a result
+  for it and `mq-agent follow-up --completion main_verified` always stopped
+  as `needs_operator` / `ci_cancelled` for mq-agent.
+
 ## [v1.42.0] — 2026-12-11
 
 ### Added

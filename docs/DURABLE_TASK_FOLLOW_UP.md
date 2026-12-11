@@ -309,8 +309,9 @@ Run against `MCamner/mq-agent#491` in an isolated root:
   second process observed nothing more.
 * `main_verified` stopped as `needs_operator` / `ci_cancelled`: the required
   check `Contract and release gates (CI mode)` is skipped on the push to
-  `main`, and a skipped required check does not pass. With the current
-  workflows `main_verified` cannot complete for this repo.
+  `main`, and a skipped required check does not pass. With the workflows of
+  that day `main_verified` could not complete for this repo. Fixed
+  2026-12-11: the CI-mode job now also runs on push to `main`.
 * With the network forced offline, the task moved to `waiting_external` with
   backoff; a restarted process before the due time reported `not_due` and
   made no call.

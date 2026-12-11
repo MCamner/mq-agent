@@ -14,10 +14,12 @@ permissions:
 jobs:
   # Fast, isolated gate for pull requests: only the checkout itself is
   # validated; sibling repos are SKIPPED so unrelated drift in another
-  # stack repo cannot fail an mq-agent PR.
+  # stack repo cannot fail an mq-agent PR. It also runs on push to main:
+  # it is a required check, and a merge commit without it can never be
+  # verified (mq-agent follow-up --completion main_verified).
   pr-gate:
     name: Contract and release gates (CI mode)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
