@@ -97,7 +97,7 @@ reconsideration record is in
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
-**Status:** roadmap klar; implementation inte påbörjad. **Uppdaterad:** 2026-12-10.
+**Status:** etapp 0 påbörjad: inventering av befintliga kontrakt klar, inga scheman skrivna. **Uppdaterad:** 2026-12-12.
 **Ägare:** `mq-agent` under inkubation; föreslaget eget repo `mq-eval` efter
 verifierad prototyp. Ingen release eller leveransdag är beslutad.
 
