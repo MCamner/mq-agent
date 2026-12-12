@@ -54,8 +54,15 @@ metrikdeltan och relevansfixtures. Den ska inte implementeras igen. Nyttan här
 Följande är planerade kommandon, inte befintliga eller körda eval-funktioner.
 Från prototypens rot, och efter eventuell utbrytning från mq-evals rot:
 
+Etapp 0:s kontraktstester körs i `mqobsidian`:
+
 ```bash
-python3 -m pytest -q tests/test_contracts.py
+python3 -m pytest -q tests/test_eval_suite_contract.py tests/test_eval_result_contract.py
+```
+
+Prototypens tester från etapp 1:
+
+```bash
 python3 -m pytest -q tests/test_verifiers.py
 python3 -m pytest -q tests/test_runner.py tests/test_comparison.py
 python3 -m pytest -q
@@ -80,10 +87,12 @@ publicera en ny suiteversion. Ingen aktiv produktionspolicy behöver återställ
 **Planerade filer:**
 
 * `mq-agent`: `docs/plans/2026-12-10-mq-eval-roadmap.md`, `ROADMAP.md`.
-* `mqobsidian`: föreslagna nya `schemas/mq.eval-suite.v1.schema.json` och
-  `schemas/mq.eval-result.v1.schema.json`; exakt filnamn och ägarskap bekräftas
-  mot ägarrepots aktuella manifest före implementation.
-* Prototyp: `experiments/mq-eval/tests/test_contracts.py`.
+* `mqobsidian`: nya `schemas/mq.eval-suite.v1.json` och
+  `schemas/mq.eval-result.v1.json` (ägarrepots namnform `schemas/<namn>.v1.json`,
+  bekräftad mot `.mq/repo-contract.json` 2026-12-12), deklarerade i
+  `.mq/repo-contract.json`, dokumenterade och med CHANGELOG-post.
+* Kontraktstester i `mqobsidian`: `tests/test_eval_suite_contract.py` och
+  `tests/test_eval_result_contract.py`. Prototypens egna tester börjar i etapp 1.
 
 **Arbete:** inventera befintliga eval- och feedbackkontrakt; dokumentera återbruk
 eller motiverad avvikelse. Skriv positiva och negativa kontraktsfixtures först.
@@ -96,6 +105,36 @@ jämförbarhet; timeout och ogiltigt facit får inte bli godkänt resultat.
 **Acceptans:** fixtures visar att fel revision, okänd kontraktsversion och
 saknad proveniens avvisas. Ägarschema mergas före eventuell exakt vendoring.
 Inga ändringar av `mq.execution-outcome.v1` för att få in syntetiska benchmarkfall.
+
+### Inventering av befintliga kontrakt (2026-12-12)
+
+Läst, inte ändrat: `mq-agent` på `b278bc5` och `mqobsidian` på `b43be79`.
+
+| Behov | Finns redan | Beslut |
+| --- | --- | --- |
+| Suite bunden till version och innehållshash | `mq.hybrid-retrieval-suite.v1` saknar egen hash; evidence-set och challenge bär `suite_sha256`; F3 hashar relevansfixturen som sha256 av råbytes | Återbruk: suite bär id och version, resultatet bär `suite_sha256` av råbytes |
+| Målrepo på exakt revision och underlagshash | `snapshot` i `mq.feedback-experiment.v1` (`kind`, `ref`, `commit` med 7–40 hex); `evidence_boundary_sha256` | Återbruk av formen. Avvikelse: commit kräver 40 hex, eftersom en kort SHA kan bli tvetydig |
+| Runtimeidentitet | `runtime_fingerprint` i `mq.execution-outcome.v1`, en projektion av `runtime_identity` | Återbruk inline. `runtime_identity` ägs av `mq-agent`, och `$ref` över repogräns kräver register |
+| Körstatus, verifiering och jämförbarhet var för sig | `result` i execution-outcome; `verification.status` (`PASS`, `FAIL`, `SKIPPED`, `UNAVAILABLE`) i route-outcome; `valid` och `blocked_reasons` i feedback-comparison | Tre fält. Körstatus får egen enum med `timeout` och `error`; verifiering återbrukar route-outcomes enum; jämförbarhet återbrukar `valid` och `blocked_reasons`. Schemavillkor gör att timeout och ogiltigt facit aldrig ger `PASS` |
+| Okänd mätning frånvarande med orsak | `metric` i F3: `unavailable` tvingar null-värden via if/then | Återbruk av villkoret. Avvikelse: lägg till `reason`, som saknas i dag |
+| Jämförelse mellan konfigurationer | F3:s `verdict` och `mq_agent/feedback/evaluation.py` | Byggs inte om. Eval-result gäller ett case och en körning; jämförelse hör till etapp 2 och återbrukar F3:s vokabulär |
+| Negativa kontrollfall | `negative` i F3:s relevansfixture; `stale_refs` och `contradicted_refs` i hybridfixturen | Återbruk av begreppet |
+| Facits proveniens | Regel från hybridens evidensfas: agenten författar aldrig relevansmärkning | Nytt fält för vem som skrev facit. Agentförfattat facit räknas inte som evidens |
+| Begränsningar | `limitations` (minst en) i hybridens evidence-set | Återbruk |
+
+`mqobsidian` har redan `scripts/eval-retrieval.py`. Den mäter
+kontextblockurval från `feedback-signal.v1`, inte uppgiftsresultat, och
+överlappar inte; namnet "eval" är däremot redan använt.
+
+Krav på ett nytt schema i `mqobsidian`: draft 2020-12, `schema` som konstant,
+`additionalProperties: false` och inget `$id`. Kontraktet deklareras i
+`.mq/repo-contract.json` (`tests/test_contract_artifact_invariant.py`) och
+dokumenteras (docs freshness-gaten). Vendoring till `mq-agent` via
+`schemas/vendored-contracts.json` sker först när en konsument finns, i etapp 5.
+
+Hashform för suite: råbytes, som F3. Kanonisk JSON vore stabilare mot
+omformatering men är ny i stacken; en omformaterad suite får då ny hash och
+räknas som ny version.
 
 ## Etapp 1 — Tre verifierbara uppgifter
 
