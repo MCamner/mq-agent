@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v1.42.1] — 2026-12-12
+
 ### Fixed
 
 - The required check `Contract and release gates (CI mode)` also runs on

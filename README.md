@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/MCamner/mq-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/MCamner/mq-agent/actions)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-v1.42.0-brightgreen)](https://mcamner.github.io/mq-agent/)
+[![Status](https://img.shields.io/badge/status-v1.42.1-brightgreen)](https://mcamner.github.io/mq-agent/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://mcamner.github.io/mq-agent/)
 
 Terminal-native AI agent orchestrator for the mq ecosystem.
@@ -469,6 +469,15 @@ perception extraction.
 - [x] Codex and Claude consume the same mq-mcp `review_perception` tool
 - [x] receipts contain references only — no image bytes, OCR body, regions or
   local image paths
+
+## v1.42.1 status
+
+v1.42.1 fixes two Durable Task Follow-up faults found after the MVP release.
+
+- [x] `--completion main_verified` works for mq-agent: the required CI-mode
+  gate now also runs on push to `main` (#510)
+- [x] reports and `follow-up status` show no outcome when the observer
+  stopped before reading CI, instead of a placeholder `running` (#511)
 
 ## v1.42.0 status
 
