@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `mq-agent tui` shows its status lines formatted instead of printing tags such
+  as `[bold cyan]` in the log. Command output keeps its square brackets, and
+  ANSI colours in it are applied.
+
 ## [v1.42.1] — 2026-12-12
 
 ### Fixed

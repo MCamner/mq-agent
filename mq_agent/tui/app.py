@@ -7,6 +7,7 @@ import os
 import shlex
 from typing import ClassVar
 
+from rich.text import Text
 from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -18,7 +19,7 @@ from textual.widgets import (
     Label,
     ListItem,
     ListView,
-    Log,
+    RichLog,
     Static,
 )
 
@@ -139,6 +140,11 @@ ListItem.--highlight {
 """
 
 
+def output_text(line: str, log: RichLog) -> Text:
+    """Command output as shown: ANSI colours are applied, square brackets are not markup."""
+    return log.highlighter(Text.from_ansi(line.expandtabs()))
+
+
 class CommandListView(ListView):
     """Sidebar list that treats activation as running the highlighted command."""
 
@@ -189,7 +195,7 @@ class MQAgentApp(App):
                     *[ListItem(Label(label), id=f"cmd-{i}") for i, (label, _) in enumerate(COMMANDS)]
                 )
             with ScrollableContainer(id="output"):
-                yield Log(id="log", highlight=True)
+                yield RichLog(id="log", highlight=True)
                 with Vertical(id="dashboard"):
                     with Horizontal(classes="dashboard-row"):
                         yield Static("", id="panel-stack", classes="panel")
@@ -201,16 +207,16 @@ class MQAgentApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        log = self.query_one(Log)
+        log = self.query_one(RichLog)
         list_view = self.query_one(ListView)
         list_view.focus()
         list_view.index = 0
         self.selected_command = COMMANDS[0][1]
         self._update_status()
-        log.write_line("[bold cyan]mq-agent[/bold cyan] ready.")
-        log.write_line(f"OPENAI_API_KEY: {'set ✓' if os.environ.get('OPENAI_API_KEY') else 'NOT SET ✗'}")
+        log.write(Text.from_markup("[bold cyan]mq-agent[/bold cyan] ready."))
+        log.write(f"OPENAI_API_KEY: {'set ✓' if os.environ.get('OPENAI_API_KEY') else 'NOT SET ✗'}")
         self._refresh_dashboard(log=log)
-        log.write_line("Select a command from the sidebar and press [bold]Enter[/bold].")
+        log.write(Text.from_markup("Select a command from the sidebar and press [bold]Enter[/bold]."))
 
     def on_list_view_highlighted(self, event: ListView.Highlighted) -> None:
         if event.item is None:
@@ -228,22 +234,22 @@ class MQAgentApp(App):
             await self.action_run_selected()
 
     async def action_run_selected(self) -> None:
-        log = self.query_one(Log)
+        log = self.query_one(RichLog)
         if not self.selected_command:
-            log.write_line("[yellow]No command selected. Move with ↑/↓ and press Enter, Space or x.[/yellow]")
+            log.write(Text("No command selected. Move with ↑/↓ and press Enter, Space or x.", style="yellow"))
             return
-        log.write_line(f"\n[bold cyan]▶ mq-agent {self.selected_command}[/bold cyan]")
+        log.write(Text(f"\n▶ mq-agent {self.selected_command}", style="bold cyan"))
         task = asyncio.create_task(self._run_command(self.selected_command, log))
         self._command_tasks.add(task)
         task.add_done_callback(self._command_tasks.discard)
 
     def action_clear_log(self) -> None:
-        self.query_one(Log).clear()
+        self.query_one(RichLog).clear()
 
     def action_refresh_dashboard(self) -> None:
-        self._refresh_dashboard(log=self.query_one(Log))
+        self._refresh_dashboard(log=self.query_one(RichLog))
 
-    async def _run_command(self, cmd: str, log: Log) -> None:
+    async def _run_command(self, cmd: str, log: RichLog) -> None:
         parts = shlex.split(f"mq-agent {cmd}")
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -254,16 +260,16 @@ class MQAgentApp(App):
             )
             assert proc.stdout is not None
             async for line in proc.stdout:
-                log.write_line(line.decode(errors="replace").rstrip())
+                log.write(output_text(line.decode(errors="replace").rstrip(), log))
             await proc.wait()
             if proc.returncode == 0:
-                log.write_line("[green]✓ exit 0[/green]")
+                log.write(Text("✓ exit 0", style="green"))
             else:
-                log.write_line(f"[yellow]exit {proc.returncode}[/yellow]")
+                log.write(Text(f"exit {proc.returncode}", style="yellow"))
         except FileNotFoundError:
-            log.write_line("[red]mq-agent CLI not found — install with: uv pip install -e .[/red]")
+            log.write(Text("mq-agent CLI not found — install with: uv pip install -e .", style="red"))
         except Exception as exc:
-            log.write_line(f"[red]Error: {exc}[/red]")
+            log.write(Text(f"Error: {exc}", style="red"))
 
     def _status_text(self) -> str:
         key = "✓" if os.environ.get("OPENAI_API_KEY") else "✗ NO KEY"
@@ -278,23 +284,23 @@ class MQAgentApp(App):
         except Exception:
             pass
 
-    def _refresh_dashboard(self, log: Log | None = None) -> None:
+    def _refresh_dashboard(self, log: RichLog | None = None) -> None:
         try:
             from mq_agent.tools.operator_dashboard import operator_dashboard
 
             data = json.loads(operator_dashboard())
         except Exception as exc:
             if log is not None:
-                log.write_line(f"[yellow]dashboard unavailable:[/yellow] {exc}")
+                log.write(Text.assemble(("dashboard unavailable:", "yellow"), f" {exc}"))
             return
 
         panels = dashboard_panel_text(data)
         for panel_id, text in panels.items():
             self.query_one(f"#{panel_id}", Static).update(text)
         if log is not None:
-            log.write_line(f"[dim]dashboard refreshed: {data.get('checked_at', '')}[/dim]")
+            log.write(Text(f"dashboard refreshed: {data.get('checked_at', '')}", style="dim"))
 
-    def _write_dashboard_snapshot(self, log: Log) -> None:
+    def _write_dashboard_snapshot(self, log: RichLog) -> None:
         """Compatibility wrapper for tests and older TUI callers."""
         self._refresh_dashboard(log=log)
 
