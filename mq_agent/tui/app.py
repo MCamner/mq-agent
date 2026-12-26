@@ -305,8 +305,8 @@ class MQAgentApp(App):
         self._refresh_dashboard(log=log)
 
 
-def dashboard_panel_text(data: dict[str, object]) -> dict[str, str]:
-    """Format operator dashboard data for compact TUI panels."""
+def dashboard_panel_text(data: dict[str, object]) -> dict[str, Text]:
+    """Format operator dashboard data for compact TUI panels, with values as plain text."""
     stack = data["stack"]
     brain = data["brain"]
     ollama = data["ollama"]
@@ -326,25 +326,29 @@ def dashboard_panel_text(data: dict[str, object]) -> dict[str, str]:
         brain_path = "..." + brain_path[-51:]
 
     return {
-        "panel-stack": (
-            "[b]Stack[/b]\n"
+        "panel-stack": Text.assemble(
+            ("Stack", "bold"),
+            "\n"
             f"Gate: {stack.get('gate')} | Contract: {stack.get('contract')}\n"
             f"Repos: {stack.get('repo_count')} | Actions: {stack.get('actionable_count')} | Dirty: {stack.get('dirty_count')}\n"
             f"Contracts: {contract_text}"
         ),
-        "panel-brain": (
-            "[b]Brain[/b]\n"
+        "panel-brain": Text.assemble(
+            ("Brain", "bold"),
+            "\n"
             f"Truth: {brain.get('status', 'unknown')} | Age: {brain.get('age_days', '-')}\n"
             f"{brain_path}"
         ),
-        "panel-ollama": (
-            "[b]Ollama[/b]\n"
+        "panel-ollama": Text.assemble(
+            ("Ollama", "bold"),
+            "\n"
             f"Status: {'OK' if ollama.get('ok') else 'CHECK'}\n"
             f"Profile: {ollama.get('profile')} -> {ollama.get('model')}\n"
             f"Models: {len(ollama.get('models', []))}"
         ),
-        "panel-next": (
-            "[b]Next[/b]\n"
+        "panel-next": Text.assemble(
+            ("Next", "bold"),
+            "\n"
             f"Overall: {data.get('overall')}\n"
             f"{data.get('next_action')}"
         ),
