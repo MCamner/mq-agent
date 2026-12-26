@@ -1,4 +1,4 @@
-"""The TUI log shows formatted status lines and leaves command output alone."""
+"""The TUI formats its own text and never reads values or command output as markup."""
 
 from __future__ import annotations
 
@@ -89,3 +89,26 @@ async def test_error_text_with_brackets_is_kept(
             await task
         await pilot.pause()
         assert "Error: bad [/value] in list[int]" in log_lines(app)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("value", ["fix list[int] in [tool.ruff]", "[red]stop[/red]", "bad [/value] tag"])
+async def test_panel_values_are_not_read_as_markup(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    data = {
+        **SNAPSHOT,
+        "next_action": value,
+        "stack": {"gate": value},
+        "brain": {"path": value},
+        "ollama": {"model": value},
+    }
+    module = importlib.import_module("mq_agent.tools.operator_dashboard")
+    monkeypatch.setattr(module, "operator_dashboard", lambda: json.dumps(data))
+    app = MQAgentApp()
+    async with app.run_test(size=(200, 50)) as pilot:
+        await pilot.pause()
+        for name in ("stack", "brain", "ollama", "next"):
+            panel = app.query_one(f"#panel-{name}")
+            shown = "\n".join(panel.render_line(y).text for y in range(panel.size.height))
+            assert value in shown
+            assert name.capitalize() in shown
+            assert "[b]" not in shown
