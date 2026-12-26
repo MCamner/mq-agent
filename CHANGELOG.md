@@ -14,6 +14,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `mq-agent tui` shows its status lines formatted instead of printing tags such
   as `[bold cyan]` in the log. Command output keeps its square brackets, and
   ANSI colours in it are applied.
+- The Stack, Brain, Ollama and Next panels in `mq-agent tui` show square
+  brackets in their values. They were read as markup: `list[int]` lost its
+  brackets, and an unbalanced tag such as `[/value]` crashed the TUI.
 
 ## [v1.42.1] — 2026-12-12
 
