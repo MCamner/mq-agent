@@ -106,6 +106,12 @@ def _latest_run(
     if not candidates:
         return None
 
+    # Conditional workflows can emit skipped duplicates for the same SHA.
+    # They do not supersede executed evidence (including failures) or pending work.
+    executed = [run for run in candidates if run.get("conclusion") != "skipped"]
+    if executed:
+        candidates = executed
+
     def sort_key(run: dict[str, Any]) -> str:
         return str(run.get("completed_at") or run.get("started_at") or "")
 
