@@ -9,6 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Skill `verifier-mq-agent-tui`: verifies a TUI change by running it in an
+  isolated tmux session, with a fixture for made-up panel values and commands.
+
 ### Fixed
 
 - `mq-agent tui` shows its status lines formatted instead of printing tags such
