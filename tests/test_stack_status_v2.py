@@ -261,3 +261,49 @@ def test_pr_requires_ci_gate_not_full_stack_gate(tmp_path):
 def test_pr_skipped_ci_gate_fails_even_when_full_stack_succeeds(tmp_path):
     verification = _mq_agent_gate_status(tmp_path, branch="feature/test", full="success", ci="skipped")
     assert verification["status"] == "FAIL"
+
+
+def test_skipped_rerun_does_not_replace_executed_same_commit_evidence(tmp_path):
+    runs = [
+        _run("test", completed_at=(NOW - timedelta(minutes=10)).isoformat()),
+        _run("test", conclusion="skipped"),
+        _run("markdownlint"),
+    ]
+    data = _status(tmp_path, gh=FakeGh({"check_runs": runs}))
+    assert data["overall"] == "VERIFIED"
+    assert data["repos"][0]["verification"]["scopes"][0]["conclusion"] == "success"
+
+
+def test_skipped_rerun_does_not_hide_executed_failure(tmp_path):
+    runs = [
+        _run("test", conclusion="failure", completed_at=(NOW - timedelta(minutes=10)).isoformat()),
+        _run("test", conclusion="skipped"),
+        _run("markdownlint"),
+    ]
+    data = _status(tmp_path, gh=FakeGh({"check_runs": runs}))
+    assert data["overall"] == "FAIL"
+    assert data["repos"][0]["verification"]["scopes"][0]["conclusion"] == "failure"
+
+
+def test_new_executed_failure_replaces_success(tmp_path):
+    runs = [
+        _run("test", completed_at=(NOW - timedelta(minutes=10)).isoformat()),
+        _run("test", conclusion="failure"),
+        _run("markdownlint"),
+    ]
+    data = _status(tmp_path, gh=FakeGh({"check_runs": runs}))
+    assert data["overall"] == "FAIL"
+
+
+def test_pending_rerun_is_not_hidden_by_older_success_or_skip(tmp_path):
+    pending = _run("test")
+    pending.update(status="in_progress", conclusion=None, completed_at=None, started_at=NOW.isoformat())
+    runs = [
+        _run("test", completed_at=(NOW - timedelta(minutes=10)).isoformat()),
+        _run("test", conclusion="skipped"),
+        pending,
+        _run("markdownlint"),
+    ]
+    data = _status(tmp_path, gh=FakeGh({"check_runs": runs}))
+    assert data["overall"] == "UNVERIFIED"
+    assert data["repos"][0]["verification"]["scopes"][0]["status"] == "PENDING"
