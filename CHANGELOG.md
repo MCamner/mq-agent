@@ -13,6 +13,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Skill `verifier-mq-agent-tui`: verifies a TUI change by running it in an
   isolated tmux session, with a fixture for made-up panel values and commands.
+- `mq-agent codegraph measure` counts one CodeGraph symbol lookup against
+  reading the baseline files in full and emits a `codegraph-measurement.v1`
+  record. `mq-agent codegraph validate` checks an existing record.
 
 ### Fixed
 

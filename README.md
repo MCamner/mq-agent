@@ -114,6 +114,17 @@ Pause/resume retains the reservation; structured handoffs name the next agent.
 Completion requires a fresh passing `verify-changes` receipt. The queue does not
 start agents automatically. See [Shared task queue](docs/TASK_QUEUE.md).
 
+## CodeGraph measurement
+
+Count one CodeGraph lookup against reading the source files in full:
+
+```bash
+mq-agent codegraph measure "trace render_pack" --repo ../mqobsidian \
+  --symbol render_pack --baseline scripts/generate-context-pack.py
+```
+
+See [CodeGraph measurement](docs/CODEGRAPH_MEASURE.md).
+
 ## Why
 
 Most AI coding tools either wrap a model around shell commands or hide execution behind a chat UI.
