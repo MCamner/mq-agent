@@ -1,5 +1,9 @@
 # mq-agent Roadmap
 
+Current version: **v1.42.1**. Release details: [CHANGELOG.md](CHANGELOG.md).
+Unreleased on `main`: TUI formatting and square-bracket fixes, plus the isolated
+TUI verification skill.
+
 Released: v1.27.0 — Execution instrumentation and evidence integrity.
 Released: v1.28.0 — Runtime Provenance.
 Released: v1.29.0 — NotebookLM Knowledge Pipeline.
@@ -31,7 +35,11 @@ activation version is assigned. See
 
 ## Current status
 
-All release phases are complete through v1.33.0. v1.30.0 added the
+Released work is complete through v1.42.1, including the read-only durable
+follow-up MVP (v1.42.0) and its CI/status fixes (v1.42.1).
+Future stages below retain their own completion gates.
+
+The control-plane foundation through v1.33.0 remains complete. v1.30.0 added the
 evidence-grounded feedback engine (`OBSERVE -> COMPARE -> PROPOSE`), v1.31.0 the
 human-gated, task-class-scoped activation and recovery path, v1.32.0 the
 bounded Canary v2 PLAN/RESULT lifecycle, and v1.33.0 content-fingerprinted
@@ -94,6 +102,16 @@ reconsideration record is in
 | v1.31.0 | Evidence-Gated Activation and Recovery | Released v1.31.0 |
 | v1.32.0 | Canary v2 | Released v1.32.0 |
 | v1.33.0 | Policy Registry v2 | Released v1.33.0 |
+| v1.34.0 | Controlled activation proof and evidence integrity | Released v1.34.0 |
+| v1.35.0 | MCP tool contracts and evidence-gate hardening | Released v1.35.0 |
+| v1.36.0 | Semantic-memory status and model-runtime fixes | Released v1.36.0 |
+| v1.37.0 | Persistent task queue and semantic-sync progress | Released v1.37.0 |
+| v1.38.0 | Measured model token usage | Released v1.38.0 |
+| v1.39.0 | Advisory pull-request review | Released v1.39.0 |
+| v1.40.0 | Advisory model review for pull requests | Released v1.40.0 |
+| v1.41.0 | Per-call image CLI integration | Released v1.41.0 |
+| v1.42.0 | Read-only durable task follow-up and memory status | Released v1.42.0 |
+| v1.42.1 | Follow-up main-CI and stopped-outcome fixes | Released v1.42.1 |
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
