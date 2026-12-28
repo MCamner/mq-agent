@@ -45,6 +45,7 @@ def test_the_manifest_lists_all_contracts_this_repo_vendors() -> None:
     contracts = {entry["contract"] for entry in _manifest()["contracts"]}
 
     assert contracts == {
+        "codegraph-measurement.v1",
         "context-pack.v1",
         "export-refresh-status.v1",
         "memory-observation.v1",

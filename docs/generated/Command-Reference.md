@@ -16,6 +16,7 @@ This page is a projection of it.
 | [`mq-agent b2`](#mq-agent-b2) | group | B2 prompt OS — route topics to prompts and run workflows. |
 | [`mq-agent brain`](#mq-agent-brain) | group | Second brain vault commands (mqobsidian). |
 | [`mq-agent browser`](#mq-agent-browser) | group | Browser-safe URL inspection and release verification. |
+| [`mq-agent codegraph`](#mq-agent-codegraph) | group | Measure CodeGraph discovery against reading the source files in full. |
 | [`mq-agent context`](#mq-agent-context) | group | Export compact repo-local .mq/context snapshots. |
 | [`mq-agent dashboard`](#mq-agent-dashboard) | command | Show the v1.19 operator dashboard snapshot. |
 | [`mq-agent decide`](#mq-agent-decide) | command | Record an architecture decision to mqobsidian/decisions/. Class C write. |
@@ -290,6 +291,47 @@ Inspect a release page and verify expected release fields are present.
 | `--tag` | No | `""` | Expected version tag (e.g. v0.7.0) |
 | `--json` | No | `false` | — |
 | `--timeout` | No | `10` | — |
+
+## `mq-agent codegraph`
+
+Measure CodeGraph discovery against reading the source files in full.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent codegraph measure`](#mq-agent-codegraph-measure) | Measure one symbol lookup and emit a codegraph-measurement.v1 record. |
+| [`mq-agent codegraph validate`](#mq-agent-codegraph-validate) | Check a measurement file against the contract and its publishing rules. |
+
+## `mq-agent codegraph measure`
+
+Measure one symbol lookup and emit a codegraph-measurement.v1 record.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK` | Yes | — | Short task description. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--symbol` | Yes | — | Symbol to look up in CodeGraph. |
+| `--baseline` | Yes | — | Repo-relative file the broad read covers. Repeatable. |
+| `--repo` | No | `.` | Repository with a CodeGraph index. |
+| `--verify-command` | No | — | Test command to run in the repository, without a shell. |
+| `--output` | No | — | Write the record to a new file. |
+
+## `mq-agent codegraph validate`
+
+Check a measurement file against the contract and its publishing rules.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `FILE` | Yes | — | Measurement record to check. |
 
 ## `mq-agent context`
 
