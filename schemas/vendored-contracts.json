@@ -41,6 +41,11 @@
       "contract": "routing-transfer-status.v1",
       "canonical": "schemas/routing-transfer-status.v1.json",
       "vendored": "schemas/routing_transfer_status.schema.json"
+    },
+    {
+      "contract": "codegraph-measurement.v1",
+      "canonical": "schemas/codegraph-measurement.v1.json",
+      "vendored": "schemas/codegraph_measurement.schema.json"
     }
   ]
 }

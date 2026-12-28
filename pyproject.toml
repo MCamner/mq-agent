@@ -96,6 +96,7 @@ packages = ["mq_agent"]
 "schemas/mq_stack_status_v2.schema.json" = "mq_agent/schemas/mq_stack_status_v2.schema.json"
 "schemas/notebook_corpus_index.schema.json" = "mq_agent/schemas/notebook_corpus_index.schema.json"
 "schemas/semantic_refresh.schema.json" = "mq_agent/schemas/semantic_refresh.schema.json"
+"schemas/codegraph_measurement.schema.json" = "mq_agent/schemas/codegraph_measurement.schema.json"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

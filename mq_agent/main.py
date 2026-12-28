@@ -24,6 +24,7 @@ from mq_agent.cli.render import (
     print_swarm_result,
     print_tool_spec,
 )
+from mq_agent.codegraph_cli import codegraph_app
 from mq_agent.core.diagnostics import required_checks_pass, run_checks
 from mq_agent.feedback.cli import app as feedback_app
 from mq_agent.queue_cli import queue_app
@@ -122,6 +123,7 @@ app.add_typer(stack_app, name="stack")
 app.add_typer(workflow_app, name="workflow")
 app.add_typer(follow_up_app, name="follow-up")
 app.add_typer(queue_app, name="queue")
+app.add_typer(codegraph_app, name="codegraph")
 
 obsidian_app = typer.Typer(help="Read and action the mqobsidian promotion inbox.")
 app.add_typer(obsidian_app, name="obsidian")
