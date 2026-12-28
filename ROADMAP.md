@@ -1,8 +1,9 @@
 # mq-agent Roadmap
 
 Current version: **v1.42.1**. Release details: [CHANGELOG.md](CHANGELOG.md).
-Unreleased on `main`: TUI formatting and square-bracket fixes, plus the isolated
-TUI verification skill.
+Unreleased on `main`: TUI formatting and square-bracket fixes, the isolated TUI
+verification skill, the skipped-rerun fix in stack status (#517), and
+`mq-agent codegraph measure` and `codegraph validate` (#519).
 
 Released: v1.27.0 — Execution instrumentation and evidence integrity.
 Released: v1.28.0 — Runtime Provenance.
