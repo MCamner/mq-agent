@@ -63,7 +63,7 @@ def test_execute_waiting_and_merge_are_not_main_verification(tmp_path, monkeypat
 
 
 def test_main_verification_requires_exact_receipt_and_current_main(tmp_path):
-    from mq_agent.follow_up import Observation, Outcome
+    from mq_agent.follow_up import Check, Observation, Outcome
     from mq_agent.follow_up_cycle import Probe
     now = datetime.now(UTC)
     record = Approval(approval_id='merge-1', repo='owner/repo', pull_request=7,
@@ -79,8 +79,8 @@ def test_main_verification_requires_exact_receipt_and_current_main(tmp_path):
             repo='owner/repo', pull_request=7, head_sha=HEAD, observed_at=now,
             outcome=Outcome.CHECKS_PASSED, pr_merged=True, merge_sha=MERGE, main_sha=main_sha,
             requirements_complete=True, required_checks=('test',),
-            checks=({'name': 'test', 'sha': MERGE, 'result': 'passed',
-                     'run_id': 1, 'completed_at': now},),
+            checks=(Check(name='test', sha=MERGE, result='passed',
+                          run_id=1, completed_at=now),),
         ))
     with patch.object(cli.GitHubObserver, 'probe', return_value=observation(BASE)):
         assert cli._verify_main(record, store)['status'] == 'main_changed'

@@ -23,9 +23,11 @@ HEAD, BASE, MERGE = 'a' * 40, 'b' * 40, 'c' * 40
 
 @pytest.mark.parametrize('lost_reply', [False, True])
 def test_real_broker_records_one_attempt_and_recovers(tmp_path, monkeypatch, lost_reply):
+    assert MCP_ROOT is not None
     root = Path(__file__).resolve().parents[1]
     module_path = Path(MCP_ROOT) / 'mq-mcp' / 'github_merge.py'
     spec = importlib.util.spec_from_file_location('integration_github_merge', module_path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     bin_dir = tmp_path / 'bin'

@@ -35,15 +35,14 @@ def test_approval_is_private_immutable_and_single_use(tmp_path):
             pass
 
 
-@pytest.mark.parametrize('change', [
-    {'operator': 'someone-else'}, {'policy': 'd' * 64},
-    {'now': NOW + timedelta(hours=1)}, {'now': NOW - timedelta(seconds=1)},
+@pytest.mark.parametrize(('operator', 'policy', 'now'), [
+    ('someone-else', POLICY, NOW), ('operator', 'd' * 64, NOW),
+    ('operator', POLICY, NOW + timedelta(hours=1)),
+    ('operator', POLICY, NOW - timedelta(seconds=1)),
 ])
-def test_authorization_fails_closed(change):
-    kwargs = dict(operator='operator', policy=POLICY, now=NOW)
-    kwargs.update(change)
+def test_authorization_fails_closed(operator: str, policy: str, now: datetime):
     with pytest.raises(ValueError):
-        authorize(approval(), **kwargs)
+        authorize(approval(), operator=operator, policy=policy, now=now)
 
 
 def test_revoke_and_competing_worker_cannot_write(tmp_path):
@@ -115,6 +114,7 @@ def test_killed_broker_leaves_intent_and_releases_lock(tmp_path, monkeypatch):
         'transaction', 'merge-1', '--operator', 'operator', '--policy', POLICY],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         text=True, env=env)
+    assert child.stdin is not None and child.stdout is not None and child.stderr is not None
     try:
         assert json.loads(child.stdout.readline())['state'] == 'attempted'
         with pytest.raises(LeaseBusy):
