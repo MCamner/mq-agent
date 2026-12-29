@@ -95,6 +95,9 @@ def _infer_default_tool_source(tool_name: str, fallback: str) -> str:
 #: above mq-mcp's own subprocess limit for the tool, so mq-mcp's timeout fires
 #: first and its message reaches the caller (#438).
 TOOL_HTTP_TIMEOUTS: dict[str, int] = {
+    # Two bounded GitHub preflights, broker transaction and SHA-conditional PUT.
+    "github_merge_preflight": 180,
+    "github_merge_approved": 480,
     # mqlaunch selftest takes ~126 s; mq-mcp allows it 300 s.
     "run_mqlaunch_selftest": 330,
 }

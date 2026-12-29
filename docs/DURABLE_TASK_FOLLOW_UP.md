@@ -9,7 +9,7 @@ check cycle and the `mq-agent follow-up` CLI; see
 [Phase 1](#phase-1--persistent-read-only-watcher). Phase 2 adds reports and an
 opt-in notification queue; see [Phase 2](#phase-2--reports-and-notification).
 Phase 3 adds status, doctor and scheduler registration; see
-[Operations](#operations-phase-3). No continuation action exists. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
+[Operations](#operations-phase-3). A separate explicit phase-4 continuation now exists; see [approved PR continuation](PR_CONTINUATION.md). The watcher still never writes to GitHub. The [roadmap](../ROADMAP.md#planned--durable-task-follow-up)
 tracks those later phases.
 
 ## Existing boundaries
@@ -686,7 +686,7 @@ error log stayed empty. No limit was exceeded.
   satisfy the pure predicate. Re-register changed targets; no automatic rebinding.
 * Crashes, concurrent workers, clock rollback and retries require durable-store
   and lease tests in phase 1. Phase-0 frozen values do not prove crash safety.
-* No approval token or mutating action exists in v1. Observation can never
+* No approval token or mutating action exists in the watcher v1. Observation can never
   authorize a commit, push, merge, model call, workflow resume or memory export.
 
 ## Verification

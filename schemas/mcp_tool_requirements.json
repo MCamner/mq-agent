@@ -88,6 +88,23 @@
       ]
     },
     {
+      "name": "github_merge_approved",
+      "producer": "mq-mcp",
+      "max_safety_class": "D",
+      "arguments": [
+        "approval_id"
+      ]
+    },
+    {
+      "name": "github_merge_preflight",
+      "producer": "mq-mcp",
+      "max_safety_class": "B",
+      "arguments": [
+        "repo",
+        "pull_request"
+      ]
+    },
+    {
       "name": "learn_extract_from_last_review",
       "producer": "mq-mcp",
       "max_safety_class": "B",
