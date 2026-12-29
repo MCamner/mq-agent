@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Add explicit `follow-up continuation` approvals and execution: expiring,
+  revocable exact-head squash merge through mq-mcp, private durable intent and
+  GET-only crash reconciliation, followed by separate exact-main verification.
+  The scheduled watcher and workflow runner remain read-only. See
+  `docs/PR_CONTINUATION.md`.
+
 ### Added
 
 - Skill `verifier-mq-agent-tui`: verifies a TUI change by running it in an

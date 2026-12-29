@@ -148,7 +148,7 @@ Detaljer, föreslagna filer, testgates och rollback:
 
 ## Planned — Durable Task Follow-up
 
-**Status:** MVP släppt i v1.42.0 (etapp 0–3 och etapp 5:s pilot). Etapp 4, godkända fortsättningsåtgärder, är planerad utan version. **Uppdaterad:** 2026-12-11.
+**Status:** MVP släppt i v1.42.0 (etapp 0–3 och etapp 5:s pilot). Etapp 4, godkända fortsättningsåtgärder, är implementerad separat i denna ändring och osläppt utan version. **Uppdaterad:** 2026-12-11.
 **Ägare:** `mq-agent`.
 
 ### Problem och mål
@@ -309,25 +309,25 @@ och HAL visade samma tillstånd som mq-agent.
 ### Etapp 4 — Godkända fortsättningsåtgärder
 
 **Syfte:** först efter bevisad läsande bevakning kunna slutföra avgränsade
-uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MVP.
+uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MVP. Implementerad separat och osläppt i denna ändring; verifierad med falsk GitHub och riktig lokal broker, inte live-merge. Se [PR continuation](docs/PR_CONTINUATION.md).
 
-* [ ] Definiera en liten allowlist av fortsättningsåtgärder och återanvänd
+* [x] Definiera en liten allowlist av fortsättningsåtgärder och återanvänd
   befintlig exekverings- och godkännandegräns i mq-agent/mq-mcp.
-* [ ] Bind godkännandet till operatör, målrepo, åtgärd, exakt revision,
+* [x] Bind godkännandet till operatör, målrepo, åtgärd, exakt revision,
   förvillkor och giltighetstid. Ny PR-head eller ändrad policy kräver ny prövning.
-* [ ] Kontrollera branchskydd, obligatoriska checks och aktuellt mål igen
+* [x] Kontrollera branchskydd, obligatoriska checks och aktuellt mål igen
   precis före skrivning. Ingen admin-bypass eller force-push.
-* [ ] Journalför avsikt och verifiera faktisk extern effekt efter krasch
+* [x] Journalför avsikt och verifiera faktisk extern effekt efter krasch
   innan ett nytt försök. Blind retry av en skrivåtgärd är förbjuden.
-* [ ] Stöd återkallat godkännande och operatörsstopp även när uppdraget väntar.
-* [ ] Behandla merge och efterföljande verifiering av `main` som separata steg.
+* [x] Stöd återkallat godkännande och operatörsstopp även när uppdraget väntar.
+* [x] Behandla merge och efterföljande verifiering av `main` som separata steg.
   Bekräfta inte ett bredare slutvillkor utifrån enbart mergekvittot.
 
 **Acceptans:** tester med ny head-SHA, utgånget/återkallat tillstånd,
 branchskydd och krasch efter extern effekt visar att ingen otillåten eller
 okontrollerat upprepad skrivning sker.
 
-**Bedömning 2026-12-11:** påbörja inte etappen som den är skriven.
+**Historisk bedömning 2026-12-11 (före den separata skrivgränsen):** påbörja inte etappen som den är skriven. Den nya implementationen återanvänder inte workflow-runnern; mq-mcp äger nu ett separat, avstängt-som-standard mergeverktyg.
 
 * Det finns ingen befintlig skrivgräns att återanvända för GitHub. Workflow-
   runnern kör alltid läsande och nekar verktyg med `write` eller stegvis

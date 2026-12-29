@@ -1029,6 +1029,7 @@ Durable, read-only PR/CI follow-up (local store, bounded check cycle).
 | Subcommand | Description |
 |---|---|
 | [`mq-agent follow-up cancel`](#mq-agent-follow-up-cancel) | Cancel permanently; the record is kept. |
+| [`mq-agent follow-up continuation`](#mq-agent-follow-up-continuation) | Explicit approved squash merge and separate main verification. Not run by the watcher. |
 | [`mq-agent follow-up create`](#mq-agent-follow-up-create) | Register a PR follow-up and start watching it (explicit local write). |
 | [`mq-agent follow-up deliveries`](#mq-agent-follow-up-deliveries) | List notification deliveries and their receipts. |
 | [`mq-agent follow-up doctor`](#mq-agent-follow-up-doctor) | Check scheduler heartbeat, records, operator requests and deliveries. A scheduler that was never registered is reported as disabled, not broken. Exit 1 only when something is broken. |
@@ -1057,6 +1058,76 @@ Cancel permanently; the record is kept.
 | Option | Required | Default | Description |
 |---|---:|---|---|
 | `--owner` | No | — | Owner label; defaults to the local user. |
+
+## `mq-agent follow-up continuation`
+
+Explicit approved squash merge and separate main verification. Not run by the watcher.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent follow-up continuation approve`](#mq-agent-follow-up-continuation-approve) | Record an expiring local approval using live policy and authenticated operator. |
+| [`mq-agent follow-up continuation broker`](#mq-agent-follow-up-continuation-broker) | Private local IPC; approval creation is deliberately not exposed via MCP. |
+| [`mq-agent follow-up continuation execute`](#mq-agent-follow-up-continuation-execute) | Explicitly attempt once; optionally wait for CI, then verify exact main. Repeating the command after a crash reconciles an attempt using GET only. Waiting holds no approval lock; revocation can stop the next write attempt. |
+| [`mq-agent follow-up continuation revoke`](#mq-agent-follow-up-continuation-revoke) | Stop a waiting approval; an already in-flight attempt cannot be recalled. |
+| [`mq-agent follow-up continuation show`](#mq-agent-follow-up-continuation-show) | Show immutable target, intent, receipt and historical verification time. |
+
+## `mq-agent follow-up continuation approve`
+
+Record an expiring local approval using live policy and authenticated operator.
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--repo` | Yes | — | — |
+| `--pr` | Yes | — | — |
+| `--head` | Yes | — | Exact reviewed head SHA, never inferred. |
+| `--hours` | No | `1` | — |
+| `--approval-id` | No | — | — |
+| `--confirm` | No | `false` | Explicitly approve this squash merge. |
+
+## `mq-agent follow-up continuation broker`
+
+Private local IPC; approval creation is deliberately not exposed via MCP.
+
+## `mq-agent follow-up continuation execute`
+
+Explicitly attempt once; optionally wait for CI, then verify exact main. Repeating the command after a crash reconciles an attempt using GET only. Waiting holds no approval lock; revocation can stop the next write attempt.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `APPROVAL_ID` | Yes | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--wait-seconds` | No | `0` | — |
+| `--interval` | No | `30` | — |
+
+## `mq-agent follow-up continuation revoke`
+
+Stop a waiting approval; an already in-flight attempt cannot be recalled.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `APPROVAL_ID` | Yes | — | — |
+
+## `mq-agent follow-up continuation show`
+
+Show immutable target, intent, receipt and historical verification time.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `APPROVAL_ID` | Yes | — | — |
 
 ## `mq-agent follow-up create`
 

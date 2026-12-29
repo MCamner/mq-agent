@@ -1214,3 +1214,10 @@ mq-agent verify-changes . --check-receipt
 
 [Verification rules, receipts and limits](docs/VERIFY_CHANGES.md).
 `mqlaunch verify-changes` delegates to the same command with the caller's repo.
+
+## Approved PR continuation
+
+`mq-agent follow-up continuation approve|show|revoke|execute` adds an explicit,
+expiring, SHA-bound squash-merge approval. It requires the matching mq-mcp
+executor with its server flag enabled. The ordinary watcher stays read-only.
+[Commands, deployment and recovery](docs/PR_CONTINUATION.md).

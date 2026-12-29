@@ -56,11 +56,14 @@ def _classify(stderr: str) -> str:
 class GhCli:
     """GET-only ``gh api`` client with a timeout."""
 
-    def __init__(self, timeout: float = GH_TIMEOUT_SECONDS) -> None:
+    def __init__(self, timeout: float = GH_TIMEOUT_SECONDS, *, hostname: str | None = None) -> None:
         self.timeout = timeout
+        self.hostname = hostname
 
     def get(self, endpoint: str) -> Any:
         argv = ["gh", "api", "-H", "Accept: application/vnd.github+json", endpoint]
+        if self.hostname is not None:
+            argv += ["--hostname", self.hostname]
         try:
             result = subprocess.run(
                 argv, capture_output=True, text=True, check=False, timeout=self.timeout

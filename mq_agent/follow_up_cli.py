@@ -510,3 +510,9 @@ def scheduler_unregister_cmd() -> None:
     except FollowUpStoreError as exc:
         raise _fail(str(exc)) from exc
     typer.echo("scheduler unregistered; tasks and reports are kept")
+
+
+# Explicit continuation is never called by run_cycle or the scheduler.
+from .pr_continuation_cli import continuation_app  # noqa: E402
+
+follow_up_app.add_typer(continuation_app, name="continuation")
