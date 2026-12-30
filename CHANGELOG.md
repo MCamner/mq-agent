@@ -9,6 +9,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Isolated `experiments/mq-eval/` stage 1: six pinned synthetic code-review,
+  CI-debugging and documentation cases with separate answer keys, deterministic
+  verifiers, provenance/binding checks and offline tests in the root CI/release
+  suite. The suite is checked against mqobsidian's canonical contract in CI.
+  No agent runner, arbitrary patch execution or result export is included.
+
 ## [v1.43.0] — 2026-12-30
 
 ### Added

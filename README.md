@@ -1169,6 +1169,10 @@ for bridge details.
 
 ## Roadmap
 
+The isolated [mq-eval stage-1 experiment](experiments/mq-eval/README.md) contains
+pinned task fixtures and deterministic verifiers; an agent runner is planned
+for stage 2.
+
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the current roadmap.
 
 Current release is v1.36.0: changed-file verification receipts and a machine-readable memory review queue.

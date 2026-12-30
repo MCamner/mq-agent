@@ -37,7 +37,7 @@ def _findings(key, response):
         if (type(finding['id']) is not str or re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,63}', finding['id']) is None
                 or type(finding['path']) is not str or len(finding['path']) > 512
                 or type(finding['line']) is not int or finding['line'] < 1
-                or finding['severity'] not in {'low', 'medium', 'high'}):
+                or finding['severity'] not in ('low', 'medium', 'high')):
             raise ResponseError('invalid_finding')
         if finding['id'] in seen:
             raise ResponseError('duplicate_finding')
@@ -66,7 +66,8 @@ def _literal_patch(material, key, patch):
     if patch['before'] != original:
         raise ResponseError('patch_base_mismatch')
     indentation = original[:len(original) - len(original.lstrip())]
-    if not patch['after'].startswith(indentation):
+    after_indent = patch['after'][:len(patch['after']) - len(patch['after'].lstrip())]
+    if after_indent != indentation or len(patch['after'].splitlines()) != 1:
         raise ResponseError('patch_indentation_mismatch')
     try:
         tree = ast.parse(patch['after'].lstrip())

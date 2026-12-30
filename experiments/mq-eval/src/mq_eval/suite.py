@@ -15,7 +15,7 @@ _SHA = re.compile(r'^[0-9a-f]{40}$')
 _HASH = re.compile(r'^[0-9a-f]{64}$')
 _VERSION = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
 _REPO = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
-TASKS = {'code-review', 'ci-debugging', 'docs-check'}
+TASKS = ('code-review', 'ci-debugging', 'docs-check')
 
 
 class SuiteError(ValueError):
@@ -97,7 +97,7 @@ def _validate_key(key, case):
         for check in key['checks']:
             exact(check, {'stderr', 'expected', 'role'})
             if (type(check['stderr']) is not str or type(check['expected']) is not str
-                    or check['role'] not in {'regression', 'control'}):
+                    or check['role'] not in ('regression', 'control')):
                 raise SuiteError('invalid CI reference check')
             roles.add(check['role'])
         if roles != {'regression', 'control'}:
@@ -114,7 +114,7 @@ def _validate_key(key, case):
             exact(finding, {'id', 'path', 'line_start', 'line_end', 'severity'})
             _matches(_ID, finding['id'])
             if (finding['id'] in ids or type(finding['path']) is not str
-                    or finding['severity'] not in {'low', 'medium', 'high'}):
+                    or finding['severity'] not in ('low', 'medium', 'high')):
                 raise SuiteError('invalid or duplicate reference finding')
             ids.add(finding['id'])
             _positive(finding['line_start'])
@@ -147,13 +147,16 @@ class Suite:
         inputs, keys = {}, {}
         snapshot_bytes = _read(root, 'fixtures/source/pinned.json')
         snapshot = decode(snapshot_bytes)
+        exact(snapshot, {'repo', 'commit', 'file_sha256', 'classifier', 'cli'})
+        _matches(_REPO, snapshot['repo'])
+        _matches(_SHA, snapshot['commit'])
         for case in manifest['cases']:
             exact(case, {'case_id', 'task_class', 'kind', 'target', 'answer_key', 'verifier', 'timeout_seconds'})
             case_id = case['case_id']
             _matches(_ID, case_id)
             if case_id in inputs:
                 raise SuiteError('duplicate case_id')
-            if case['task_class'] not in TASKS or case['kind'] not in {'positive', 'negative_control'}:
+            if case['task_class'] not in TASKS or case['kind'] not in ('positive', 'negative_control'):
                 raise SuiteError('unsupported task class or case kind')
             _positive(case['timeout_seconds'])
             if case['timeout_seconds'] > 86400:
@@ -167,7 +170,7 @@ class Suite:
             _matches(_HASH, case['answer_key']['sha256'])
             author = case['answer_key']['author']
             exact(author, {'kind', 'id'})
-            if author['kind'] not in {'script', 'human'}:
+            if author['kind'] not in ('script', 'human'):
                 raise SuiteError('candidate/agent-authored answer key is not evidence')
             _matches(_ID, author['id'])
             exact(case['verifier'], {'id', 'version'})

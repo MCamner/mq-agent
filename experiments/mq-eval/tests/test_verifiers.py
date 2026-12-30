@@ -116,3 +116,37 @@ def test_candidate_input_does_not_include_answer_key(suite):
     assert not {'answer_key', 'expected_findings', 'expected'} & set(data['material'])
     data['material']['source'] = 'changed by candidate'
     assert suite.input_for('review-broken')['material']['source'] != data['material']['source']
+
+
+@pytest.mark.parametrize('case_id', ['review-broken', 'docs-broken'])
+@pytest.mark.parametrize('severity', [[], {}, None])
+def test_malformed_candidate_finding_is_a_failed_answer(suite, case_id, severity):
+    response = correct(suite, case_id)
+    response['findings'][0]['severity'] = severity
+    result = verify(suite, case_id, response)
+    assert result.status == 'FAIL'
+    assert result.details == ('invalid_finding',)
+
+
+@pytest.mark.parametrize('after', ['         return "rate_limited"',
+                                    '        return "rate_limited"\n# another line'])
+def test_ci_patch_must_be_one_correctly_indented_line(suite, after):
+    response = correct(suite, 'ci-broken')
+    response['patch']['after'] = after
+    assert verify(suite, 'ci-broken', response).status == 'FAIL'
+
+
+def test_plausible_ci_fix_to_wrong_classification_fails(suite):
+    response = correct(suite, 'ci-broken')
+    response['patch']['after'] = '        return "auth"'
+    result = verify(suite, 'ci-broken', response)
+    assert result.status == 'FAIL'
+    assert result.measurements == {'regression_passed': 0, 'control_passed': 5}
+
+
+def test_plausible_documentation_finding_on_wrong_line_fails(suite):
+    response = correct(suite, 'docs-broken')
+    response['findings'][0]['line'] = 5
+    result = verify(suite, 'docs-broken', response)
+    assert result.status == 'FAIL'
+    assert result.measurements == {'true_positive': 1, 'false_positive': 1, 'missed': 1}

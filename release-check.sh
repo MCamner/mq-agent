@@ -81,7 +81,7 @@ run_check "pytest" uv run --extra dev --extra signal pytest tests/ -q --tb=no
 
 say ""
 say "--- Lint ---"
-run_check "ruff" uv run --extra dev ruff check mq_agent/ tests/
+run_check "ruff" uv run --extra dev ruff check mq_agent/ tests/ experiments/mq-eval/
 
 say ""
 say "--- Type check ---"
