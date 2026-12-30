@@ -115,7 +115,7 @@ reconsideration record is in
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
-**Status:** etapp 0 klar: `mq.eval-suite.v1` och `mq.eval-result.v1` ägs av `mqobsidian` (MCamner/mqobsidian#170), utan producent eller konsument. Nästa: etapp 1. **Uppdaterad:** 2026-12-12.
+**Status:** etapp 0 och etapp 1 implementerade. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Nästa: etapp 2. Ingen runner eller resultatexport ännu. **Uppdaterad:** 2026-12-30.
 **Ägare:** `mq-agent` under inkubation; föreslaget eget repo `mq-eval` efter
 verifierad prototyp. Ingen release eller leveransdag är beslutad.
 
@@ -125,7 +125,7 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
 
 * [x] Etapp 0: förankra ansvar, proveniens och gemensamma eval-kontrakt hos
   kanonisk ägare före konsumentimplementation.
-* [ ] Etapp 1: bygg kodgranskning, CI-felsökning och dokumentationskontroll med
+* [x] Etapp 1: bygg kodgranskning, CI-felsökning och dokumentationskontroll med
   facit, negativa kontrollfall och testade verifierare.
 * [ ] Etapp 2: kör två lokala deterministiska adaptrar på identiska underlag;
   bevisa att planterad regression upptäcks och fatta beslut om eget repo.
@@ -138,7 +138,7 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
 
 **Klart när:** samma uppgiftsunderlag ger reproducerbar verifiering som upptäcker
 avsiktlig försämring; saknad eller ojämförbar evidens blir aldrig en förbättring.
-**Start:** etapp 1, tre lokala uppgifter; inget nytt fjärrrepo behövs först.
+**Nästa:** etapp 2, lokal runner och två deterministiska adaptrar; inget nytt fjärrrepo ännu.
 Etapp 1 gör de kontroller schemat inte kan: unika `case_id`, att ett resultat
 hör till sitt case och att `finished_at` inte ligger före `started_at`.
 

@@ -1,0 +1,21 @@
+{
+  "case_id": "docs-broken",
+  "findings": [
+    {
+      "id": "run-writes-github",
+      "line_end": 4,
+      "line_start": 4,
+      "path": "guide.md",
+      "severity": "medium"
+    },
+    {
+      "id": "resume-workflow",
+      "line_end": 5,
+      "line_start": 5,
+      "path": "guide.md",
+      "severity": "medium"
+    }
+  ],
+  "target_commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+  "task_class": "docs-check"
+}

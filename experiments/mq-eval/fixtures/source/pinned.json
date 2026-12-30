@@ -1,0 +1,34 @@
+{
+  "classifier": {
+    "first_line": 45,
+    "path": "mq_agent/follow_up_github.py",
+    "source": "def _classify(stderr: str) -> str:\n    text = stderr.lower()\n    if \"rate limit\" in text or \"http 429\" in text:\n        return \"rate_limited\"\n    if \"http 401\" in text or \"gh auth login\" in text or \"http 403\" in text:\n        return \"auth\"\n    if \"http 404\" in text:\n        return \"not_found\"\n    return \"network\"\n"
+  },
+  "cli": {
+    "commands": [
+      "cancel",
+      "create",
+      "deliveries",
+      "doctor",
+      "list",
+      "pause",
+      "report",
+      "resume",
+      "run",
+      "show",
+      "status"
+    ],
+    "contract": {
+      "resume_workflow": false,
+      "run_writes_github": false
+    },
+    "module_doc": "`mq-agent follow-up`: register and watch PR/CI tasks, read-only towards GitHub.\n\n`create`, `pause`, `resume` and `cancel` write only the local store. `run`\nperforms one bounded cycle and exits; schedule it externally if wanted.",
+    "resume_doc": "Resume observation of a paused or operator-blocked task (not a workflow)."
+  },
+  "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+  "file_sha256": {
+    "mq_agent/follow_up_cli.py": "5ae65735b0477d4aa1d76ae57666f8e9b5af2c0eeabdb4b7a5988a074650193f",
+    "mq_agent/follow_up_github.py": "5e342d939d7f047fde62cfa21fcb1aa3b976ae704e412f376bee326307024dbf"
+  },
+  "repo": "MCamner/mq-agent"
+}

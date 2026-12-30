@@ -51,22 +51,22 @@ metrikdeltan och relevansfixtures. Den ska inte implementeras igen. Nyttan här
 
 ## Test gates
 
-Följande är planerade kommandon, inte befintliga eller körda eval-funktioner.
-Från prototypens rot, och efter eventuell utbrytning från mq-evals rot:
+Etapp 1 är implementerad under `experiments/mq-eval/`. Kör från mq-agents rot:
 
-Etapp 0:s kontraktstester körs i `mqobsidian`:
+```bash
+python3 -m pytest -q experiments/mq-eval/tests
+python3 experiments/mq-eval/tools/generate_fixtures.py --check
+python3 experiments/mq-eval/tools/generate_fixtures.py --capture . --check
+MQ_EVAL_CANONICAL_ROOT="${MQ_OBSIDIAN_DIR:-$HOME/mqobsidian}" python3 -m pytest -q tests/test_mq_eval_stage1.py
+```
+
+Etapp 0:s kontraktstester finns i `mqobsidian`:
 
 ```bash
 python3 -m pytest -q tests/test_eval_suite_contract.py tests/test_eval_result_contract.py
 ```
 
-Prototypens tester från etapp 1:
-
-```bash
-python3 -m pytest -q tests/test_verifiers.py
-python3 -m pytest -q tests/test_runner.py tests/test_comparison.py
-python3 -m pytest -q
-```
+Runner- och jämförelsetester tillkommer först i etapp 2.
 
 Vid integration i mq-agent: riktade konsumenttester, därefter
 `./release-check.sh` och `mq-agent stack contract-check`. Cross-repo-gaten
@@ -158,6 +158,25 @@ bevara ingen privat logg eller hemlighet i artifacts.
 **Acceptans:** tester bevisar godkänt och underkänt svar för varje verifierare,
 inklusive plausibelt men fel svar. Modellomdömen får bara vara rådgivande.
 
+### Implementerat 2026-12-30
+
+Sex fall (tre positiva och tre rena kontroller) är bundna till bascommit
+`ae70fb48da013f458a7c4129b98f741f235908d2`, råbytehashar och verifierarversion.
+Facit genereras av ett granskningsbart skript, inte av den utvärderade agenten;
+ingen mänskligt granskad benchmark eller generell kvalitetsmätning påstås.
+CI-fallet verifierar en avgränsad return-strängändring med en deterministisk
+regeltolk och regressions-/kontrollfall. Godtycklig kod exekveras inte.
+Kodgranskning och dokumentationskontroll räknar träffar, missar och falska larm.
+
+Suite-laddaren avvisar bland annat dubbla case-id:n, felaktiga hashbindningar,
+ogiltigt facit och okänd verifierare. Separata resultatbindningskontroller
+avvisar fel case/suite/underlag/facit och omvända tidsstämplar. De ersätter inte
+resultatschemat och producerar inga eval-resultat. Rottesterna kör experimentet
+utan mq-agents runtime och med nätverk/barnprocesser blockerade. CI läser
+ägarschemat direkt från sin befintliga mqobsidian-checkout; ingen vendoring.
+Se [experimentets README](../../experiments/mq-eval/README.md) för kommandon och
+begränsningar. Runner, kandidatisolering, export och jämförelse återstår.
+
 ## Etapp 2 — Lokal prototyp och beslut om eget repo
 
 **Syfte:** visa att testbänken fungerar utan mq-agents runtime eller minneslager.
@@ -244,7 +263,7 @@ releasegates passerar. Ingen automatisk promotion införs.
 Ordning: kontrakt → verifierare → lokal prototyp → repo-beslut → paketering.
 Modellpilot och integration följer separat när basen fungerar. Varje etapp får
 en egen granskbar ändring med testoutput; dokumentera stopporsak om kriterierna
-inte uppfylls. Alla etapper är planerade och ännu inte implementerade.
+inte uppfylls. Etapp 0 och etapp 1 är implementerade; etapp 2–5 återstår.
 
 Framgång: ett avsiktligt sämre uppgiftsresultat upptäcks reproducerbart på samma
 underlag, medan saknad eller ojämförbar evidens aldrig presenteras som förbättring.

@@ -1,0 +1,6 @@
+{
+  "case_id": "review-clean",
+  "findings": [],
+  "target_commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+  "task_class": "code-review"
+}

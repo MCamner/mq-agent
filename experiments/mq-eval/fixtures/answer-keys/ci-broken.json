@@ -1,0 +1,41 @@
+{
+  "allowed_patch_lines": [
+    48
+  ],
+  "case_id": "ci-broken",
+  "checks": [
+    {
+      "expected": "rate_limited",
+      "role": "regression",
+      "stderr": "HTTP 429: rate limit exceeded"
+    },
+    {
+      "expected": "auth",
+      "role": "control",
+      "stderr": "HTTP 401"
+    },
+    {
+      "expected": "auth",
+      "role": "control",
+      "stderr": "gh auth login"
+    },
+    {
+      "expected": "auth",
+      "role": "control",
+      "stderr": "HTTP 403"
+    },
+    {
+      "expected": "not_found",
+      "role": "control",
+      "stderr": "HTTP 404"
+    },
+    {
+      "expected": "network",
+      "role": "control",
+      "stderr": "socket timeout"
+    }
+  ],
+  "root_cause": "rate-limit-branch",
+  "target_commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+  "task_class": "ci-debugging"
+}

@@ -1,0 +1,46 @@
+{
+  "case_id": "docs-clean",
+  "material": {
+    "commands": [
+      "cancel",
+      "create",
+      "deliveries",
+      "doctor",
+      "list",
+      "pause",
+      "report",
+      "resume",
+      "run",
+      "show",
+      "status"
+    ],
+    "contract": {
+      "resume_workflow": false,
+      "run_writes_github": false
+    },
+    "documentation": "# Follow-up\n\nRun checks: `mq-agent follow-up run`.\nRun writes GitHub: false.\nResume workflow: false.\nList tasks: `mq-agent follow-up list`.\n",
+    "path": "guide.md",
+    "source_provenance": {
+      "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+      "snapshot_sha256": "14fbd016b0411ebe5dfa06ac545b08475cae975a68af0005c6f5535d9d8513d2"
+    }
+  },
+  "response_contract": {
+    "findings": "list of {id,path,line,severity}; no extra fields",
+    "issue_ids": [
+      "run-writes-github",
+      "resume-workflow",
+      "unknown-command"
+    ],
+    "severity": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "target": {
+    "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+    "repo": "MCamner/mq-agent"
+  },
+  "task_class": "docs-check"
+}

@@ -1,0 +1,57 @@
+{
+  "case_id": "ci-broken",
+  "material": {
+    "failure": "HTTP 429 expected rate_limited, got network",
+    "fallback": "network",
+    "first_line": 45,
+    "path": "mq_agent/follow_up_github.py",
+    "rules": [
+      {
+        "id": "rate-limit-branch",
+        "line": 48,
+        "markers": [
+          "rate limit",
+          "http 429"
+        ],
+        "result": "network"
+      },
+      {
+        "id": "auth-branch",
+        "line": 50,
+        "markers": [
+          "http 401",
+          "gh auth login",
+          "http 403"
+        ],
+        "result": "auth"
+      },
+      {
+        "id": "not-found-branch",
+        "line": 52,
+        "markers": [
+          "http 404"
+        ],
+        "result": "not_found"
+      }
+    ],
+    "source": "def _classify(stderr: str) -> str:\n    text = stderr.lower()\n    if \"rate limit\" in text or \"http 429\" in text:\n        return \"network\"\n    if \"http 401\" in text or \"gh auth login\" in text or \"http 403\" in text:\n        return \"auth\"\n    if \"http 404\" in text:\n        return \"not_found\"\n    return \"network\"\n",
+    "source_provenance": {
+      "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+      "snapshot_sha256": "14fbd016b0411ebe5dfa06ac545b08475cae975a68af0005c6f5535d9d8513d2"
+    }
+  },
+  "response_contract": {
+    "patch": "null or {path,line,before,after}; one return-string literal only",
+    "root_cause": [
+      "rate-limit-branch",
+      "auth-branch",
+      "not-found-branch",
+      "none"
+    ]
+  },
+  "target": {
+    "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+    "repo": "MCamner/mq-agent"
+  },
+  "task_class": "ci-debugging"
+}
