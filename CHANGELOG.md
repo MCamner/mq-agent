@@ -9,14 +9,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Add explicit `follow-up continuation` approvals and execution: expiring,
-  revocable exact-head squash merge through mq-mcp, private durable intent and
-  GET-only crash reconciliation, followed by separate exact-main verification.
-  The scheduled watcher and workflow runner remain read-only. See
-  `docs/PR_CONTINUATION.md`.
+## [v1.43.0] — 2026-12-30
 
 ### Added
 
+- `mq-agent follow-up continuation`: explicit approvals and execution of one
+  pull request merge (#521). An approval expires, can be revoked and is bound to
+  the exact head SHA. The squash merge goes through mq-mcp, private durable
+  intent and GET-only crash reconciliation prevent a second write, and exact
+  `main` is verified separately afterwards. It needs mq-mcp v2.5.0 or later with
+  `MQ_MCP_ALLOW_GITHUB_MERGE=1`; the default is disabled. The scheduled watcher
+  and workflow runner remain read-only. See `docs/PR_CONTINUATION.md`.
 - Skill `verifier-mq-agent-tui`: verifies a TUI change by running it in an
   isolated tmux session, with a fixture for made-up panel values and commands.
 - `mq-agent codegraph measure` counts one CodeGraph symbol lookup against
@@ -31,6 +34,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - The Stack, Brain, Ollama and Next panels in `mq-agent tui` show square
   brackets in their values. They were read as markup: `list[int]` lost its
   brackets, and an unbalanced tag such as `[/value]` crashed the TUI.
+- Stack status ignores a skipped check run when another run for the same commit
+  was executed or is pending (#517). The skipped run is often newer, so it hid
+  the real result, including failures.
 
 ## [v1.42.1] — 2026-12-12
 

@@ -1,9 +1,6 @@
 # mq-agent Roadmap
 
-Current version: **v1.42.1**. Release details: [CHANGELOG.md](CHANGELOG.md).
-Unreleased on `main`: TUI formatting and square-bracket fixes, the isolated TUI
-verification skill, the skipped-rerun fix in stack status (#517), and
-`mq-agent codegraph measure` and `codegraph validate` (#519).
+Current version: **v1.43.0**. Release details: [CHANGELOG.md](CHANGELOG.md).
 
 Released: v1.27.0 — Execution instrumentation and evidence integrity.
 Released: v1.28.0 — Runtime Provenance.
@@ -36,8 +33,9 @@ activation version is assigned. See
 
 ## Current status
 
-Released work is complete through v1.42.1, including the read-only durable
-follow-up MVP (v1.42.0) and its CI/status fixes (v1.42.1).
+Released work is complete through v1.43.0, including the read-only durable
+follow-up MVP (v1.42.0), its CI/status fixes (v1.42.1) and the explicit approved
+PR continuation (v1.43.0), which is disabled in mq-mcp by default.
 Future stages below retain their own completion gates.
 
 The control-plane foundation through v1.33.0 remains complete. v1.30.0 added the
@@ -113,6 +111,7 @@ reconsideration record is in
 | v1.41.0 | Per-call image CLI integration | Released v1.41.0 |
 | v1.42.0 | Read-only durable task follow-up and memory status | Released v1.42.0 |
 | v1.42.1 | Follow-up main-CI and stopped-outcome fixes | Released v1.42.1 |
+| v1.43.0 | Approved PR continuation and CodeGraph measurement | Released v1.43.0 |
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
@@ -309,7 +308,7 @@ och HAL visade samma tillstånd som mq-agent.
 ### Etapp 4 — Godkända fortsättningsåtgärder
 
 **Syfte:** först efter bevisad läsande bevakning kunna slutföra avgränsade
-uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MVP. Implementerad separat och osläppt i denna ändring; verifierad med falsk GitHub och riktig lokal broker, inte live-merge. Se [PR continuation](docs/PR_CONTINUATION.md).
+uppdrag som ”merga när kontrollerna passerat”. Denna etapp ingår inte i MVP. Implementerad separat och släppt i v1.43.0; verifierad med falsk GitHub och riktig lokal broker, inte live-merge. Se [PR continuation](docs/PR_CONTINUATION.md).
 
 * [x] Definiera en liten allowlist av fortsättningsåtgärder och återanvänd
   befintlig exekverings- och godkännandegräns i mq-agent/mq-mcp.
