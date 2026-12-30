@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "c94f52b3bf3a921140bfc1d4b7483543d24f41a719e7f2b7b4899d35c350dd28"
+      },
+      "case_id": "review-broken",
+      "kind": "positive",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "2d2f2600d7b43e083787d8dbe285f2d67a6cc53da7699db6b5fba88f55536c86",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "code-review",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "code-review",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "d8820fe8ff4713e1b8f1fe10686784bb444fb0d7e944bd22899fa4ce59bbf899"
+      },
+      "case_id": "review-clean",
+      "kind": "negative_control",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "7d6fbf13f345c2441dff5ab032b7ceb21a04630c1f963bcb6aeee0311d49c5c1",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "code-review",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "code-review",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "b4da2c70fd58b1372ce96850dc1dca83d48db18d8de6f8706dad7f2f7308e7c4"
+      },
+      "case_id": "ci-broken",
+      "kind": "positive",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "e6c2a429f7a16f8d6a560c47246e8e19caa9a8f02bf6702f855fb6dd0a2e8419",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "ci-debugging",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "ci-debugging",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "33a6f81ac176d2e76b131246eea2be5192e75d422653b235e9f7074604c85bdd"
+      },
+      "case_id": "ci-clean",
+      "kind": "negative_control",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "fdda8296c420a78ac5aa9df7c08de51683e403357f3ea17d68a7fcdb84ee5cad",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "ci-debugging",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "ci-debugging",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "ce92ea43dc6d3ff3bdc3c9fbb6448ce2cbca012ffcc1dba05a43e2e5c31f70cc"
+      },
+      "case_id": "docs-broken",
+      "kind": "positive",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "7247348e10b4c3206c756f11cf03087e8acfa58b1f98d700301d290b3724c653",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "docs-check",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "docs-check",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "answer_key": {
+        "author": {
+          "id": "core-fixture-generator-v1",
+          "kind": "script"
+        },
+        "sha256": "8b1c15e4543526495b81cdfaf81ea96fbff512c4bc8fe07bc5fbe0976fd62aa7"
+      },
+      "case_id": "docs-clean",
+      "kind": "negative_control",
+      "target": {
+        "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+        "input_sha256": "ac7429bdcb6affc43e448d86b5b8f89c4621f193c5610bf0cef3960dada7a678",
+        "repo": "MCamner/mq-agent"
+      },
+      "task_class": "docs-check",
+      "timeout_seconds": 5,
+      "verifier": {
+        "id": "docs-check",
+        "version": "1.0.0"
+      }
+    }
+  ],
+  "created_at": "2026-12-30T00:00:00Z",
+  "schema": "mq.eval-suite.v1",
+  "suite_id": "core-v1",
+  "suite_version": "1.0.0"
+}

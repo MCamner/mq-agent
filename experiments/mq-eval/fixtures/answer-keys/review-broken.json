@@ -1,0 +1,21 @@
+{
+  "case_id": "review-broken",
+  "findings": [
+    {
+      "id": "rate-limit-branch",
+      "line_end": 48,
+      "line_start": 48,
+      "path": "mq_agent/follow_up_github.py",
+      "severity": "medium"
+    },
+    {
+      "id": "auth-branch",
+      "line_end": 50,
+      "line_start": 50,
+      "path": "mq_agent/follow_up_github.py",
+      "severity": "medium"
+    }
+  ],
+  "target_commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+  "task_class": "code-review"
+}

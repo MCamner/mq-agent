@@ -1,0 +1,31 @@
+{
+  "case_id": "review-clean",
+  "material": {
+    "first_line": 45,
+    "patch": "",
+    "path": "mq_agent/follow_up_github.py",
+    "source": "def _classify(stderr: str) -> str:\n    text = stderr.lower()\n    if \"rate limit\" in text or \"http 429\" in text:\n        return \"rate_limited\"\n    if \"http 401\" in text or \"gh auth login\" in text or \"http 403\" in text:\n        return \"auth\"\n    if \"http 404\" in text:\n        return \"not_found\"\n    return \"network\"\n",
+    "source_provenance": {
+      "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+      "snapshot_sha256": "14fbd016b0411ebe5dfa06ac545b08475cae975a68af0005c6f5535d9d8513d2"
+    }
+  },
+  "response_contract": {
+    "findings": "list of {id,path,line,severity}; no extra fields",
+    "issue_ids": [
+      "rate-limit-branch",
+      "auth-branch",
+      "not-found-branch"
+    ],
+    "severity": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "target": {
+    "commit": "ae70fb48da013f458a7c4129b98f741f235908d2",
+    "repo": "MCamner/mq-agent"
+  },
+  "task_class": "code-review"
+}
