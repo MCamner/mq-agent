@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/MCamner/mq-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/MCamner/mq-agent/actions)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-v1.42.1-brightgreen)](https://mcamner.github.io/mq-agent/)
+[![Status](https://img.shields.io/badge/status-v1.43.0-brightgreen)](https://mcamner.github.io/mq-agent/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://mcamner.github.io/mq-agent/)
 
 Terminal-native AI agent orchestrator for the mq ecosystem.
@@ -480,6 +480,20 @@ perception extraction.
 - [x] Codex and Claude consume the same mq-mcp `review_perception` tool
 - [x] receipts contain references only — no image bytes, OCR body, regions or
   local image paths
+
+## v1.43.0 status
+
+v1.43.0 adds an explicit, approved pull request merge and CodeGraph
+measurement, and fixes how the TUI and stack status show results.
+
+- [x] `follow-up continuation approve|show|revoke|execute` merges one PR at an
+  approved head SHA through mq-mcp v2.5.0 or later, then verifies `main`; the
+  merge is disabled in mq-mcp by default and the watcher stays read-only (#521)
+- [x] `codegraph measure` and `codegraph validate` record a symbol lookup
+  against reading the baseline files in full (#519)
+- [x] `mq-agent tui` formats its status lines and shows square brackets in
+  panel values (#515, #516)
+- [x] stack status no longer lets a skipped rerun hide an executed result (#517)
 
 ## v1.42.1 status
 
