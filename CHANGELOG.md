@@ -15,7 +15,16 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   CI-debugging and documentation cases with separate answer keys, deterministic
   verifiers, provenance/binding checks and offline tests in the root CI/release
   suite. The suite is checked against mqobsidian's canonical contract in CI.
-  No agent runner, arbitrary patch execution or result export is included.
+  Arbitrary patches are never executed.
+- `experiments/mq-eval/` stage 2: a local runner with timeouts and a macOS
+  sandbox, `mq.eval-result.v1` export, and a comparison that detects a planted
+  regression and blocks on missing or mismatched evidence. Results are checked
+  against mqobsidian's canonical contract in CI. No model is run.
+
+### Fixed
+
+- An mq-eval CI answer containing a lone surrogate is now `FAIL` instead of
+  `UNAVAILABLE`, so a malformed answer cannot avoid a verdict.
 
 ## [v1.43.0] — 2026-12-30
 

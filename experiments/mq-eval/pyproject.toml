@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mq-eval-experiment"
-version = "0.0.1"
-description = "Stage 1 deterministic verifier experiment; no agent runner"
+version = "0.0.2"
+description = "Deterministic verifier and local runner experiment"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -17,3 +17,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+markers = ["sandbox: real OS sandbox/process integration (macOS)"]
