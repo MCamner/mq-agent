@@ -71,7 +71,9 @@ def _literal_patch(material, key, patch):
         raise ResponseError('patch_indentation_mismatch')
     try:
         tree = ast.parse(patch['after'].lstrip())
-    except SyntaxError as exc:
+    except (SyntaxError, ValueError) as exc:
+        # Null bytes and lone surrogates raise ValueError. They are a bad answer,
+        # not a broken fixture, so they must not turn FAIL into UNAVAILABLE.
         raise ResponseError('patch_is_not_a_literal') from exc
     if (len(tree.body) != 1 or not isinstance(tree.body[0], ast.Return)
             or not isinstance(tree.body[0].value, ast.Constant)

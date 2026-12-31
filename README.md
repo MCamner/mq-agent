@@ -1169,9 +1169,9 @@ for bridge details.
 
 ## Roadmap
 
-The isolated [mq-eval stage-1 experiment](experiments/mq-eval/README.md) contains
-pinned task fixtures and deterministic verifiers; an agent runner is planned
-for stage 2.
+The isolated [mq-eval experiment](experiments/mq-eval/README.md) contains pinned
+task fixtures, deterministic verifiers and a local sandboxed runner that
+compares two adapters. No model has been evaluated with it.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the current roadmap.
 

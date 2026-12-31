@@ -27,16 +27,56 @@ def test_mq_eval_verifiers_offline(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_mq_eval_suite_matches_canonical_owner_schema() -> None:
+def _canonical_validator(name: str) -> Draft202012Validator:
     configured = os.environ.get('MQ_EVAL_CANONICAL_ROOT')
     canonical = Path(configured) if configured else ROOT / '.canonical-contracts'
     if not canonical.exists() and configured is None:
         pytest.skip('set MQ_EVAL_CANONICAL_ROOT to an mqobsidian checkout')
-    schema = json.loads((canonical / 'schemas/mq.eval-suite.v1.json').read_bytes())
+    schema = json.loads((canonical / f'schemas/{name}.json').read_bytes())
     Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    return Draft202012Validator(schema, format_checker=FormatChecker())
+
+
+def test_mq_eval_suite_matches_canonical_owner_schema() -> None:
+    validator = _canonical_validator('mq.eval-suite.v1')
     document = json.loads((EXPERIMENT / 'suites/core-v1/suite.json').read_bytes())
     validator.validate(document)
     # Prove this gate checks the owner contract rather than a permissive copy.
     document['cases'][0]['target']['commit'] = 'short-sha'
     assert list(validator.iter_errors(document))
+
+
+# (process status, reason, stdout, expected verification) for the review-clean case.
+_OUTCOMES = [
+    ('completed', None, '{"findings": []}', 'PASS'),
+    ('completed', None, 'not json', 'FAIL'),
+    ('timeout', 'run_incomplete', '', 'UNAVAILABLE'),
+    ('error', 'candidate_error', '', 'UNAVAILABLE'),
+    ('error', 'sandbox_unavailable', '', 'UNAVAILABLE'),
+]
+_EXPORT = """
+import json, sys
+from pathlib import Path
+from mq_eval.adapters import ADAPTERS
+from mq_eval.runner import run_case
+from mq_eval.sandbox import ProcessResult
+from mq_eval.suite import Suite
+suite = Suite.load(Path('.'))
+print(json.dumps([run_case(suite, 'review-clean', ADAPTERS['baseline'], run_id='contract',
+    execute=lambda source, data, *, timeout, o=o: ProcessResult(o[0], o[1], o[2].encode(), 1.5)).result
+    for o in json.loads(sys.argv[1])]))
+"""
+
+
+def test_mq_eval_results_match_canonical_owner_schema() -> None:
+    validator = _canonical_validator('mq.eval-result.v1')
+    run = subprocess.run([sys.executable, '-c', _EXPORT, json.dumps(_OUTCOMES)], cwd=EXPERIMENT, text=True,
+                         capture_output=True, timeout=30, env={**os.environ, 'PYTHONPATH': 'src', 'PYTHONDONTWRITEBYTECODE': '1'})
+    assert run.returncode == 0, run.stderr
+    results = json.loads(run.stdout)
+    assert [r['verification']['status'] for r in results] == [o[3] for o in _OUTCOMES]
+    for result in results:
+        validator.validate(result)
+    # The owner contract itself refuses a verdict from a run that timed out.
+    results[2]['verification'] = {'status': 'PASS', 'reason': None}
+    assert list(validator.iter_errors(results[2]))

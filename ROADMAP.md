@@ -115,7 +115,7 @@ reconsideration record is in
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
-**Status:** etapp 0 och etapp 1 implementerade. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Nästa: etapp 2. Ingen runner eller resultatexport ännu. **Uppdaterad:** 2026-12-30.
+**Status:** etapp 0–2 implementerade; beslut om eget repo är öppet. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Lokal runner med macOS-sandlåda, resultatexport och jämförelse finns. Ingen modell har körts. **Uppdaterad:** 2026-12-30.
 **Ägare:** `mq-agent` under inkubation; föreslaget eget repo `mq-eval` efter
 verifierad prototyp. Ingen release eller leveransdag är beslutad.
 
@@ -127,8 +127,10 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
   kanonisk ägare före konsumentimplementation.
 * [x] Etapp 1: bygg kodgranskning, CI-felsökning och dokumentationskontroll med
   facit, negativa kontrollfall och testade verifierare.
-* [ ] Etapp 2: kör två lokala deterministiska adaptrar på identiska underlag;
-  bevisa att planterad regression upptäcks och fatta beslut om eget repo.
+* [x] Etapp 2: kör två lokala deterministiska adaptrar på identiska underlag;
+  bevisa att planterad regression upptäcks.
+* [ ] Beslut om eget repo; underlag i
+  [extraction-decision.md](experiments/mq-eval/docs/extraction-decision.md).
 * [ ] Etapp 3: paketera fristående `mq-eval`, offline-CI, JSON-resultat och
   releasegate; föreslagen första version är v0.1.0 efter godkända kriterier.
 * [ ] Etapp 4: genomför en separat beställd modellpilot med fast budget,
@@ -138,7 +140,7 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
 
 **Klart när:** samma uppgiftsunderlag ger reproducerbar verifiering som upptäcker
 avsiktlig försämring; saknad eller ojämförbar evidens blir aldrig en förbättring.
-**Nästa:** etapp 2, lokal runner och två deterministiska adaptrar; inget nytt fjärrrepo ännu.
+**Nästa:** beslut om eget repo; etapp 3 påbörjas bara om svaret är ja.
 Etapp 1 gör de kontroller schemat inte kan: unika `case_id`, att ett resultat
 hör till sitt case och att `finished_at` inte ligger före `started_at`.
 

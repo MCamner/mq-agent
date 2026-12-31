@@ -150,3 +150,10 @@ def test_plausible_documentation_finding_on_wrong_line_fails(suite):
     result = verify(suite, 'docs-broken', response)
     assert result.status == 'FAIL'
     assert result.measurements == {'true_positive': 1, 'false_positive': 1, 'missed': 1}
+
+
+@pytest.mark.parametrize('text', ['\x00', '\ud800'])
+def test_unencodable_patch_is_a_failed_answer_not_a_broken_fixture(suite, text):
+    response = correct(suite, 'ci-broken')
+    response['patch']['after'] = f'        return "{text}"'
+    assert verify(suite, 'ci-broken', response).status == 'FAIL'

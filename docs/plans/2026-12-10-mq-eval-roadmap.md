@@ -66,7 +66,8 @@ Etapp 0:s kontraktstester finns i `mqobsidian`:
 python3 -m pytest -q tests/test_eval_suite_contract.py tests/test_eval_result_contract.py
 ```
 
-Runner- och jämförelsetester tillkommer först i etapp 2.
+Runner-, jämförelse- och sandlådetester (etapp 2) ingår i kommandona ovan.
+Sandlådetesterna kräver macOS och hoppas över på Linux.
 
 Vid integration i mq-agent: riktade konsumenttester, därefter
 `./release-check.sh` och `mq-agent stack contract-check`. Cross-repo-gaten
@@ -201,6 +202,21 @@ underlag ger ojämförbart resultat. Avbruten körning kan inte räknas som fram
 fristående och tillför uppgiftsverifiering utöver befintlig F3. Annars behåll en
 avgränsad prototyp och dokumentera varför. Ett eget repo är inget framgångsmått.
 
+### Implementerat 2026-12-30 (etapp 2)
+
+`sandbox.py`, `runner.py`, `comparison.py` och `cli.py` finns med tester.
+Baseline klarar sex av sex fall; den planterade regressionen fäller
+`review-broken` och jämförelsen ger `CANDIDATE_WORSE`. Olika suitehash,
+underlag, exekveringspolicy eller saknade och avbrutna fall ger `BLOCKED`.
+Resultaten valideras mot ägarschemat i rottesterna.
+
+Avvikelser från planen: minnet begränsas inte, eftersom macOS avvisar
+`RLIMIT_DATA`, `RLIMIT_AS` och `RLIMIT_RSS`. Sandlådan finns bara för macOS;
+på Linux avslutas varje fall som `error` i stället för att köras oskyddat.
+
+Beslutet om eget repo är öppet. Underlag och rekommendation:
+[extraction-decision.md](../../experiments/mq-eval/docs/extraction-decision.md).
+
 ## Etapp 3 — Fristående mq-eval v0.1.0
 
 **Syfte:** gör den verifierade prototypen användbar som separat verktyg.
@@ -263,7 +279,8 @@ releasegates passerar. Ingen automatisk promotion införs.
 Ordning: kontrakt → verifierare → lokal prototyp → repo-beslut → paketering.
 Modellpilot och integration följer separat när basen fungerar. Varje etapp får
 en egen granskbar ändring med testoutput; dokumentera stopporsak om kriterierna
-inte uppfylls. Etapp 0 och etapp 1 är implementerade; etapp 2–5 återstår.
+inte uppfylls. Etapp 0–2 är implementerade; beslut om
+eget repo och etapp 3–5 återstår.
 
 Framgång: ett avsiktligt sämre uppgiftsresultat upptäcks reproducerbart på samma
 underlag, medan saknad eller ojämförbar evidens aldrig presenteras som förbättring.
