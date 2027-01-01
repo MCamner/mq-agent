@@ -115,7 +115,7 @@ reconsideration record is in
 
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
-**Status:** etapp 0–2 implementerade; beslut om eget repo är öppet. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Lokal runner med macOS-sandlåda, resultatexport och jämförelse finns. Ingen modell har körts. **Uppdaterad:** 2026-12-30.
+**Status:** etapp 0–2 implementerade; ligger kvar i `mq-agent` tills vidare enligt beslut 2027-01-01. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Lokal runner med macOS-sandlåda, resultatexport och jämförelse finns. Ingen modell har körts. **Uppdaterad:** 2027-01-01.
 **Ägare:** `mq-agent` under inkubation; föreslaget eget repo `mq-eval` efter
 verifierad prototyp. Ingen release eller leveransdag är beslutad.
 
@@ -129,9 +129,9 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
   facit, negativa kontrollfall och testade verifierare.
 * [x] Etapp 2: kör två lokala deterministiska adaptrar på identiska underlag;
   bevisa att planterad regression upptäcks.
-* [ ] Beslut om eget repo; underlag i
+* [x] Beslut om eget repo: nej tills vidare (2027-01-01); underlag i
   [extraction-decision.md](experiments/mq-eval/docs/extraction-decision.md).
-* [ ] Etapp 3: paketera fristående `mq-eval`, offline-CI, JSON-resultat och
+* [ ] Etapp 3 (pausad): paketera fristående `mq-eval`, offline-CI, JSON-resultat och
   releasegate; föreslagen första version är v0.1.0 efter godkända kriterier.
 * [ ] Etapp 4: genomför en separat beställd modellpilot med fast budget,
   samtliga försök redovisade och avgränsade slutsatser.
@@ -140,7 +140,8 @@ metrikjämförelser; routing, godkännande och aktivering stannar i `mq-agent`.
 
 **Klart när:** samma uppgiftsunderlag ger reproducerbar verifiering som upptäcker
 avsiktlig försämring; saknad eller ojämförbar evidens blir aldrig en förbättring.
-**Nästa:** beslut om eget repo; etapp 3 påbörjas bara om svaret är ja.
+**Nästa:** inget planerat. Beslutet omprövas när en riktig konfiguration har
+utvärderats eller när ett andra repo behöver testbänken.
 Etapp 1 gör de kontroller schemat inte kan: unika `case_id`, att ett resultat
 hör till sitt case och att `finished_at` inte ligger före `started_at`.
 
