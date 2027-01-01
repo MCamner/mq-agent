@@ -80,3 +80,19 @@ def test_mq_eval_results_match_canonical_owner_schema() -> None:
     # The owner contract itself refuses a verdict from a run that timed out.
     results[2]['verification'] = {'status': 'PASS', 'reason': None}
     assert list(validator.iter_errors(results[2]))
+
+
+@pytest.mark.skipif(sys.platform != 'darwin', reason='macOS sandbox backend required')
+def test_mq_eval_sandboxed_results_match_canonical_owner_schema(tmp_path: Path) -> None:
+    validator = _canonical_validator('mq.eval-result.v1')
+    env = {**os.environ, 'PYTHONPATH': 'src', 'PYTHONDONTWRITEBYTECODE': '1'}
+    for adapter, exit_code in (('baseline', 0), ('regression', 1)):
+        out = tmp_path / adapter
+        run = subprocess.run([sys.executable, '-m', 'mq_eval.cli', 'run', '--adapter', adapter, '--out', str(out)],
+                             cwd=EXPERIMENT, env=env, text=True, capture_output=True, timeout=60)
+        assert run.returncode == exit_code, run.stdout + run.stderr
+        results = [json.loads(path.read_bytes()) for path in sorted(out.glob('*.json'))]
+        assert len(results) == 6
+        for result in results:
+            assert result['run']['status'] == 'completed'
+            validator.validate(result)

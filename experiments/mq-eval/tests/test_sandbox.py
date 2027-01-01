@@ -71,3 +71,54 @@ def test_workspace_is_removed_after_exit():
     result = execute('import os,json\nprint(json.dumps(os.getcwd()))', {})
     assert result.status == 'completed', result
     assert not Path(json.loads(result.stdout)).exists()
+
+
+def test_hard_resource_limits_cannot_be_raised():
+    source = '''import json, resource
+limits = [resource.getrlimit(kind)[1] for kind in (resource.RLIMIT_CPU, resource.RLIMIT_FSIZE, resource.RLIMIT_NOFILE)]
+try:
+    resource.setrlimit(resource.RLIMIT_CPU, (100,100))
+except (ValueError, PermissionError):
+    print(json.dumps(limits))
+else:
+    raise RuntimeError('CPU limit could be raised')
+'''
+    result = execute(source, {})
+    assert result.status == 'completed', result
+    assert json.loads(result.stdout) == [2, 65536, 32]
+
+
+def test_cpu_limit_kills_busy_loop_before_wall_timeout():
+    result = execute('while True: pass', {})
+    assert result.status == 'error', result
+    assert result.elapsed_ms < 4500
+
+
+def test_interrupt_kills_child_and_removes_workspace(monkeypatch):
+    import os
+    from mq_eval import sandbox
+    original = sandbox.subprocess.Popen
+    captured = {}
+
+    def launch(*args, **kwargs):
+        child = original(*args, **kwargs)
+        captured.update(pid=child.pid, workspace=kwargs['cwd'])
+        wait = child.wait
+        calls = 0
+
+        def interrupted(*a, **k):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise KeyboardInterrupt
+            return wait(*a, **k)
+
+        child.wait = interrupted
+        return child
+
+    monkeypatch.setattr(sandbox.subprocess, 'Popen', launch)
+    with pytest.raises(KeyboardInterrupt):
+        execute('import time\ntime.sleep(30)', {})
+    with pytest.raises(ProcessLookupError):
+        os.kill(captured['pid'], 0)
+    assert not captured['workspace'].exists()

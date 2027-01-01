@@ -113,6 +113,15 @@ jobs:
       - name: Install from the lockfile
         run: uv sync --extra dev --extra signal
 
+      # Sandboxed mq-eval results exist only on macOS, so their check against
+      # the owner schema has to run here. Without the checkout it is skipped.
+      - name: Check out canonical contracts
+        uses: actions/checkout@v4
+        with:
+          repository: MCamner/mqobsidian
+          ref: main
+          path: .canonical-contracts
+
       # Human mode, not --json: --json always exits 0 and carries the verdict
       # in a field, so CI would go green on a BLOCKED repo.
       - name: Release gate
