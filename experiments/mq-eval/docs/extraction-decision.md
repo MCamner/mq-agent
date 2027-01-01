@@ -1,7 +1,7 @@
 # Should mq-eval get its own repository?
 
-**Status:** open. This note records the evidence; the decision is the operator's.
-**Date:** 2026-12-30.
+**Status:** decided 2027-01-01 by the operator: keep `mq-eval` in `mq-agent` for now.
+**Evidence recorded:** 2026-12-30.
 
 The plan sets two conditions for a separate repository: the bench can be
 installed and run on its own, and it verifies something the F3 feedback engine
@@ -15,7 +15,7 @@ in `mq-agent` does not.
 | Has a consumer | None. The only adapters are the two test adapters in this directory | No |
 | Runs on Linux | Runner logic is tested there; the sandbox backend is macOS only | Partly |
 
-## Recommendation
+## Decision
 
 Keep the experiment in `mq-agent` for now. A separate repository would add a
 release process, a contract declaration and CI for a tool nobody uses yet.

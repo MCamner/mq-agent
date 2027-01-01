@@ -214,7 +214,8 @@ Avvikelser från planen: minnet begränsas inte, eftersom macOS avvisar
 `RLIMIT_DATA`, `RLIMIT_AS` och `RLIMIT_RSS`. Sandlådan finns bara för macOS;
 på Linux avslutas varje fall som `error` i stället för att köras oskyddat.
 
-Beslutet om eget repo är öppet. Underlag och rekommendation:
+Beslut 2027-01-01: `mq-eval` ligger kvar i `mq-agent` tills vidare. Etapp 3 är
+pausad. Underlag och villkor för omprövning:
 [extraction-decision.md](../../experiments/mq-eval/docs/extraction-decision.md).
 
 ## Etapp 3 — Fristående mq-eval v0.1.0
@@ -279,8 +280,8 @@ releasegates passerar. Ingen automatisk promotion införs.
 Ordning: kontrakt → verifierare → lokal prototyp → repo-beslut → paketering.
 Modellpilot och integration följer separat när basen fungerar. Varje etapp får
 en egen granskbar ändring med testoutput; dokumentera stopporsak om kriterierna
-inte uppfylls. Etapp 0–2 är implementerade; beslut om
-eget repo och etapp 3–5 återstår.
+inte uppfylls. Etapp 0–2 är implementerade. Etapp 3 är pausad enligt beslut
+2027-01-01; etapp 4–5 återstår.
 
 Framgång: ett avsiktligt sämre uppgiftsresultat upptäcks reproducerbart på samma
 underlag, medan saknad eller ojämförbar evidens aldrig presenteras som förbättring.
