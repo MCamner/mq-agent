@@ -25,6 +25,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- README current-release text now matches VERSION. The docs consistency gate
+  rejects stale, missing or duplicate current-release claims while preserving
+  historical version sections.
+
 - An mq-eval CI answer containing a lone surrogate is now `FAIL` instead of
   `UNAVAILABLE`, so a malformed answer cannot avoid a verdict.
 

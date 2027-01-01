@@ -1175,7 +1175,7 @@ compares two adapters. No model has been evaluated with it.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the current roadmap.
 
-Current release is v1.36.0: changed-file verification receipts and a machine-readable memory review queue.
+Current release is v1.43.0: approved PR continuation, CodeGraph measurements and TUI fixes.
 The next focus is collecting current-era `docs-review` routing evidence:
 ten complete successful runs per route across at least fourteen days.
 Automatic routing remains disabled pending explicit operator promotion review.

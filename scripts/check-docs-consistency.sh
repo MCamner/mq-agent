@@ -34,6 +34,25 @@ else
   fail "README.md missing ## v${VERSION} status section"
 fi
 
+# The prose current-release claim can drift while the badge and historical
+# status headings stay green. Require one claim, bound to VERSION; old release
+# sections remain valid history.
+if python3 - "$ROOT/README.md" "$VERSION" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+claims = re.findall(r"^Current release is v([^:\s]+):", Path(sys.argv[1]).read_text(encoding="utf-8"), re.MULTILINE)
+if claims != [sys.argv[2]]:
+    print(f"README current-release claim: expected exactly v{sys.argv[2]}, found {claims}")
+    raise SystemExit(1)
+PY
+then
+  ok "README current-release claim matches VERSION ($VERSION)"
+else
+  fail "README current-release claim is missing, duplicated or differs from VERSION"
+fi
+
 # CHANGELOG
 if grep -q "\[v${VERSION}\]" "$ROOT/CHANGELOG.md"; then
   ok "CHANGELOG.md contains [v${VERSION}]"
