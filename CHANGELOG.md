@@ -20,6 +20,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   sandbox, `mq.eval-result.v1` export, and a comparison that detects a planted
   regression and blocks on missing or mismatched evidence. Results are checked
   against mqobsidian's canonical contract in CI. No model is run.
+  The macOS job also checks results from real sandboxed runs, and tests cover
+  the CPU limit, fixed resource limits and cleanup after an interrupt.
 
 ### Fixed
 
