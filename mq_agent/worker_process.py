@@ -101,4 +101,7 @@ def execute(
                 process.stdout.close()
             if process.stderr:
                 process.stderr.close()
+    # The watchdog can fire as EOF drains the pipes, after the last loop pulse.
+    if reason is None and expired.is_set():
+        reason = "timeout"
     return reason, process.returncode, bytes(output)

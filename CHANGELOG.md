@@ -30,6 +30,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Codex worker model-access rejections now report `model_unavailable` and retain
+  the process exit code, without persisting provider text or changing models.
+- Worker watchdog expiry is reported as `timeout` even when EOF drains the pipes
+  before the supervisor reaches its next heartbeat.
+
 - An mq-eval CI answer containing a lone surrogate is now `FAIL` instead of
   `UNAVAILABLE`, so a malformed answer cannot avoid a verdict.
 

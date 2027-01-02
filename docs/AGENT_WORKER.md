@@ -10,6 +10,12 @@ Both Codex and Claude can start, observe and control the same worker through
 Install and authenticate the chosen provider CLI first. The worker probes the
 installed CLI's restricted flags and refuses unsupported versions. Choose a
 model identifier supported by that CLI; there is no automatic model selection.
+A configured or cached model is not proof of account access. For Codex, inspect
+the active CLI catalog with `codex debug models`; model-access rejections stop
+as `model_unavailable`. The process exit code stays in the private worker record;
+provider text is discarded and the worker never switches models automatically.
+Check CLI version and complete helper installation as well as model selection;
+a catalog rejection alone does not establish permanent account ineligibility.
 The target repository needs a committed `.mq/verification.json` covering the
 expected changes.
 

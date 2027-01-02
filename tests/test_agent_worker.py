@@ -595,3 +595,61 @@ def test_task_and_worker_completion_are_one_atomic_commit(setup):
     )
     assert result["worker"]["state"] == "completed"
     assert worker.recover(task_id)["state"] == "completed"
+
+
+@pytest.mark.parametrize("event_type", ["error", "turn.failed"])
+def test_codex_model_access_error_is_actionable_without_provider_text(
+    setup, monkeypatch, event_type
+):
+    from mq_agent import agent_worker
+
+    _, queue, worker = setup
+    task_id, record = grant(setup)
+    detail = json.dumps(
+        {
+            "type": "error",
+            "status": 400,
+            "error": {
+                "type": "invalid_request_error",
+                "code": "model_not_found",
+                "subreason": "model_not_in_accessible_catalog",
+                "message": "PRIVATE_PROVIDER_DETAIL: selected model is not supported for this account",
+            },
+        }
+    )
+    event = (
+        {"type": "error", "message": detail}
+        if event_type == "error"
+        else {"type": "turn.failed", "error": {"message": detail}}
+    )
+    monkeypatch.setattr(
+        agent_worker,
+        "execute",
+        lambda *args, **kwargs: (None, 1, json.dumps(event).encode()),
+    )
+    result = worker.run(task_id, record["token"])
+    assert result["reason"] == "model_unavailable"
+    assert result["exit_code"] == 1
+    assert result["state"] == "needs_operator"
+    assert worker.status(task_id)["tasks"][0]["reason"] == "model_unavailable"
+    assert "PRIVATE_PROVIDER_DETAIL" not in json.dumps(queue.show(task_id))
+    assert queue.show(task_id)["status"] != "completed"
+
+
+@pytest.mark.parametrize(
+    "output",
+    [b"not-json", b'{"type":"item.completed","error":{"code":"model_not_found"}}'],
+)
+def test_unrecognized_codex_failure_is_not_inferred_from_arbitrary_text(
+    setup, monkeypatch, output
+):
+    from mq_agent import agent_worker
+
+    _, _, worker = setup
+    task_id, record = grant(setup)
+    monkeypatch.setattr(
+        agent_worker, "execute", lambda *args, **kwargs: (None, 23, output)
+    )
+    result = worker.run(task_id, record["token"])
+    assert result["reason"] == "agent_failed"
+    assert result["exit_code"] == 23
