@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Explicit durable `queue worker` for bounded Codex/Claude attempts: detached
+  supervisors, exclusive leases, heartbeat, pause/revocation, crash reconciliation
+  without blind replay, fresh PASS verification and a shared discoverable skill.
+  Read-only `mq.agent-worker-status.v1` supports the HAL worker view.
+
 - Isolated `experiments/mq-eval/` stage 1: six pinned synthetic code-review,
   CI-debugging and documentation cases with separate answer keys, deterministic
   verifiers, provenance/binding checks and offline tests in the root CI/release

@@ -112,7 +112,11 @@ mq-agent queue show TASK_ID --json
 
 Pause/resume retains the reservation; structured handoffs name the next agent.
 Completion requires a fresh passing `verify-changes` receipt. The queue does not
-start agents automatically. See [Shared task queue](docs/TASK_QUEUE.md).
+start agents automatically. Explicit background execution is available through
+`mq-agent queue worker start TASK_ID --agent codex --model MODEL --seconds 600 --confirm`
+(or `--agent claude --max-cost-usd 2`). Both agents discover the shared
+`mq-agent-worker` skill. See [Durable agent worker](docs/AGENT_WORKER.md) and
+[Shared task queue](docs/TASK_QUEUE.md).
 
 ## CodeGraph measurement
 

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mq.agent-worker-status.v1",
+  "title": "Read-only durable agent worker status",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "available",
+    "error",
+    "tasks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mq.agent-worker-status.v1"
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "agent",
+          "state",
+          "reason",
+          "heartbeat_at",
+          "lease_current",
+          "deadline",
+          "verification_status",
+          "next_action"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^task-[0-9a-f]{32}$"
+          },
+          "agent": {
+            "enum": [
+              "codex",
+              "claude"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heartbeat_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "lease_current": {
+            "type": "boolean"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verification_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "next_action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "available": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tasks": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

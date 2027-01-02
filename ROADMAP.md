@@ -31,6 +31,11 @@ routes in the new era: 10 samples per route across at least 14 days, which
 activation version is assigned. See
 [docs/execution-completeness.md](docs/execution-completeness.md).
 
+## Unreleased
+
+* Bounded durable Codex/Claude worker and shared skill; see
+  [worker runbook](docs/AGENT_WORKER.md). No release assigned.
+
 ## Current status
 
 Released work is complete through v1.43.0, including the read-only durable
