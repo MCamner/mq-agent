@@ -118,6 +118,90 @@ reconsideration record is in
 | v1.42.1 | Follow-up main-CI and stopped-outcome fixes | Released v1.42.1 |
 | v1.43.0 | Approved PR continuation and CodeGraph measurement | Released v1.43.0 |
 
+## Planned — Worker queue scheduler
+
+**Status:** planerad; ingen schemaläggare för worker-kön är implementerad.
+**Uppdaterad:** 2027-01-02. Ingen release eller leveransdag är beslutad.
+**Ägare:** `mq-agent`; `macos-scripts` / `mqlaunch` äger opt-in launchd-installation
+och `mq-hal` visar status utan egen kö- eller återhämtningslogik.
+
+### Problem och mål
+
+Workern kan fortsätta efter att chatten stängts, men start och återhämtning är
+manuella. Efter datoromstart saknas en tjänst som återupptar övervakningen och
+startar redan godkända köjobb inom deras ursprungliga mandat.
+
+Målet är beständig ködrift med begränsad samtidighet och synlig driftstatus.
+Befintlig PR/CI-uppföljning under `follow-up` är en annan funktion; återanvänd
+lämpliga driftmönster utan att blanda dess uppdrag med worker-kön.
+
+### Befintlig grund att återanvända
+
+Detta finns redan och räknas inte som leverans av schemaläggaren:
+
+* [x] Beständig uppgiftskö, ägarskap och separata worktrees; se
+  [Shared task queue](docs/TASK_QUEUE.md).
+* [x] Codex/Claude-worker med explicita mandat, lås, heartbeat, tidsgräns,
+  återkallning och PASS-bundet slutförande; se
+  [worker runbook](docs/AGENT_WORKER.md) och
+  [PR #527](https://github.com/MCamner/mq-agent/pull/527).
+* [x] Läsande workerstatus i HAL genom producentens JSON-kontrakt; se
+  [mq-hal PR #84](https://github.com/MCamner/mq-hal/pull/84).
+
+### Etapp 0 — Mandat och schemaläggningskontrakt
+
+* [ ] Skilj en vanlig köpost från ett uttryckligen godkänt schemalagt jobb;
+  köstatus i sig får aldrig ge körbehörighet.
+* [ ] Bind beställningen till uppgift, repo/revision, worktree, agent, modell,
+  behörighetsprofil och budget. Definiera startfönster, mandatets giltighet och
+  körtidsbudget utan tyst förlängning.
+* [ ] Definiera versionerat driftstatuskontrakt med blockeringsorsaker och
+  nästa åtgärd; tjänstehälsa ska hållas skild från uppgiftens verifieringsresultat.
+
+### Etapp 1 — Avgränsad körning av godkända köjobb
+
+* [ ] Välj endast körklara, godkända jobb med giltigt mandat; inga nya mandat,
+  modellbyten eller försök får skapas automatiskt efter fel.
+* [ ] Återanvänd befintlig worker och dess reservationer. Samordna flera
+  schemaläggarinstanser atomiskt så att ett jobb aldrig startas dubbelt.
+* [ ] Begränsa samtidighet globalt och per repo; respektera paus, avbrytande,
+  återkallning och ändrad käll- eller körmiljö före dispatch.
+
+### Etapp 2 — Återhämtning efter process- och datoromstart
+
+* [ ] Läs beständigt tillstånd vid start och skilj levande låsägare från gamla
+  heartbeat- och PID-uppgifter; lease-expiry får inte ensam ge rätt att ta över.
+* [ ] Starta bara ett ännu inte dispatchat jobb om ursprungligt mandat,
+  källbindning och budget fortfarande gäller.
+* [ ] Stäm av befintliga verifieringskvitton utan ny agentkörning. Dispatchade
+  försök med osäkra sidoeffekter ska kräva operatörsinsats, aldrig spelas om blint.
+
+### Etapp 3 — Opt-in drift och HAL-vy
+
+* [ ] Lägg till explicit installation, aktivering, stopp och avregistrering av
+  launchd-tjänsten genom `macos-scripts` / `mqlaunch`; uppgiftsdata ska bevaras.
+* [ ] Låt tjänsten återstarta övervakningen vid användarens inloggning, även efter
+  datoromstart; tjänsteaktivering får inte godkänna nya modellkörningar.
+* [ ] Visa aktivering, senaste heartbeat, pågående jobb, köläge och hinder i HAL
+  genom mq-agents kontrakt. Saknad eller oläsbar status får inte bli en frisk tom kö.
+* [ ] Uppdatera worker-dokumentation och gemensam Codex/Claude-skill när
+  gränssnittet är implementerat; håll kö-, worker- och follow-up-kommandon åtskilda.
+
+### Etapp 4 — Regressioner och driftverifiering
+
+* [ ] Testa två schemaläggare, samtidighetsgränser och krascher före och efter
+  dispatch samt mellan verifiering och slutförande, med lokala CLI-stubbar.
+* [ ] Testa förbrukade eller utgångna mandat, återkallning och ändrad revision,
+  binär eller behörighetsprofil; inget sådant fall får starta en otillåten körning.
+* [ ] Verifiera launchd-livscykel och simulerad datoromstart med isolerat
+  tjänstenamn och tillstånd, inklusive att historik och reservationer bevaras.
+* [ ] Kör relevanta kontrakts-, CLI- och releasekontroller; eventuell betald
+  modellpilot ska beställas separat med uttrycklig modell och budget.
+
+**Klart när:** redan godkända jobb hanteras efter omstart inom oförändrade mandat,
+samtidighetsgränser håller, HAL visar korrekt driftstatus och osäkra skrivförsök
+alltid lämnas till operatören utan automatisk omkörning.
+
 ## Proposed — mq-eval: oberoende testbänk för agentresultat
 
 **Status:** etapp 0–2 implementerade; ligger kvar i `mq-agent` tills vidare enligt beslut 2027-01-01. Sex versionsbundna syntetiska fall, separata facit, verifierare och offline-tester finns i `experiments/mq-eval/`. CI validerar sviten mot mqobsidians ägarschema. Lokal runner med macOS-sandlåda, resultatexport och jämförelse finns. Ingen modell har körts. **Uppdaterad:** 2027-01-01.
