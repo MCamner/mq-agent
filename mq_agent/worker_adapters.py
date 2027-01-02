@@ -185,3 +185,37 @@ def completed(agent: str, output: bytes) -> bool:
         )
     except (ValueError, UnicodeError):
         return False
+
+
+def failure_reason(agent: str, output: bytes) -> str:
+    """Map a known CLI error code to a literal reason; never retain provider text."""
+    if agent != "codex":
+        return "agent_failed"
+    for line in output.splitlines():
+        try:
+            event = json.loads(line)
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(event, dict) or event.get("type") not in (
+            "error",
+            "turn.failed",
+        ):
+            continue
+        payload: object = event
+        # Codex nests an API JSON string inside error.message on turn.failed.
+        for _ in range(6):
+            if isinstance(payload, dict):
+                if (
+                    payload.get("code") == "model_not_found"
+                    or payload.get("subreason") == "model_not_in_accessible_catalog"
+                ):
+                    return "model_unavailable"
+                payload = payload.get("error", payload.get("message"))
+            elif isinstance(payload, str):
+                try:
+                    payload = json.loads(payload)
+                except ValueError:
+                    break
+            else:
+                break
+    return "agent_failed"

@@ -20,6 +20,7 @@ from .worker_adapters import (
     completed,
     engine_hash,
     executable_hash,
+    failure_reason,
     prepare_adapter,
 )
 from .worker_process import execute
@@ -234,7 +235,8 @@ class AgentWorker:
                     task_id,
                     token,
                     state=state,
-                    reason=reason or "agent_failed",
+                    reason=reason or failure_reason(worker["agent"], output),
+                    exit_code=code,
                     finished_at=stamp(),
                 )
             # Commits/branch changes are not part of this grant.
