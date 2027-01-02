@@ -3031,6 +3031,7 @@ Coordinate agent tasks, isolated worktrees, verification and handoffs.
 | [`mq-agent queue list`](#mq-agent-queue-list) | List persisted tasks and their owners. |
 | [`mq-agent queue pause`](#mq-agent-queue-pause) | Pause work while retaining the owner and worktree reservation. |
 | [`mq-agent queue show`](#mq-agent-queue-show) | Show task state, worktree, verification and handoff history. |
+| [`mq-agent queue worker`](#mq-agent-queue-worker) | Run explicit bounded Codex/Claude jobs; no blind retries. |
 
 ## `mq-agent queue add`
 
@@ -3182,6 +3183,181 @@ Show task state, worktree, verification and handoff history.
 | Option | Required | Default | Description |
 |---|---:|---|---|
 | `--json` | No | `false` | Emit JSON. |
+
+## `mq-agent queue worker`
+
+Run explicit bounded Codex/Claude jobs; no blind retries.
+
+### Subcommands
+
+| Subcommand | Description |
+|---|---|
+| [`mq-agent queue worker cancel`](#mq-agent-queue-worker-cancel) | Cancel the task; an uncertain worker still retains its reservation. |
+| [`mq-agent queue worker inspect`](#mq-agent-queue-worker-inspect) | Read the current head/diff identity for an operator's recovery review. |
+| [`mq-agent queue worker pause`](#mq-agent-queue-worker-pause) | Request pause; supervisor stops its process group before releasing lease. |
+| [`mq-agent queue worker recover`](#mq-agent-queue-worker-recover) | Reconcile completed agent work; uncertain attempts never replay. |
+| [`mq-agent queue worker resolve`](#mq-agent-queue-worker-resolve) | After external inspection/stopping, release an uncertain worker reservation. |
+| [`mq-agent queue worker revoke`](#mq-agent-queue-worker-revoke) | Revoke the current grant and request pause. |
+| [`mq-agent queue worker run`](#mq-agent-queue-worker-run) | Run a newly confirmed grant in the foreground. |
+| [`mq-agent queue worker start`](#mq-agent-queue-worker-start) | Start a detached worker; continues after this command/chat exits. |
+| [`mq-agent queue worker status`](#mq-agent-queue-worker-status) | Read worker state without creating, reconciling or executing jobs. |
+
+## `mq-agent queue worker cancel`
+
+Cancel the task; an uncertain worker still retains its reservation.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker inspect`
+
+Read the current head/diff identity for an operator's recovery review.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker pause`
+
+Request pause; supervisor stops its process group before releasing lease.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker recover`
+
+Reconcile completed agent work; uncertain attempts never replay.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker resolve`
+
+After external inspection/stopping, release an uncertain worker reservation.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--reviewed-head` | Yes | — | — |
+| `--reviewed-diff` | Yes | — | — |
+| `--confirm-stopped` | No | `false` | — |
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker revoke`
+
+Revoke the current grant and request pause.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker run`
+
+Run a newly confirmed grant in the foreground.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--agent` | Yes | — | — |
+| `--model` | Yes | — | — |
+| `--seconds` | Yes | — | — |
+| `--confirm` | No | `false` | — |
+| `--max-cost-usd` | No | — | — |
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker start`
+
+Start a detached worker; continues after this command/chat exits.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | Yes | — | Existing queue task id. |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--agent` | Yes | — | codex or claude |
+| `--model` | Yes | — | Explicit provider model, no automatic selection |
+| `--seconds` | Yes | — | — |
+| `--confirm` | No | `false` | Grant one bounded agent and confined verification run |
+| `--max-cost-usd` | No | — | Claude client-side cap; unavailable for Codex |
+| `--json` | No | `false` | — |
+
+## `mq-agent queue worker status`
+
+Read worker state without creating, reconciling or executing jobs.
+
+### Arguments
+
+| Argument | Required | Default | Description |
+|---|---:|---|---|
+| `TASK_ID` | No | — | — |
+
+### Options
+
+| Option | Required | Default | Description |
+|---|---:|---|---|
+| `--json` | No | `false` | — |
 
 ## `mq-agent release-check`
 

@@ -6,7 +6,9 @@ worktree, verification and handoff history. Queue state belongs to mq-agent;
 existing workflow runs and `verify-changes` receipts remain authoritative for
 their own results.
 
-The queue never starts an agent, runs a workflow or grants execution approval.
+Queue CRUD never starts an agent or grants execution approval. The explicit
+`queue worker` subcommands can run one confirmed, bounded Codex/Claude attempt;
+see [Durable agent worker](AGENT_WORKER.md).
 
 ## Start and resume work
 
@@ -86,8 +88,9 @@ mq-agent queue cancel TASK_ID --owner codex
 ```
 
 A queued, unowned task can be cancelled without `--owner`. Cancelling an owned
-task requires its current owner label. Completion and cancellation release the
-reservation; they never delete branches or worktrees. Inspect them and clean them
+task requires its current owner label. Completion and cancellation normally release the
+reservation; a live or uncertain worker retains its reservation until reconciled.
+These operations never delete branches or worktrees. Inspect them and clean them
 up separately when appropriate. Do not clear a reservation while its agent is
 still writing.
 If Git created a worktree but queue persistence failed, inspect the retained

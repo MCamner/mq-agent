@@ -119,3 +119,8 @@ def cancel_cmd(
 ) -> None:
     """Cancel a task and release its reservation; retain worktrees and branches."""
     _call("cancel", json_output, task_id, owner=owner)
+
+
+from mq_agent.worker_cli import worker_app  # noqa: E402
+
+queue_app.add_typer(worker_app, name='worker')

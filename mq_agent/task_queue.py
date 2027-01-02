@@ -32,6 +32,20 @@ class TaskQueueError(ValueError):
     """Invalid task transition, ownership conflict or unavailable local state."""
 
 
+_WORKER_BUSY = {'prepared', 'dispatching', 'running', 'verifying', 'awaiting_verification', 'uncertain'}
+
+
+def _worker_busy(task: dict[str, Any]) -> bool:
+    worker = task.get('worker')
+    if worker is None:
+        return False
+    if not isinstance(worker, dict) or not isinstance(worker.get('state'), str):
+        raise TaskQueueError('Worker record is corrupt; inspect before changing ownership')
+    if worker['state'] not in _WORKER_BUSY | {'completed', 'paused', 'cancelled', 'needs_operator'}:
+        raise TaskQueueError('Unknown worker state; inspect before changing ownership')
+    return worker['state'] in _WORKER_BUSY
+
+
 def _git(repo: Path, *args: str, strip: bool = True) -> str:
     try:
         output = subprocess.check_output(
@@ -201,6 +215,8 @@ class TaskQueue:
         with self._transaction() as connection:
             task = self._load(connection, task_id)
             status = task["status"]
+            if _worker_busy(task):
+                raise TaskQueueError("Worker is reserved; stop or reconcile it first")
             target: Path | None
             if status == "paused":
                 self._owned(task, owner, {"paused"})
@@ -242,6 +258,10 @@ class TaskQueue:
             ).fetchone()
             if reserved is not None:
                 raise TaskQueueError(f"Worktree is reserved by {reserved[0]}")
+            for row in connection.execute("SELECT payload FROM tasks WHERE worktree = ? AND id != ?",
+                                          (str(root), task_id)):
+                if _worker_busy(json.loads(row[0])):
+                    raise TaskQueueError('Worktree is reserved by an active or uncertain worker')
             task.update(status="active", owner=owner, worktree=str(root), branch=branch)
             if status != "paused":
                 task.update(verification=None, workflow_run_id=None)
@@ -304,6 +324,8 @@ class TaskQueue:
         with self._transaction() as connection:
             task = self._load(connection, task_id)
             self._owned(task, owner, {"active", "paused", "handoff"})
+            if _worker_busy(task):
+                raise TaskQueueError('Stop or reconcile the worker before handoff')
             self._worktree(task, Path(task["worktree"]))
             receipt = self._verification(task)
             task["handoffs"].append({
@@ -331,15 +353,24 @@ class TaskQueue:
             task["workflow_run_id"] = run_id
             return self._save(connection, task)
 
-    def complete(self, task_id: str, owner: str) -> dict[str, Any]:
+    def complete(self, task_id: str, owner: str, *, require_active: bool = False,
+                 worker_token: str | None = None) -> dict[str, Any]:
         with self._transaction() as connection:
             task = self._load(connection, task_id)
-            self._owned(task, owner, {"active", "paused"})
+            self._owned(task, owner, {"active"} if require_active else {"active", "paused"})
+            if _worker_busy(task) or worker_token is not None:
+                worker = task.get('worker', {})
+                if (worker_token is None or worker_token != worker.get('token')
+                        or worker.get('state') != 'awaiting_verification'):
+                    raise TaskQueueError('Worker must finish before completing the task')
             self._worktree(task, Path(task["worktree"]))
             receipt = self._verification(task)
             if receipt["status"] != "PASS":
                 raise TaskQueueError(f"Current PASS verification required; status is {receipt['status']}")
             task.update(status="completed", verification=receipt)
+            if worker_token is not None:
+                task['worker'].update(state='completed', reason=None,
+                                      verification_status='PASS', finished_at=_stamp())
             return self._save(connection, task)
 
     def cancel(self, task_id: str, owner: str | None = None) -> dict[str, Any]:

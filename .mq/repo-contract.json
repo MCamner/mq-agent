@@ -71,7 +71,8 @@
     "mq.follow-up-report.v1",
     "mq.follow-up-delivery.v1",
     "mq.follow-up-status.v1",
-    "mq.pr-merge-approval.v1"
+    "mq.pr-merge-approval.v1",
+    "mq.agent-worker-status.v1"
   ],
   "compatibility": {
     "consumes": [
